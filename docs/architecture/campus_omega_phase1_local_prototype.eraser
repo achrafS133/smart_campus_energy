@@ -1,0 +1,82 @@
+// CAMPUS Ω — Phase 1 · Prototype local (hors ligne)
+// 6 blocs LTR · ports · icônes · espacement généreux
+// UM6P #005293 #006E46 · make stack-up
+direction right
+colorMode light
+styleMode plain
+typeface clean
+
+Sources [color: "#005293", icon: database, label: "1 · Sources jumeau"] {
+  ASHRAE [icon: file, label: "ASHRAE · Op"]
+  OpenMeteo [icon: cloud, label: "Open-Meteo · Op"]
+  TwinJSON [icon: file, label: "twin.json · Op"]
+  Timeline [icon: file, label: "timeline · Op"]
+}
+
+Ingest [color: "#005293", icon: radio-tower, label: "2 · Ingestion IoT"] {
+  EMQX [icon: mqtt, label: "EMQX :1883 · Op"]
+  Kafka [icon: kafka, label: "Kafka :9092 · Op"]
+  KafkaUI [icon: monitor, label: "Kafka UI :8080 · Op"]
+  Telemetry [icon: python, label: "telemetry_loop · Op"]
+}
+
+ETL [color: "#006E46", icon: spark, label: "3 · ETL Medallion"] {
+  Workflow [icon: python, label: "workflow.py · Op"]
+  BuildGold [icon: python, label: "build_gold · Op"]
+  MinIO [icon: minio, label: "MinIO :9000 · Op"]
+  SparkJobs [icon: spark, label: "PySpark · Roadmap"]
+}
+
+Gold [color: "#006E46", icon: database, label: "4 · Gold features"] {
+  Parquet [icon: file, label: "gold.parquet · Op"]
+  Manifest [icon: file, label: "manifest · Op"]
+  Contract [icon: python, label: "23 features · Op"]
+}
+
+MLOps [color: "#F59E0B", icon: mlflow, label: "5 · MLOps serving"] {
+  Train [icon: python, label: "train_um6p · Op"]
+  LightGBM [icon: scikit-learn, label: "LightGBM · Op"]
+  MLflow [icon: mlflow, label: "MLflow :5000 · Op"]
+  FastAPI [icon: fastapi, label: "API :8000 · Op"]
+}
+
+Viz [color: "#005293", icon: monitor, label: "6 · Visualisation"] {
+  Grafana [icon: grafana, label: "Grafana :3000 · Op"]
+  Prometheus [icon: prometheus, label: "Prometheus :9090 · Op"]
+  PowerBI [icon: power-bi, label: "Power BI · Op"]
+  Brain [icon: brain, label: "Brain :8091 · Op"]
+  React [icon: react, label: "Cmd Center :5173 · Op"]
+}
+
+// ─── Intra-bloc ───────────────────────────────────────────
+ASHRAE > TwinJSON
+OpenMeteo > Timeline
+EMQX > Kafka
+Workflow > BuildGold
+BuildGold > Parquet
+Train > LightGBM
+LightGBM > MLflow
+MLflow > FastAPI
+FastAPI > Grafana
+
+// ─── Flux principal LTR ───────────────────────────────────
+Sources > Ingest: replay
+Ingest > ETL: stream
+ETL > Gold: matérialise
+Gold > MLOps: entraînement
+MLOps > Viz: métriques
+
+// ─── Side paths (batch, minimal) ──────────────────────────
+Parquet > MinIO: persist
+Parquet --> PowerBI: sample
+FastAPI --> PowerBI: export CSV
+Brain <--> React: assistant
+
+legend [position: bottom-right] {
+  [color: "#006E46", label: "● Opérationnel — stack locale"]
+  [color: "#94A3B8", label: "● Roadmap — Spark streaming"]
+  [icon: kafka, label: "Kafka · MinIO · MLflow"]
+  [icon: mlflow, label: "WAPE 2,1% · um6p-lightgbm"]
+  [connection: >, label: "Flux principal"]
+  [connection: -->, label: "Batch / export"]
+}

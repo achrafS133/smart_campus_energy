@@ -1,0 +1,98 @@
+
+w
+X
+building_id*Campus building identifier (e.g. BLD-MAIN)"building_idJsmart_campus_iot
+°Í²Óø“‘UÌÔ²ÓÖÑé
+j
+K
+domain_codeENTSO-E bidding zone EIC code"domain_codeJsmart_campus_iot
+°Í²Óø“‘UÌÔ²ÓÖÑé
+Z
+;
+	device_idIoT sensor device"	device_idJsmart_campus_iot
+°Í²Óø“‘UÌÔ²ÓÖÑé
+r
+S
+room_id-Room identifier within a building (e.g. R205)"room_idJsmart_campus_iot
+°Í²Óø“‘UÌÔ²ÓÖÑé
+F
+'
+__dummy"
+__dummy_idJsmart_campus_iot
+°Í²Óø“‘UÌÔ²Ó˜İ¬ë1"$97316943-896a-43cd-a042-392f2e927cd7*ßÔ²Ó¨Ê–‘2²
+§
+entsoe_grid_loadsmart_campus_iotdomain_code"
+grid_load_mw"
+metric_type"
+unit*
+sourceentsoe*
+teamenergy*
+layer	exogenous2€é:îevent_tsZsqC:\Users\MSI\Desktop\PFE_IDEA\vibe_agent\smart-campus-iot\config\feast\feature_repo\data\entsoe_grid_demo.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢entsoe_grid_demo_source’ÌÔ²Ó€Ï¥Ô"ÌÔ²Ó€ÄÉå@b
+domain_code’latest…
+°Í²Óø“‘UßÔ²Ó ş±p
+èä¢Ó€§áÙÍ²Ó
+ÙÍ²Ó’Î²ÓĞèíª
+’Î²ÓĞèíª¹Ï²ÓøÎé¶
+¹Ï²ÓøÎé¶µÔ²ÓğÁàÄ2¸
+¬
+campus_hourly_powersmart_campus_iotroom_id"
+power_kw_current"
+temperature_c"
+hour_sin"
+hour_cos"
+
+is_weekend*
+teamenergy*
+layergold2€Æ
+:çevent_tsZljC:\Users\MSI\Desktop\PFE_IDEA\vibe_agent\smart-campus-iot\config\feast\feature_repo\data\um6p_demo.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢um6p_hourly_demo_source’ÌÔ²Ó€Ï¥Ô"ÌÔ²Ó€ÄÉå@b
+room_id’latest†
+°Í²Óø“‘UßÔ²Óğ¡ò
+è‡¨Óğ‡Ü9ÙÍ²Ó
+ÙÍ²Ó’Î²ÓĞèíª
+’Î²ÓĞèíª¹Ï²ÓøÎé¶
+¹Ï²ÓøÎé¶µÔ²ÓğÁàÄ:ï
+Ï
+energy_prediction_servicesmart_campus_iot 
+campus_hourly_power
+power_kw_current
+temperature_c
+hour_sin
+hour_cos
+
+is_weekendB³event_tsZljC:\Users\MSI\Desktop\PFE_IDEA\vibe_agent\smart-campus-iot\config\feast\feature_repo\data\um6p_demo.parquet¢um6p_hourly_demo_source’ÌÔ²Ó€Ï¥Ô"ÌÔ²Ó€ÄÉåü
+entsoe_grid_load
+grid_load_mw
+metric_type
+unitBºevent_tsZsqC:\Users\MSI\Desktop\PFE_IDEA\vibe_agent\smart-campus-iot\config\feast\feature_repo\data\entsoe_grid_demo.parquet¢entsoe_grid_demo_source’ÌÔ²Ó€Ï¥Ô"ÌÔ²Ó€ÄÉå
+°Í²Óø“‘UÌÔ²ÓÈçÍëbøevent_tsZljC:\Users\MSI\Desktop\PFE_IDEA\vibe_agent\smart-campus-iot\config\feast\feature_repo\data\um6p_demo.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢um6p_hourly_demo_sourceªsmart_campus_iot’°Í²ÓĞÅ«?"°Í²Óø“‘Ubÿevent_tsZsqC:\Users\MSI\Desktop\PFE_IDEA\vibe_agent\smart-campus-iot\config\feast\feature_repo\data\entsoe_grid_demo.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢entsoe_grid_demo_sourceªsmart_campus_iot’°Í²ÓĞÅ«?"°Í²Óø“‘Uz8
+smart_campus_iot$b91b0afc-2df2-450a-88a9-877d3e015850Š1
+
+smart_campus_iot
+°Í²Ó¸“å@ÌÔ²Óè™ãÔ’æ
+¬
+entsoe_grid_loadsmart_campus_iot"feature_view*Ä
+¥
+entsoe_grid_loadsmart_campus_iotdomain_code"
+grid_load_mw"
+metric_type"
+unit*
+teamenergy*
+sourceentsoe*
+layer	exogenous2€é:ìevent_tsZsqC:\Users\MSI\Desktop\PFE_IDEA\vibe_agent\smart-campus-iot\config\feast\feature_repo\data\entsoe_grid_demo.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢entsoe_grid_demo_source’°Í²ÓĞÅ«?"°Í²Óø“‘U@b
+domain_code’latest
+°Í²Óø“‘U°Í²Óø“‘U2°Í²Óø“‘UB$56365c24-e38a-463a-8664-f47d9c5d4cd5
+´
+campus_hourly_powersmart_campus_iot"feature_view*É
+ª
+campus_hourly_powersmart_campus_iotroom_id"
+power_kw_current"
+temperature_c"
+hour_sin"
+hour_cos"
+
+is_weekend*
+teamenergy*
+layergold2€Æ
+:åevent_tsZljC:\Users\MSI\Desktop\PFE_IDEA\vibe_agent\smart-campus-iot\config\feast\feature_repo\data\um6p_demo.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢um6p_hourly_demo_source’°Í²ÓĞÅ«?"°Í²Óø“‘U@b
+room_id’latest
+°Í²Óø“‘U°Í²Óø“‘U2°Í²Óø“‘UB$2ed6a633-1d9a-4cce-904e-fbfae9b0174c

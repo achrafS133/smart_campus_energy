@@ -1,0 +1,77 @@
+% =============================================================================
+% RÉSUMÉ / ABSTRACT — CAMPUS Ω
+% =============================================================================
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\thispagestyle{fancy}
+\markboth{Résumé}{Résumé}
+
+La maîtrise de la consommation électrique d'un campus universitaire suppose de
+pouvoir en \textbf{prévoir} la charge, en \textbf{détecter} les comportements
+anormaux et en \textbf{restituer} la lecture aux équipes techniques comme à la
+direction. Or les données énergétiques du campus UM6P Benguerir étaient
+fragmentées, sans contrat commun ni chaîne de traitement reproductible.
+
+Ce Projet de Fin d'Études propose \textbf{CAMPUS~$\Omega$}, une plateforme de
+jumeau numérique énergétique couvrant l'intégralité du cycle de vie de la donnée.
+L'ingestion s'appuie sur un broker \textbf{MQTT (EMQX)} relayé vers \textbf{Kafka} ;
+le raffinement suit une \textbf{architecture Medallion} (Bronze / Silver / Gold)
+sur stockage objet MinIO au format Parquet, avec filtrage de la période
+d'indisponibilité et enrichissement par les relevés météorologiques de Benguerir.
+
+Huit algorithmes de régression ont été entraînés et comparés sur un découpage
+temporel strict. Le modèle retenu, \textbf{LightGBM}, atteint un \textbf{WAPE de
+2,07\,\%} (RMSE 6,53~kW, R² 0,96), soit un gain de 35\,\% sur la baseline
+naïve à décalage horaire. Un \textbf{Isolation Forest} complète le dispositif en
+isolant environ 140 événements atypiques. L'industrialisation repose sur
+\textbf{MLflow} pour le suivi d'expériences et le registre de modèles, une
+\textbf{API FastAPI} exposant prédiction, détection d'anomalies et calcul de
+dérive (PSI), ainsi qu'une chaîne \textbf{CI/CD GitLab} intégrant un seuil
+bloquant de qualité. La restitution est assurée par quatre pages
+\textbf{Power BI} et un monitoring \textbf{Grafana / Prometheus}.
+
+L'ensemble est conteneurisé et conçu pour une bascule progressive vers le cloud
+sans réécriture applicative, chaque composant local disposant d'un équivalent
+managé sur \ac{GCP}.
+
+\vspace{0.6em}
+\noindent\textbf{Mots-clés :} Data Engineering · MLOps · Machine Learning ·
+Architecture Medallion · Prévision de charge · Détection d'anomalies ·
+Business Intelligence · Campus intelligent.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{fancy}
+\markboth{Abstract}{Abstract}
+
+Managing the electricity consumption of a university campus requires the ability
+to \textbf{forecast} load, \textbf{detect} abnormal behaviour and \textbf{report}
+findings to both engineering teams and management. At UM6P Benguerir, energy data
+was fragmented, lacking a shared contract and any reproducible processing chain.
+
+This Master's thesis introduces \textbf{CAMPUS~$\Omega$}, an energy digital twin
+platform covering the full data lifecycle. Ingestion relies on an
+\textbf{MQTT broker (EMQX)} forwarding to \textbf{Kafka}; refinement follows a
+\textbf{Medallion architecture} (Bronze / Silver / Gold) on MinIO object storage
+in Parquet format, with outage filtering and enrichment from local weather
+records.
+
+Eight regression algorithms were trained and benchmarked under a strict temporal
+split. The selected model, \textbf{LightGBM}, reaches a \textbf{WAPE of 2.07\,\%}
+(RMSE 6.53~kW, R² 0.96), a 35\,\% improvement over the naive one-hour-lag
+baseline. An \textbf{Isolation Forest} complements the system by isolating
+roughly 140 atypical events. Industrialisation builds on \textbf{MLflow} for
+experiment tracking and model registry, a \textbf{FastAPI} service exposing
+prediction, anomaly detection and drift computation (PSI), and a
+\textbf{GitLab CI/CD} pipeline enforcing a blocking quality gate. Reporting is
+delivered through four \textbf{Power BI} pages and \textbf{Grafana / Prometheus}
+monitoring.
+
+The whole stack is containerised and designed for a gradual cloud migration
+without application rewrite, each local component having a managed equivalent
+on \ac{GCP}.
+
+\vspace{0.6em}
+\noindent\textbf{Keywords:} Data Engineering · MLOps · Machine Learning ·
+Medallion Architecture · Load Forecasting · Anomaly Detection ·
+Business Intelligence · Smart Campus.

@@ -1,0 +1,88 @@
+topics:
+  campus.sensors.raw:
+    partitions: 24
+    replication_factor: 3
+    retention_ms: 259200000
+    retention_bytes: -1
+    cleanup_policy: "delete"
+    segment_bytes: 1073741824
+    min_insync_replicas: 2
+    compression_type: "lz4"
+    max_message_bytes: 1048576
+    key_serializer: "org.apache.kafka.common.serialization.StringSerializer"
+    value_serializer: "io.confluent.kafka.serializers.KafkaAvroSerializer"
+    schema_compatibility: "BACKWARD"
+    partition_strategy: "by_building_id"
+
+  campus.occupancy.raw:
+    partitions: 12
+    replication_factor: 3
+    retention_ms: 259200000
+    retention_bytes: -1
+    cleanup_policy: "delete"
+    segment_bytes: 536870912
+    min_insync_replicas: 2
+    compression_type: "lz4"
+    key_serializer: "org.apache.kafka.common.serialization.StringSerializer"
+    value_serializer: "io.confluent.kafka.serializers.KafkaAvroSerializer"
+    schema_compatibility: "BACKWARD"
+    partition_strategy: "by_camera_id"
+
+  campus.sensors.quarantine:
+    partitions: 6
+    replication_factor: 3
+    retention_ms: 604800000
+    cleanup_policy: "delete"
+    compression_type: "gzip"
+    schema_compatibility: "NONE"
+
+  campus.model.predictions:
+    partitions: 6
+    replication_factor: 3
+    retention_ms: 604800000
+    cleanup_policy: "compact"
+    min_cleanable_dirty_ratio: 0.5
+    compression_type: "lz4"
+    schema_compatibility: "BACKWARD"
+
+  campus.commands.output:
+    partitions: 12
+    replication_factor: 3
+    retention_ms: 604800000
+    cleanup_policy: "compact"
+    min_cleanable_dirty_ratio: 0.5
+    compression_type: "lz4"
+    schema_compatibility: "BACKWARD"
+
+  campus.commands.ack:
+    partitions: 6
+    replication_factor: 3
+    retention_ms: 259200000
+    cleanup_policy: "delete"
+    compression_type: "gzip"
+
+consumer_groups:
+  bronze_writer:
+    topic: "campus.sensors.raw"
+    auto_offset_reset: "earliest"
+    enable_auto_commit: false
+    max_poll_records: 500
+    fetch_max_bytes: 5242880
+
+  silver_enricher:
+    topic: "campus.sensors.raw"
+    auto_offset_reset: "latest"
+    enable_auto_commit: false
+    max_poll_records: 1000
+
+  decision_engine:
+    topic: "campus.model.predictions"
+    auto_offset_reset: "latest"
+    enable_auto_commit: false
+    max_poll_records: 100
+
+  feedback_collector:
+    topic: "campus.commands.ack"
+    auto_offset_reset: "earliest"
+    enable_auto_commit: false
+    max_poll_records: 200

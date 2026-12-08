@@ -1,0 +1,67 @@
+{
+  "name": "2e0c57f9dc666f8e6fe9",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 650,
+        "y": 380,
+        "z": 5000,
+        "width": 300,
+        "height": 150,
+        "tabOrder": 5000
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "cardVisual",
+    "projections": {
+      "Data": [
+        {
+          "queryRef": "KPIs.Meilleur Mod\u00e8le Nom"
+        }
+      ]
+    },
+    "prototypeQuery": {
+      "Version": 2,
+      "From": [
+        {
+          "Name": "k",
+          "Entity": "KPIs",
+          "Type": 0
+        }
+      ],
+      "Select": [
+        {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Source": "k"
+              }
+            },
+            "Property": "Meilleur Mod\u00e8le Nom"
+          },
+          "Name": "KPIs.Meilleur Mod\u00e8le Nom",
+          "NativeReferenceName": "Meilleur Mod\u00e8le Nom"
+        }
+      ],
+      "OrderBy": [
+        {
+          "Direction": 2,
+          "Expression": {
+            "Measure": {
+              "Expression": {
+                "SourceRef": {
+                  "Source": "k"
+                }
+              },
+              "Property": "Meilleur Mod\u00e8le Nom"
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "hasDefaultSort": true
+  }
+}

@@ -1,0 +1,425 @@
+// =============================================================================
+// CAMPUS Ω — Mesures DAX KPI (table KPIs)
+// Source: docs/powerbi-build-guide.md §4
+// Fichier: campus_energy_v2.pbix
+// =============================================================================
+//
+// LÉGENDE
+//   [✓ DÉJÀ CRÉÉ]  — présent dans le modèle (6 mesures Executive, vérifié via pbix_mcp)
+//   [+ À AJOUTER]  — requis par les pages MLOps / Drift / IoT (cartes KPI)
+//   [○ OPTIONNEL]  — utile pour pages complètes / formatage, non référencé par le layout v2
+//
+// Table cible : KPIs  (Modélisation → Nouvelle table → KPIs = ROW("Placeholder", 1))
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 4.1 KPIs Production (Page Executive)
+// -----------------------------------------------------------------------------
+
+// [✓ DÉJÀ CRÉÉ] Attendu : 2.066 → formater % 2 déc. = 2.07 %
+WAPE Production =
+MAX(model_metrics_summary[wape_pct])
+
+// [○ OPTIONNEL]
+WAPE Production Texte =
+FORMAT([WAPE Production], "0.00") & " %"
+
+// [✓ DÉJÀ CRÉÉ] Attendu : 6.529 kW
+RMSE Production =
+MAX(model_metrics_summary[rmse])
+
+// [○ OPTIONNEL] Attendu : 4.848 kW
+MAE Production =
+MAX(model_metrics_summary[mae])
+
+// [✓ DÉJÀ CRÉÉ] Attendu : 0.9603
+R2 Production =
+MAX(model_metrics_summary[r2])
+
+// [○ OPTIONNEL] Attendu : um6p-lightgbm-campus
+Modèle Production =
+MAX(model_metrics_summary[model_name])
+
+// [○ OPTIONNEL] Attendu : Production
+Stage Production =
+MAX(model_metrics_summary[model_stage])
+
+// [○ OPTIONNEL] Attendu : healthy
+Statut API =
+MAX(model_metrics_summary[api_status])
+
+// [○ OPTIONNEL] Attendu : 23
+Features Count =
+MAX(model_metrics_summary[n_features])
+
+// [○ OPTIONNEL]
+Stack OK =
+IF(
+    MAX(model_metrics_summary[model_loaded]) = TRUE()
+        && MAX(model_metrics_summary[anomaly_loaded]) = TRUE()
+        && MAX(model_metrics_summary[telemetry_loop]) = TRUE()
+        && MAX(model_metrics_summary[api_status]) = "healthy",
+    "✓ Stack UP",
+    "✗ Stack DOWN"
+)
+
+
+// -----------------------------------------------------------------------------
+// 4.2 Drift PSI (Page Drift)
+// -----------------------------------------------------------------------------
+
+// [✓ DÉJÀ CRÉÉ] Attendu : 6.9696 (afficher ~7.04)
+// Note : votre version utilise feature = "" ; équivalent au guide avec ISBLANK.
+PSI Max Global =
+MAX(
+    FILTER(
+        drift_features,
+        ISBLANK(drift_features[feature]) || drift_features[feature] = ""
+    ),
+    drift_features[max_psi]
+)
+
+// [○ OPTIONNEL]
+PSI Max Global Arrondi =
+ROUND([PSI Max Global], 2)
+
+// [+ À AJOUTER] Attendu : significant
+Drift Statut Global =
+MAX(
+    FILTER(
+        drift_features,
+        ISBLANK(drift_features[feature]) || drift_features[feature] = ""
+    ),
+    drift_features[overall_status]
+)
+
+// [+ À AJOUTER] Attendu : 500
+Drift Fenêtre =
+MAX(
+    FILTER(
+        drift_features,
+        NOT ISBLANK(drift_features[window])
+    ),
+    drift_features[window]
+)
+
+// [○ OPTIONNEL]
+PSI Moyen Features =
+AVERAGEX(
+    FILTER(
+        drift_features,
+        NOT ISBLANK(drift_features[feature]) && drift_features[feature] <> ""
+    ),
+    drift_features[psi]
+)
+
+// [+ À AJOUTER] Attendu : 4
+Features Drift Significant =
+COUNTROWS(
+    FILTER(
+        drift_features,
+        NOT ISBLANK(drift_features[feature])
+            && drift_features[feature] <> ""
+            && drift_features[status] = "significant"
+    )
+)
+
+// [○ OPTIONNEL]
+PSI Seuil OK =
+IF([PSI Max Global] < 0.1, "Stable",
+    IF([PSI Max Global] < 0.25, "Warning", "Significant"))
+
+
+// -----------------------------------------------------------------------------
+// 4.3 Anomalies Isolation Forest (Page IoT)
+// -----------------------------------------------------------------------------
+
+// [✓ DÉJÀ CRÉÉ] Attendu : 140
+Anomalies Count =
+CALCULATE(
+    MAX(mlflow_run_metrics[metric_value]),
+    mlflow_run_metrics[metric_key] = "n_anomalies"
+)
+
+// [+ À AJOUTER] dépendance de Anomaly Rate Pct — Attendu : 0.010005
+Anomaly Rate =
+CALCULATE(
+    MAX(mlflow_run_metrics[metric_value]),
+    mlflow_run_metrics[metric_key] = "anomaly_rate"
+)
+
+// [+ À AJOUTER] Attendu : 1.0 %
+Anomaly Rate Pct =
+[Anomaly Rate] * 100
+
+// [+ À AJOUTER] Attendu : 222.97 kW
+Mean Load Normal =
+CALCULATE(
+    MAX(mlflow_run_metrics[metric_value]),
+    mlflow_run_metrics[metric_key] = "mean_load_normal"
+)
+
+// [+ À AJOUTER] Attendu : 229.51 kW
+Mean Load Anomaly =
+CALCULATE(
+    MAX(mlflow_run_metrics[metric_value]),
+    mlflow_run_metrics[metric_key] = "mean_load_anomaly"
+)
+
+
+// -----------------------------------------------------------------------------
+// 4.4 MLOps / MLflow (Page MLOps)
+// -----------------------------------------------------------------------------
+
+// [+ À AJOUTER] Attendu : 4
+Runs MLflow =
+DISTINCTCOUNT(mlflow_runs[run_id])
+
+// [○ OPTIONNEL]
+Runs Finished =
+CALCULATE(
+    DISTINCTCOUNT(mlflow_runs[run_id]),
+    mlflow_runs[status] = "FINISHED"
+)
+
+// [+ À AJOUTER] Attendu : 2.066
+Meilleur WAPE Entraînement =
+CALCULATE(
+    MIN(mlflow_run_metrics[metric_value]),
+    mlflow_run_metrics[metric_key] = "WAPE_pct"
+)
+
+// [+ À AJOUTER] dépendance de Meilleur Modèle Nom
+Meilleur Modèle WAPE =
+CALCULATE(
+    MIN(um6p_model_comparison[WAPE_%])
+)
+
+// [+ À AJOUTER] Attendu : LightGBM
+Meilleur Modèle Nom =
+CALCULATE(
+    MIN(um6p_model_comparison[model]),
+    um6p_model_comparison[WAPE_%] = [Meilleur Modèle WAPE]
+)
+
+
+// -----------------------------------------------------------------------------
+// 4.5 Charge campus (Page Executive / MLOps)
+// -----------------------------------------------------------------------------
+
+// [✓ DÉJÀ CRÉÉ]
+Charge Actuelle kW =
+MAXX(
+    TOPN(1, um6p_gold_sample, um6p_gold_sample[event_ts], DESC),
+    um6p_gold_sample[campus_load_kw]
+)
+
+// [+ À AJOUTER]
+Charge Moyenne kW =
+AVERAGE(um6p_gold_sample[campus_load_kw])
+
+// [○ OPTIONNEL]
+Charge Max kW =
+MAX(um6p_gold_sample[campus_load_kw])
+
+// [○ OPTIONNEL]
+Charge Min kW =
+MIN(um6p_gold_sample[campus_load_kw])
+
+// [○ OPTIONNEL] Attendu : 500
+Observations Gold =
+COUNTROWS(um6p_gold_sample)
+
+
+// -----------------------------------------------------------------------------
+// 4.6 Observabilité Prometheus (Page IoT)
+// -----------------------------------------------------------------------------
+
+// [+ À AJOUTER] Attendu : 570
+Prédictions Total =
+CALCULATE(
+    MAX(api_prometheus_metrics[value]),
+    api_prometheus_metrics[metric_name] = "predictions_total"
+)
+
+// [+ À AJOUTER] Attendu : 567
+Anomaly Checks Total =
+CALCULATE(
+    MAX(api_prometheus_metrics[value]),
+    api_prometheus_metrics[metric_name] = "anomaly_checks_total"
+)
+
+// [+ À AJOUTER] Attendu : ~18.9 ms
+Latence Anomalie Moy ms =
+VAR _sum =
+    CALCULATE(
+        MAX(api_prometheus_metrics[value]),
+        api_prometheus_metrics[metric_name] = "anomaly_latency_seconds_sum"
+    )
+VAR _count =
+    CALCULATE(
+        MAX(api_prometheus_metrics[value]),
+        api_prometheus_metrics[metric_name] = "anomaly_latency_seconds_count"
+    )
+RETURN
+    DIVIDE(_sum, _count, 0) * 1000
+
+
+// -----------------------------------------------------------------------------
+// 4.7 WAPE calculé depuis Gold (optionnel — colonne forecast_kw absente)
+// -----------------------------------------------------------------------------
+
+// [○ OPTIONNEL] Nécessite um6p_gold_sample[forecast_kw] dans un futur export
+WAPE Gold Sample =
+VAR _actual = SUM(um6p_gold_sample[campus_load_kw])
+VAR _abs_error =
+    SUMX(
+        um6p_gold_sample,
+        ABS(um6p_gold_sample[campus_load_kw] - um6p_gold_sample[forecast_kw])
+    )
+RETURN
+    DIVIDE(_abs_error, _actual, BLANK()) * 100
+
+
+// -----------------------------------------------------------------------------
+// 4.8 Variantes BigQuery / GCP (campus_energy_GCP.pbix)
+// -----------------------------------------------------------------------------
+// Tables = vues BQ importées (docs/powerbi-gcp-integration-guide.md §8).
+// SQL des vues : infra/gcp/bigquery/views/*.sql
+// Remplacer les noms CSV (§4.1–4.6) par ces formules si le modèle vient de BigQuery.
+
+// [✓ GCP] Production
+WAPE Production (GCP) =
+MAX(v_fact_model_production[wape_pct])
+
+RMSE Production (GCP) =
+MAX(v_fact_model_production[rmse])
+
+R2 Production (GCP) =
+MAX(v_fact_model_production[r2])
+
+Stack OK (GCP) =
+IF(
+    MAX(v_fact_model_production[model_loaded]) = TRUE()
+        && MAX(v_fact_model_production[anomaly_loaded]) = TRUE()
+        && MAX(v_fact_model_production[telemetry_loop]) = TRUE()
+        && MAX(v_fact_model_production[api_status]) = "healthy",
+    "✓ Stack UP",
+    "✗ Stack DOWN"
+)
+
+// [✓ GCP] Drift — utilise is_global_row de v_fact_drift
+PSI Max Global (GCP) =
+MAXX(
+    FILTER(v_fact_drift, v_fact_drift[is_global_row] = TRUE),
+    v_fact_drift[max_psi]
+)
+
+Drift Statut Global (GCP) =
+MAXX(
+    FILTER(v_fact_drift, v_fact_drift[is_global_row] = TRUE),
+    v_fact_drift[overall_status]
+)
+
+Drift Fenêtre (GCP) =
+MAX(v_fact_drift[drift_window])
+
+Features Drift Significant (GCP) =
+COUNTROWS(
+    FILTER(
+        v_fact_drift,
+        v_fact_drift[is_global_row] = FALSE
+            && v_fact_drift[status] = "significant"
+    )
+)
+
+PSI Seuil OK (GCP) =
+IF(
+    [PSI Max Global (GCP)] < 0.1, "Stable",
+    IF([PSI Max Global (GCP)] < 0.25, "Warning", "Significant")
+)
+
+// [✓ GCP] Charge campus
+Charge Actuelle kW (GCP) =
+MAXX(
+    TOPN(1, v_fact_campus_load, v_fact_campus_load[event_ts], DESC),
+    v_fact_campus_load[campus_load_kw]
+)
+
+Charge Moyenne kW (GCP) =
+AVERAGE(v_fact_campus_load[campus_load_kw])
+
+// [✓ GCP] Anomalies
+Anomalies Count (GCP) =
+CALCULATE(
+    MAX(v_fact_mlflow_metrics[metric_value]),
+    v_fact_mlflow_metrics[metric_key] = "n_anomalies"
+)
+
+Anomaly Rate Pct (GCP) =
+CALCULATE(
+    MAX(v_fact_mlflow_metrics[metric_value]),
+    v_fact_mlflow_metrics[metric_key] = "anomaly_rate"
+) * 100
+
+// [✓ GCP] MLOps
+Runs MLflow (GCP) =
+DISTINCTCOUNT(v_dim_mlflow_runs[run_id])
+
+Meilleur Modèle WAPE (GCP) =
+MIN(v_dim_model_comparison[wape_pct])
+
+Meilleur Modèle Nom (GCP) =
+CALCULATE(
+    MIN(v_dim_model_comparison[model]),
+    v_dim_model_comparison[wape_pct] = [Meilleur Modèle WAPE (GCP)]
+)
+
+// [✓ GCP] Prometheus
+Prédictions Total (GCP) =
+CALCULATE(
+    MAX(v_fact_prometheus[value]),
+    v_fact_prometheus[metric_name] = "predictions_total"
+)
+
+Anomaly Checks Total (GCP) =
+CALCULATE(
+    MAX(v_fact_prometheus[value]),
+    v_fact_prometheus[metric_name] = "anomaly_checks_total"
+)
+
+Latence Anomalie Moy ms (GCP) =
+VAR _sum =
+    CALCULATE(
+        MAX(v_fact_prometheus[value]),
+        v_fact_prometheus[metric_name] = "anomaly_latency_seconds_sum"
+    )
+VAR _count =
+    CALCULATE(
+        MAX(v_fact_prometheus[value]),
+        v_fact_prometheus[metric_name] = "anomaly_latency_seconds_count"
+    )
+RETURN
+    DIVIDE(_sum, _count, 0) * 1000
+
+
+// =============================================================================
+// RÉSUMÉ RAPIDE (campus_energy_v2.pbix)
+// =============================================================================
+//
+// DÉJÀ CRÉÉ (6) — Page Executive OK :
+//   WAPE Production, RMSE Production, R2 Production,
+//   Charge Actuelle kW, Anomalies Count, PSI Max Global
+//
+// À AJOUTER pour cartes MLOps / Drift / IoT (15) :
+//   Runs MLflow, Meilleur WAPE Entraînement, Meilleur Modèle WAPE, Meilleur Modèle Nom,
+//   Charge Moyenne kW,
+//   Drift Statut Global, Drift Fenêtre, Features Drift Significant,
+//   Anomaly Rate, Anomaly Rate Pct, Mean Load Normal, Mean Load Anomaly,
+//   Prédictions Total, Anomaly Checks Total, Latence Anomalie Moy ms
+//
+// OPTIONNEL (16) — voir guide §4 / §5 pour formatage
+//
+// GCP (§4.8) — campus_energy_GCP.pbix : mesures suffixées (GCP) avec vues BQ
+// =============================================================================

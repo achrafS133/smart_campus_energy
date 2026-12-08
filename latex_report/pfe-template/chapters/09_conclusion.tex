@@ -1,0 +1,66 @@
+% =============================================================================
+% CONCLUSION GÉNÉRALE — CAMPUS Ω
+% =============================================================================
+\chapter*{Conclusion Générale}
+\addcontentsline{toc}{chapter}{Conclusion Générale}
+\markboth{Conclusion Générale}{Conclusion Générale}
+\thispagestyle{fancy}
+
+Ce Projet de Fin d'Études a permis de concevoir et déployer \textbf{CAMPUS~$\Omega$},
+une plateforme data \& ML répondant à la problématique de supervision énergétique
+du campus UM6P Benguerir.
+
+\section*{Bilan des travaux}
+
+\begin{itemize}
+  \item Pipeline Medallion opérationnel (Bronze/Silver/Gold) avec Kafka, MinIO ;
+  \item Modèle LightGBM campus en production (WAPE 2,07\,\%, R² 0,96) ;
+  \item Détection d'anomalies Isolation Forest ($\sim$140 événements) ;
+  \item Stack MLOps complète : MLflow, FastAPI, CI GitLab, Grafana, Power BI, Brain.
+\end{itemize}
+
+\section*{Apports du projet}
+
+\begin{table}[H]
+  \centering
+  \caption{Apports technique, métier et académique.}
+  \label{tab:apports}
+  \begin{tabularx}{\textwidth}{@{}L{2.5cm} X@{}}
+    \toprule
+    \textbf{Dimension} & \textbf{Apport} \\
+    \midrule
+    Technique & Stack industrialisé, contrats Um6pFeatures, drift PSI \\
+    Métier & Visibilité charge campus, anomalies, KPIs décisionnels \\
+    Académique & Compétences DE/MLOps/BI consolidées sur cas réel \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{Limites}
+
+\begin{enumerate}
+  \item \textbf{Données} — jumeau numérique (profils cyclés + météo réelle), pas compteurs live ;
+  \item \textbf{Scalabilité} — déploiement local MVP ; cloud GCP en roadmap ;
+  \item \textbf{Couverture} — périmètre campus partiel ; HVAC optimization future.
+\end{enumerate}
+
+\section*{Perspectives}
+
+\begin{table}[H]
+  \centering
+  \caption{Perspectives court, moyen et long terme.}
+  \label{tab:perspectives}
+  \begin{tabularx}{\textwidth}{@{}L{2.5cm} X@{}}
+    \toprule
+    \textbf{Horizon} & \textbf{Perspective} \\
+    \midrule
+    Court terme & Automatiser drift-retrain, enrichir Power BI Executive \\
+    Moyen terme & Déploiement Cloud Run, feature store distribué \\
+    Long terme & Compteurs réels campus, optimisation HVAC, ROI carbone \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+En conclusion, CAMPUS~$\Omega$ démontre qu'une approche structurée — Medallion,
+MLOps et supervision multi-canal — transforme des données hétérogènes en leviers
+décisionnels concrets pour la gestion énergétique universitaire.

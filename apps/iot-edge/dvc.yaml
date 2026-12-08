@@ -1,0 +1,79 @@
+stages:
+  extract_training_data:
+    cmd: python -m src.ml.pipeline.dataset_builder --config config/ml/training_config.yaml
+    deps:
+      - src/ml/pipeline/dataset_builder.py
+      - config/ml/training_config.yaml
+    params:
+      - extract.start_date
+      - extract.end_date
+      - extract.target_rooms
+    outs:
+      - data/processed/training_dataset.parquet
+
+  train_anomaly_detector:
+    cmd: python -m src.ml.pipeline.trainer --model anomaly_detector --config config/ml/training_config.yaml
+    deps:
+      - src/ml/models/anomaly_detector.py
+      - data/processed/training_dataset.parquet
+    params:
+      - train.anomaly.n_estimators
+      - train.anomaly.contamination
+    outs:
+      - models/anomaly_detector.onnx
+    metrics:
+      - metrics/anomaly_metrics.json:
+          cache: false
+
+  train_load_forecaster:
+    cmd: python -m src.ml.pipeline.trainer --model load_forecaster --config config/ml/training_config.yaml
+    deps:
+      - src/ml/models/load_forecaster.py
+      - data/processed/training_dataset.parquet
+    params:
+      - train.forecast.hidden_size
+      - train.forecast.num_heads
+      - train.forecast.learning_rate
+      - train.forecast.epochs
+    outs:
+      - models/load_forecaster.onnx
+    metrics:
+      - metrics/forecast_metrics.json:
+          cache: false
+
+  train_occupancy_predictor:
+    cmd: python -m src.ml.pipeline.trainer --model occupancy_predictor --config config/ml/training_config.yaml
+    deps:
+      - src/ml/models/occupancy_predictor.py
+      - data/processed/training_dataset.parquet
+    params:
+      - train.occupancy.hidden_size
+      - train.occupancy.num_layers
+      - train.occupancy.learning_rate
+    outs:
+      - models/occupancy_predictor.onnx
+    metrics:
+      - metrics/occupancy_metrics.json:
+          cache: false
+
+  evaluate_and_register:
+    cmd: python -m src.ml.pipeline.registrar --config config/ml/training_config.yaml
+    deps:
+      - models/anomaly_detector.onnx
+      - models/load_forecaster.onnx
+      - models/occupancy_predictor.onnx
+      - metrics/anomaly_metrics.json
+      - metrics/forecast_metrics.json
+      - metrics/occupancy_metrics.json
+    metrics:
+      - metrics/registration_status.json:
+          cache: false
+
+  drift_check:
+    cmd: python -m src.ml.monitoring.drift_detector --config config/ml/drift_config.yaml
+    deps:
+      - src/ml/monitoring/drift_detector.py
+      - config/ml/drift_config.yaml
+    metrics:
+      - metrics/drift_report.json:
+          cache: false

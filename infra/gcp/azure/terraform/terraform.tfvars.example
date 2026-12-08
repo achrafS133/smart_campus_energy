@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars — names must be globally unique
+
+storage_account_name = "smartengdldev001"
+acr_name             = "smartengacr001"
+resource_group_name  = "smart-eng-rg"
+location             = "westeurope"
+environment          = "dev"

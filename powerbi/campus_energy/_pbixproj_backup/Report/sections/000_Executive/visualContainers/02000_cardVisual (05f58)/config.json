@@ -1,0 +1,67 @@
+{
+  "name": "05f5801409a791151d0a",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 11,
+        "y": 382,
+        "width": 948,
+        "height": 150,
+        "z": 2000,
+        "tabOrder": 2000
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "cardVisual",
+    "projections": {
+      "Data": [
+        {
+          "queryRef": "KPIs.Charge Actuelle kW"
+        }
+      ]
+    },
+    "prototypeQuery": {
+      "Version": 2,
+      "From": [
+        {
+          "Name": "k",
+          "Entity": "KPIs",
+          "Type": 0
+        }
+      ],
+      "Select": [
+        {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Source": "k"
+              }
+            },
+            "Property": "Charge Actuelle kW"
+          },
+          "Name": "KPIs.Charge Actuelle kW",
+          "NativeReferenceName": "Charge Actuelle kW"
+        }
+      ],
+      "OrderBy": [
+        {
+          "Direction": 2,
+          "Expression": {
+            "Measure": {
+              "Expression": {
+                "SourceRef": {
+                  "Source": "k"
+                }
+              },
+              "Property": "Charge Actuelle kW"
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "hasDefaultSort": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "delta-lake-sink-connector",
+  "config": {
+    "connector.class": "io.delta.kafka.DeltaLakeSinkConnector",
+    "topics": "campus.sensors.raw,campus.occupancy.raw",
+    "delta.table.path.sensors_raw": "s3a://smart-campus-datalake/bronze/sensors_raw/",
+    "delta.table.path.occupancy_raw": "s3a://smart-campus-datalake/bronze/occupancy_raw/",
+    "s3a.access.key": "${AWS_ACCESS_KEY_ID}",
+    "s3a.secret.key": "${AWS_SECRET_ACCESS_KEY}",
+    "s3a.endpoint": "http://minio:9000",
+    "delta.table.write.mode": "append",
+    "delta.table.schema.merge": true,
+    "delta.table.optimize.write.enabled": true,
+    "delta.table.optimize.write.batchSize": 128,
+    "tasks.max": 3,
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": false,
+    "errors.tolerance": "all",
+    "errors.deadletterqueue.topic.name": "campus.sensors.quarantine",
+    "errors.deadletterqueue.topic.replication.factor": 1,
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "org.apache.kafka.connect.transforms.ExtractField$Value",
+    "transforms.unwrap.field": "payload"
+  }
+}

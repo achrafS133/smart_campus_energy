@@ -1,0 +1,18 @@
+relationship AutoDetected_d0728fd7-b9f5-4bc7-9bd5-85326c9dc1f0
+	fromColumn: mlflow_runs.experiment_id
+	toColumn: mlflow_experiments.experiment_id
+
+relationship AutoDetected_806dcf4a-d231-4100-9fce-017ff40f0b02
+	fromColumn: mlflow_run_metrics.experiment_id
+	toColumn: mlflow_experiments.experiment_id
+
+relationship AutoDetected_687ea842-c42a-4e49-a878-fac6d769e5b1
+	isActive: false
+	fromColumn: mlflow_run_metrics.run_id
+	toColumn: mlflow_runs.run_id
+
+relationship AutoDetected_8fc961ca-f2c6-4770-ae10-ea6516d704aa
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: model_metrics_summary.rmse
+	toColumn: um6p_model_comparison.RMSE

@@ -1,0 +1,213 @@
+% =============================================================================
+% CHAPITRE 2 — État de l'Art & Fondements Technologiques (CAMPUS Ω)
+% =============================================================================
+\chapter{État de l'Art \& Fondements Technologiques}
+\thispagestyle{fancy}
+
+\section{Introduction}
+
+Ce chapitre établit les fondements théoriques et technologiques mobilisés par
+CAMPUS~$\Omega$ : cycle de vie de l'ingénierie des données, architectures
+modernes, paradigmes ETL/ELT, gouvernance, comparaison d'outils et stack retenu.
+
+\section{Data Engineering : Cycle de Vie et Architectures}
+
+\subsection{Le cycle de vie de l'ingénierie des données}
+
+Le \textit{Data Engineering Lifecycle}~\cite{zaharia2010spark,kleppmann2017ddia}
+décrit le parcours des données, de la génération à l'exploitation analytique.
+La figure~\ref{fig:data_lifecycle} l'illustre en le projetant sur les composants
+réellement déployés dans ce projet.
+
+\inputtikzfig{03-data-lifecycle}{Cycle de vie de l'ingénierie des données appliqué à CAMPUS~$\Omega$ — génération, ingestion, stockage, transformation, serving et undercurrents}{fig:data_lifecycle}
+
+Les cinq étapes fondamentales sont :
+\begin{enumerate}
+  \item \textbf{Génération} — capteurs \ac{IoT}, relevés météo Benguerir, historiques campus ;
+  \item \textbf{Ingestion} — collecte batch et streaming (Kafka, \ac{MQTT}) ;
+  \item \textbf{Stockage} — MinIO, formats Parquet/Delta, durabilité et partitionnement ;
+  \item \textbf{Transformation} — nettoyage, filtrage outage, enrichissement météo ;
+  \item \textbf{Serving} — \ac{BI}, \ac{ML}, \ac{API} de prédiction.
+\end{enumerate}
+
+Les \textit{undercurrents} (sécurité, gouvernance, DataOps, orchestration,
+\ac{CI/CD}) traversent l'ensemble du cycle et conditionnent sa robustesse.
+
+\subsection{Architecture Medallion}
+
+L'architecture Medallion organise le raffinement progressif de la donnée en
+trois couches successives~\cite{databricks-medallion}. C'est le modèle retenu
+pour CAMPUS~$\Omega$.
+
+\inputtikzfig{04-medallion-architecture}{Architecture Medallion — raffinement Bronze $\rightarrow$ Silver $\rightarrow$ Gold appliqué aux données campus}{fig:medallion}
+
+\subsection{Architectures alternatives : Lambda et Kappa}
+
+\inputtikzfig{11-lambda-kappa}{Architectures Lambda et Kappa — chemins de calcul et implications de maintenance}{fig:lambda-kappa}
+
+\begin{table}[H]
+  \centering
+  \caption{Comparaison Medallion / Lambda / Kappa — principes, intérêts et limites.}
+  \label{tab:arch-compare}
+    \begin{tabularx}{\textwidth}{@{}L{2.7cm} X X X@{}}
+    \toprule
+    \textbf{Architecture} & \textbf{Principe} & \textbf{Intérêt} & \textbf{Limite} \\
+    \midrule
+    Medallion & Bronze / Silver / Gold & Traçabilité, maintenabilité & Discipline de contrats \\
+    Lambda & Batch + speed layer & Latence mixte & Double logique à maintenir \\
+    Kappa & Streaming unifié & Simplicité conceptuelle & Moins adapté au batch lourd \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\infobox{Choix retenu}{%
+  Medallion est privilégié : le volume campus reste modéré, la traçabilité par
+  couche facilite l'audit jury, et la séparation Bronze/Silver/Gold s'aligne
+  naturellement avec le contrat de features consommé par les modèles.}
+
+\section{ETL vs ELT}
+
+L'approche \ac{ETL} transforme les données \emph{avant} chargement ; l'approche
+\ac{ELT} charge le brut puis transforme \emph{dans} le système cible, en
+s'appuyant sur la puissance de calcul du moteur de destination~\cite{armbrust2015sparksql}.
+L'architecture Medallion s'aligne naturellement avec l'\ac{ELT}.
+
+\inputtikzfig{05-etl-vs-elt}{Comparaison ETL et ELT — position du point de transformation dans le flux}{fig:etl_elt}
+
+\section{Gouvernance des Données}
+
+La gouvernance garantit qualité, traçabilité et conformité sur l'ensemble du
+cycle. La figure~\ref{fig:gouvernance} synthétise les piliers appliqués au projet.
+
+\inputtikzfig{06-gouvernance}{Piliers de gouvernance CAMPUS~$\Omega$ — qualité, sécurité, traçabilité, catalogue et conformité}{fig:gouvernance}
+
+\section{Fondements Machine Learning}
+
+\subsection{Positionnement des approches}
+
+La figure~\ref{fig:ia-hierarchie} situe les modèles retenus (LightGBM pour la
+prévision, Isolation Forest pour les anomalies) dans le spectre IA / \ac{ML} /
+Deep Learning.
+
+\inputtikzfig{07-ia-hierarchie}{Hiérarchie IA / Machine Learning / Deep Learning — positionnement des modèles CAMPUS~$\Omega$}{fig:ia-hierarchie}
+
+\subsection{Modèles candidats}
+
+Le gradient boosting~\cite{ke2017lightgbm,chen2016xgboost} offre un excellent
+compromis performance/interprétabilité sur données tabulaires horaires.
+L'Isolation Forest~\cite{liu2008isolation} isole les observations atypiques sans
+étiquetage préalable, adapté à un contexte non supervisé.
+
+\begin{table}[H]
+  \centering
+  \caption{Modèles évalués — famille, usage et justification.}
+  \label{tab:ml-candidates}
+  \begin{tabularx}{\textwidth}{@{}L{3.2cm} L{2.6cm} X@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{Famille} & \textbf{Justification} \\
+    \midrule
+    Baseline (lag 1h) & Naïf & Référence plancher obligatoire \\
+    Ridge / ElasticNet & Linéaire régularisé & Interprétabilité, rapidité \\
+    ExtraTrees / RandomForest & Ensemble bagging & Robustesse au bruit \\
+    XGBoost / HistGBM & Boosting & Non-linéarités, interactions météo \\
+    \textbf{LightGBM} & \textbf{Boosting} & \textbf{Retenu — meilleur WAPE} \\
+    Isolation Forest & Anomalies & Détection non supervisée \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Comparaison d'Outils et Stack Retenu}
+
+\subsection{Analyse comparative}
+
+\begin{table}[H]
+  \centering
+  \caption{Comparaison Spark vs Pandas pour le traitement batch campus.}
+  \label{tab:tool-compare}
+  \begin{tabularx}{\textwidth}{@{}L{3cm} X X@{}}
+    \toprule
+    \textbf{Critère} & \textbf{Apache Spark} & \textbf{Pandas / scikit-learn} \\
+    \midrule
+    Type & Traitement distribué & Traitement en mémoire \\
+    Scalabilité & Cluster, téraoctets & Dataset campus (horaire) \\
+    Coût / licence & Open source & Open source \\
+    Intégration & Delta, Kafka, Databricks & MLflow, FastAPI, pytest \\
+    Courbe d'apprentissage & Élevée & Modérée \\
+    \textbf{Verdict} & Roadmap montée en charge & \textbf{Retenu pour le MVP} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Stack technique retenu}
+
+\begin{table}[H]
+  \centering
+  \caption{Stack technique CAMPUS~$\Omega$ — outils par couche fonctionnelle.}
+  \label{tab:tech-stack}
+  \begin{tabularx}{\textwidth}{@{}L{2.8cm} L{3.4cm} X@{}}
+    \toprule
+    \textbf{Couche} & \textbf{Outil retenu} & \textbf{Rôle} \\
+    \midrule
+    Stockage & MinIO · Parquet / Delta & Landing Bronze, artefacts modèles \\
+    Traitement & Pandas · PySpark (roadmap) & Couches Silver et Gold \\
+    Streaming & Kafka · EMQX (\ac{MQTT}) & Ingestion télémétrie temps réel \\
+    Orchestration & Makefile · GitLab \ac{CI/CD} & Pipeline reproductible \\
+    \ac{ML} / \ac{MLOps} & MLflow · LightGBM · scikit-learn & Entraînement et registre \\
+    Serving & FastAPI & \texttt{/predict}, \texttt{/anomaly}, \texttt{/drift} \\
+    Visualisation & Power BI · Grafana & \ac{KPI}s métier et opérationnels \\
+    Agents \ac{IA} & LangGraph · Ollama · Hugging Face & Copilote analytique \ac{RAG} (Brain) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La figure~\ref{fig:stack-outils} donne une vue synthétique de cet outillage :
+vingt-huit briques logicielles, toutes open source ou disponibles en édition
+communautaire, réparties sur les sept couches fonctionnelles de la plateforme.
+Cette homogénéité technologique --- un socle Python unique de l'ingestion au
+service --- limite les ruptures de format et facilite la reproductibilité de
+bout en bout. La couche « agents \ac{IA} » correspond au copilote analytique
+Brain (chapitre~\ref{chap:architecture}), qui interroge la base de connaissances
+du projet en \ac{RAG} et sait basculer d'un fournisseur de modèle à l'autre,
+y compris sur un modèle local exécuté par Ollama.
+
+\begin{figure}[H]
+  \centering
+  \input{figures/tikz/13-stack-outils}
+  \caption{Outils et technologies mobilisés par CAMPUS~$\Omega$ --- regroupement par couche fonctionnelle}
+  \label{fig:stack-outils}
+  \vspace{0.2em}
+  {\footnotesize\textit{Logos : propriété de leurs détenteurs respectifs,
+  reproduits à titre illustratif.}\par}
+\end{figure}
+
+\subsection{Perspective de déploiement hybride}
+
+La plateforme est conçue pour un passage progressif du local au cloud sans
+réécriture applicative : chaque composant local dispose d'un équivalent managé.
+
+\inputtikzfig{10-cloud-hybride}{Mapping hybride Local $\leftrightarrow$ \ac{GCP} — équivalences de services et parité applicative}{fig:cloud-hybride}
+
+\section{Inventaire des Sources de Données}
+
+\begin{table}[H]
+  \centering
+  \caption{Sources de données mobilisées — typologie, fréquence et rôle.}
+  \label{tab:sources}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm} L{2.4cm} L{1.9cm} X@{}}
+    \toprule
+    \textbf{Source} & \textbf{Format} & \textbf{Fréquence} & \textbf{Rôle} \\
+    \midrule
+    Profils campus (twin) & Parquet / \ac{CSV} & Horaire & Charge \texttt{campus\_load\_kw} \\
+    Météo Benguerir & \ac{CSV} & Horaire & Température, humidité \\
+    Télémétrie replay & \ac{MQTT} / Kafka & Streaming & Démonstration temps réel \\
+    Métriques plateforme & Prometheus & 15 s & Latence, santé, drift \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Conclusion du Chapitre}
+
+L'état de l'art justifie le choix de l'architecture Medallion, de l'approche
+\ac{ELT}, du gradient boosting pour la prévision et d'un stack open source
+hybridable vers le cloud. Le chapitre suivant décrit l'architecture
+\textit{as-built} et son implémentation concrète.

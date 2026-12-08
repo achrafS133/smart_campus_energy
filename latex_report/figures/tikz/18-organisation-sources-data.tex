@@ -1,0 +1,93 @@
+% FIGURE 3.3 style — Organisation hiérarchique des sources de données (data/)
+
+\usetikzlibrary{shapes.geometric}
+
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+  root/.style={
+    rectangle, rounded corners=6pt, draw=umiblue, line width=1pt,
+    fill=umilight, minimum width=5.5cm, minimum height=0.9cm,
+    font=\small\bfseries, align=center
+  },
+  folder/.style={
+    rectangle, rounded corners=3pt, draw=umiblue!70, fill=umiblue!12,
+    minimum width=3.2cm, minimum height=0.75cm, font=\scriptsize, align=center
+  },
+  yfolder/.style={
+    rectangle, rounded corners=3pt, draw=accent!70, fill=accent!12,
+    minimum width=3.4cm, minimum height=0.7cm, font=\scriptsize, align=center
+  },
+  file/.style={
+    rectangle, draw=black!40, fill=white, minimum width=3.6cm,
+    minimum height=0.65cm, font=\tiny, align=center
+  },
+  target/.style={
+    rectangle, rounded corners=8pt, draw=umigreen!70, line width=1.1pt,
+    fill=umigreen!10, inner sep=8pt, align=left, font=\scriptsize
+  },
+  lvl/.style={
+    font=\scriptsize\bfseries, text=black!50, anchor=east
+  },
+  conn/.style={black!45, line width=0.7pt},
+  arr/.style={-{Stealth[length=2.2mm]}, umigreen!70!black, line width=0.9pt}
+]
+
+  % Niveaux (lignes pointillées)
+  \foreach \y/\lab in {5.8/Niveau 1, 4.2/Niveau 2, 2.4/Niveau 3, 0.6/Niveau 4} {
+    \node[lvl] at (-0.3, \y) {\lab};
+    \draw[black!15, dashed] (-0.1, \y) -- (14.5, \y);
+  }
+
+  % Racine
+  \node[root] (root) at (7.0, 6.6) {\code{data/} (Racine monorepo CAMPUS~$\Omega$)};
+
+  % Niveau 1
+  \node[folder] (ashrae) at (2.5, 5.8) {ashrae-energy-prediction/};
+  \node[folder] (twin) at (7.0, 5.8) {Jumeau UM6P\\sources twin};
+  \node[folder] (pbi) at (11.5, 5.8) {powerbi\_exports/};
+
+  \draw[conn] (root.south) -- (2.5, 6.15) -- (ashrae.north);
+  \draw[conn] (root.south) -- (twin.north);
+  \draw[conn] (root.south) -- (11.5, 6.15) -- (pbi.north);
+
+  % Niveau 2 — ashrae branch
+  \node[yfolder] (meta) at (1.0, 4.2) {building\_metadata.csv};
+  \node[yfolder] (train) at (4.0, 4.2) {train.csv (réf.)};
+  \draw[conn] (ashrae.south) -- (1.0, 5.35) -- (meta.north);
+  \draw[conn] (ashrae.south) -- (train.north);
+
+  % Niveau 2 — twin branch
+  \node[yfolder] (timeline) at (5.5, 4.2) {um6p\_hourly\_timeline.csv};
+  \node[yfolder] (weather) at (8.5, 4.2) {weather\_benguerir.csv};
+  \draw[conn] (twin.south) -- (5.5, 5.35) -- (timeline.north);
+  \draw[conn] (twin.south) -- (weather.north);
+
+  % Niveau 2 — pbi branch
+  \node[yfolder] (exports) at (11.5, 4.2) {exports API live};
+  \draw[conn] (pbi.south) -- (exports.north);
+
+  % Niveau 3 — files under timeline
+  \node[file] (json) at (4.0, 2.4) {um6p\_digital\_twin.json};
+  \node[file] (logic) at (7.0, 2.4) {DATA\_LOGIC.md};
+  \draw[conn] (timeline.south) -- (4.0, 3.55) -- (json.north);
+  \draw[conn] (timeline.south) -- (logic.north);
+
+  % Niveau 4 — sample files
+  \node[file] (goldcsv) at (5.0, 0.6) {um6p\_gold\_sample.csv};
+  \node[file] (drift) at (9.0, 0.6) {drift\_features.csv};
+  \draw[conn] (exports.south) -- (9.0, 1.75) -- (drift.north);
+  \draw[conn] (json.south) -- (5.0, 1.75) -- (goldcsv.north);
+
+  % Cible
+  \node[target] (tgt) at (7.0, -1.5) {%
+    \textbf{Gold Parquet (Cible)}\\[3pt]
+    $\checkmark$ Données structurées (\code{um6p-features-v1}, 23 col.)\\[1pt]
+    $\checkmark$ Métadonnées extraites (\code{um6p\_gold\_manifest.json})\\[1pt]
+    $\checkmark$ Prêtes pour entraînement / serving / Power BI
+  };
+
+  \draw[arr] (goldcsv.south) -- ++(0,-0.35) -| (tgt.north);
+  \draw[arr] (drift.south) -- ++(0,-0.35) -| (tgt.north);
+  \draw[arr] (logic.south) -- ++(0,-0.5) -| ([xshift=-1.5cm]tgt.north);
+
+\end{tikzpicture}}

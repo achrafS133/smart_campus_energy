@@ -1,0 +1,50 @@
+{
+  "projectionOrdering": {
+    "Data": [
+      0
+    ]
+  },
+  "queryMetadata": {
+    "Select": [
+      {
+        "Restatement": "Mean Load Anomaly",
+        "Name": "KPIs.Mean Load Anomaly",
+        "Type": 1
+      }
+    ]
+  },
+  "visualElements": [
+    {
+      "DataRoles": [
+        {
+          "Name": "Data",
+          "Projection": 0,
+          "isActive": false
+        }
+      ]
+    }
+  ],
+  "selects": [
+    {
+      "displayName": "Mean Load Anomaly",
+      "queryName": "KPIs.Mean Load Anomaly",
+      "roles": {
+        "Data": true
+      },
+      "type": {
+        "category": null,
+        "underlyingType": 259
+      },
+      "expr": {
+        "Measure": {
+          "Expression": {
+            "SourceRef": {
+              "Entity": "KPIs"
+            }
+          },
+          "Property": "Mean Load Anomaly"
+        }
+      }
+    }
+  ]
+}

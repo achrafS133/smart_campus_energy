@@ -1,0 +1,67 @@
+{
+  "name": "12ec4ba355ec5a45de64",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 790,
+        "y": 360,
+        "z": 8000,
+        "width": 240,
+        "height": 130,
+        "tabOrder": 8000
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "cardVisual",
+    "projections": {
+      "Data": [
+        {
+          "queryRef": "KPIs.Mean Load Anomaly"
+        }
+      ]
+    },
+    "prototypeQuery": {
+      "Version": 2,
+      "From": [
+        {
+          "Name": "k",
+          "Entity": "KPIs",
+          "Type": 0
+        }
+      ],
+      "Select": [
+        {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Source": "k"
+              }
+            },
+            "Property": "Mean Load Anomaly"
+          },
+          "Name": "KPIs.Mean Load Anomaly",
+          "NativeReferenceName": "Mean Load Anomaly"
+        }
+      ],
+      "OrderBy": [
+        {
+          "Direction": 2,
+          "Expression": {
+            "Measure": {
+              "Expression": {
+                "SourceRef": {
+                  "Source": "k"
+                }
+              },
+              "Property": "Mean Load Anomaly"
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "hasDefaultSort": true
+  }
+}

@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install ruff mypy pytest
+
+      - name: Ruff check
+        run: ruff check src/ tests/
+
+      - name: Ruff format check
+        run: ruff format --check src/ tests/
+
+      - name: MyPy type check
+        run: mypy src/ --ignore-missing-imports --no-strict-optional
+        continue-on-error: true
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -e ".[dev,test]" 2>/dev/null || pip install pytest pytest-cov pydantic redis confluent-kafka paho-mqtt numpy pyyaml
+
+      - name: Run unit tests
+        run: pytest tests/unit/ -v --tb=short -x -k "not integration and not e2e"
+        env:
+          REDIS_HOST: localhost
+          KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+
+  schema-validation:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON schemas
+        run: |
+          python -c "
+          import json, sys, glob
+          errors = []
+          for path in glob.glob('config/**/*.json', recursive=True):
+              try:
+                  with open(path) as f:
+                      json.load(f)
+              except json.JSONDecodeError as e:
+                  errors.append(f'{path}: {e}')
+          if errors:
+              for e in errors:
+                  print(e, file=sys.stderr)
+              sys.exit(1)
+          print('All JSON schemas valid')
+          "
+
+      - name: Validate YAML configs
+        run: |
+          pip install pyyaml
+          python -c "
+          import yaml, sys, glob
+          errors = []
+          for path in glob.glob('config/**/*.yaml', recursive=True) + glob.glob('config/**/*.yml', recursive=True):
+              try:
+                  with open(path) as f:
+                      yaml.safe_load(f)
+              except yaml.YAMLError as e:
+                  errors.append(f'{path}: {e}')
+          if errors:
+              for e in errors:
+                  print(e, file=sys.stderr)
+              sys.exit(1)
+          print('All YAML configs valid')
+          "
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [unit-tests, schema-validation]
+    if: github.event_name == 'push'
+    strategy:
+      matrix:
+        dockerfile:
+          - Dockerfile.ingestion
+          - Dockerfile.processor
+          - Dockerfile.ml-serving
+          - Dockerfile.actuator
+          - Dockerfile.cv-edge
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -f infra/docker/${{ matrix.dockerfile }} -t smart-campus/${{ matrix.dockerfile }}:${{ github.sha }} .

@@ -1,0 +1,570 @@
+% ═══════════════════════════════════════════════════════════
+%  CHAPITRE 1 — Contexte Général du Projet
+% ═══════════════════════════════════════════════════════════
+\chapter{Contexte Général du Projet}
+\thispagestyle{fancy}
+
+\section{Introduction}
+\paragraph{}
+Ce premier chapitre pose le cadre dans lequel s'inscrit notre projet de fin
+d'études. Nous y présentons l'organisme d'accueil \textbf{\small Stellantis} son
+histoire, sa dimension mondiale, son portefeuille de marques et son implantation
+au Maroc à travers l'\textit{Africa Technical Center} (ATC) ainsi que le
+département NVH (\textit{Noise, Vibration, Harshness}) au sein duquel s'est
+déroulé le stage. Nous exposons ensuite la problématique métier qui a motivé ce
+travail, les objectifs visés et les contraintes rencontrées. Le chapitre se
+referme sur la méthodologie de gestion de projet adoptée, fondée sur le cadre
+agile \textbf{\small Scrum}, et sur la planification associée présentée sous forme de
+diagramme de Gantt.
+
+% ──────────────────────────────────────────────────────────
+\section{Présentation de l'Organisme d'Accueil}
+
+\subsection{Stellantis : Un Leader Mondial de l'Automobile}
+\paragraph{}
+Né en janvier 2021 de la fusion entre \textbf{\small Fiat Chrysler Automobiles (FCA)}
+et le  \textbf{\small Peugeot société anonyme (PSA)}, Stellantis s'est rapidement imposé comme l'un des
+principaux acteurs de l'industrie automobile mondiale. Ce rapprochement a réuni
+le patrimoine et le savoir-faire de deux géants pour bâtir un groupe orienté
+vers l'innovation, la durabilité et la mobilité avancée.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=8cm]{images/logo_stellantis.jpg}
+  \caption{Logo Stellantis}
+  \label{fig:logo_stellantis}
+\end{figure}
+
+\paragraph{}
+Les deux entités fondatrices ont apporté des forces complémentaires :
+\begin{bolditem}
+  \item \textbf{\small Fiat Chrysler Automobiles (FCA)} a apporté un portefeuille de
+        marques de renommée mondiale, reconnues pour leurs performances et leur
+        excellence d'ingénierie.
+  \item \textbf{\small  Peugeot société anonyme (PSA)} fut un pionnier des services de mobilité et de la
+        transformation numérique, avec des marques telles que Peugeot, Citroën,
+        DS Automobiles, Opel et Vauxhall, et des initiatives comme Free2Move
+        contribuant à l'essor des technologies de véhicules connectés et
+        autonomes.
+\end{bolditem}
+
+\paragraph{Vision stratégique :}
+Dans le prolongement de son plan \textit{Dare Forward 2030}, le groupe a dévoilé
+en mai 2026 sa nouvelle feuille de route stratégique, \textit{FaSTLAne 2030},
+articulée autour de la croissance rentable, du recentrage sur les marques cœur
+et de l'accélération de l'électrification. Les ambitions de long terme demeurent :
+\begin{bolditem}
+  \item atteindre la neutralité carbone à l'horizon 2038 ;
+  \item accélérer l'électrification et le développement de technologies durables ;
+  \item innover dans la mobilité intelligente et la conduite autonome.
+\end{bolditem}
+
+% Tableau 1 : Chiffres clés
+\begin{table}[H]
+  \centering
+  \caption{Chiffres clés de Stellantis}
+  \label{tab:stellantis_chiffres}
+  \begin{tabular}{@{} p{5.5cm} p{8cm} @{}}
+    \toprule
+    \rowcolor{stellantisblue}
+    \textcolor{white}{\textbf{Critère}} &
+    \textcolor{white}{\textbf{Détail}} \\
+    \midrule
+    Fondation          & Janvier 2021 (fusion FCA + PSA) \\
+    \addlinespace
+    Siège social       & Amsterdam / Hoofddorp, Pays-Bas \\
+    \addlinespace
+    Président          & John Elkann \\
+    \addlinespace
+    Directeur Général  & Antonio Filosa \\
+    \addlinespace
+    Chiffre d'affaires & $\approx$ 157 milliards d'euros (2024) \\
+    \addlinespace
+    Nombre de marques  & 14 \\
+    \addlinespace
+    Présence mondiale  & Plus de 130 pays \\
+    \addlinespace
+    Effectif           & $\approx$ 250\,000 employés \\
+    \addlinespace
+    Classement mondial & 4\textsuperscript{e} groupe automobile mondial \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Cadre Organisationnel, Marques et Services}
+
+\paragraph{Cadre Organisationnel :}
+Stellantis s'organise autour de quatre dimensions stratégiques et de quinze
+familles de métiers, une structure qui favorise la collaboration et l'alignement
+entre les différentes opérations du groupe (\textit{Operations}, \textit{Sales \&
+Marketing}, \textit{Automotive Technologies}, \textit{Support}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/Cadre_Oganisationnel.png}
+  \caption{Cadre organisationnel du groupe Stellantis}
+  \label{fig:cadre_organisationnel}
+\end{figure}
+
+\paragraph{Portefeuille de marques :}
+Le groupe pilote un portefeuille diversifié de \textbf{\small 14 marques automobiles}
+couvrant les segments du luxe, de la performance et des véhicules utilitaires.
+Présent dans plus de 130 pays, il adapte son offre aux spécificités de chaque
+marché régional.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/Stellantis_Brands.jpeg}
+  \caption{Les 14 marques du groupe Stellantis}
+  \label{fig:stellantis_brands}
+\end{figure}
+
+\paragraph{Services de mobilité :}
+\begin{bolditem}
+  \item \textbf{Free2Move :} propose des solutions de mobilité innovantes pour
+        les particuliers et les entreprises, renforçant la position de leader de
+        Stellantis dans ce secteur.
+  \item \textbf{Leasys :} spécialisé dans la location de véhicules à court et
+        long terme ainsi que dans l'autopartage électrique, s'appuyant sur un
+        large réseau de points de mobilité.
+\end{bolditem}
+
+\subsection{Présence Mondiale et Africa Technical Center (ATC)}
+\paragraph{}
+Stellantis dispose d'une forte présence internationale répartie sur six grandes
+régions : Amérique du Nord, Amérique du Sud, Europe élargie, Chine, Inde \&
+Asie-Pacifique et Moyen-Orient \& Afrique (MEA). C'est dans cette dernière région
+que s'inscrit l'implantation marocaine du groupe.
+
+% Tableau 2 : Présence régionale
+\begin{table}[H]
+  \centering
+  \caption{Présence régionale mondiale de Stellantis}
+  \label{tab:stellantis_regions}
+  \begin{tabularx}{\textwidth}{@{} p{3.2cm} c X @{}}
+    \toprule
+    \rowcolor{stellantisblue}
+    \textcolor{white}{\textbf{Région}} &
+    \textcolor{white}{\textbf{Sites}} &
+    \textcolor{white}{\textbf{Marques clés et localisation}} \\
+    \midrule
+    \textbf{Amérique du Nord}
+      & 25
+      & \textit{Chrysler, Dodge, Jeep, Fiat, Alfa Romeo, Ram}::
+        Canada, Mexique, États-Unis
+        \textbf{\textcolor{stellantisblue}{(75\,850 employés)}} \\
+    \addlinespace
+    \textbf{Amérique du Sud}
+      & 10
+      & \textit{Jeep, Fiat, Peugeot, Ram, Citroën} ::
+        Argentine, Chili, Brésil, Venezuela
+        \textbf{\textcolor{stellantisblue}{(27\,000 employés)}} \\
+    \addlinespace
+    \textbf{Europe Élargie}
+      & 48
+      & \textit{Peugeot, Opel, Fiat, Citroën, Vauxhall, Lancia, DS, Maserati} ::
+        France, Italie, Allemagne, Royaume-Uni
+        \textbf{\textcolor{stellantisblue}{(138\,500 employés)}} \\
+    \addlinespace
+    \textbf{Chine}
+      &  1
+      & \textit{Citroën, Peugeot}
+        \textbf{\textcolor{stellantisblue}{(1\,140 employés)}} \\
+    \addlinespace
+    \textbf{Inde \& Asie-Pacifique}
+      &  5
+      & \textit{Jeep, Citroën, Peugeot} ::
+        Inde, Australie, Japon, Corée du Sud
+        \textbf{\textcolor{stellantisblue}{(4\,359 employés)}} \\
+    \addlinespace
+    \textbf{Moyen-Orient \& Afrique}
+      &  6
+      & \textit{Fiat, Peugeot, Citroën, Opel, Jeep} ::
+        Maroc, Algérie, Turquie, Afrique du Sud
+        \textbf{\textcolor{stellantisblue}{(5\,100 employés)}} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Sites et Infrastructure Stellantis au Maroc :}
+Stellantis Maroc dispose de plusieurs installations stratégiques sur le territoire
+national, chacune jouant un rôle crucial dans les opérations du groupe.
+
+\vspace{0.6cm}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.30\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/atc_casablanca.jpeg}\\[0.4cm]
+    {\small \textbf{L'Africa Technical Center (ATC)}}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.30\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/usine_kenitra.jpeg}\\[0.4cm]
+    {\small \textbf{Usine Kénitra}}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.30\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/stellantis_cetieav.jpeg}\\[0.4cm]
+    {\small \textbf{Stellantis CITEAV}}
+  \end{minipage}
+  \caption{Principaux sites de Stellantis au Maroc}
+  \label{fig:stellantis_maroc_sites}
+\end{figure}
+
+\vspace{0.3cm}
+
+\begin{bolditem}
+  \item \textbf{L'Africa Technical Center (ATC), Casablanca :}
+        Le centre technique régional de Stellantis pour l'Afrique, basé à Shore~22,
+        Casablanca. L'ATC accueille plusieurs départements d'ingénierie spécialisés :
+        Data \& Intelligence, Software \& IT, Vehicle Quality \& NVH, et Engineering
+        Design. C'est un centre stratégique pour l'innovation et le développement
+        technologique du groupe en Afrique.
+
+  \item \textbf{Usine Kénitra :}
+        Principal site de production automobile de Stellantis au Maroc, responsable
+        de la fabrication de plusieurs modèles de véhicules pour les marchés africain
+        et européen.
+
+  \item \textbf{Stellantis CITEAV:}
+        Centre d'excellence technologique et d'innovation dédié à la recherche,
+        au développement et à l'optimisation des processus manufacturiers.
+\end{bolditem}
+
+\subsection{Le Département NVHI au sein de l'ATC}
+\paragraph{}
+Le département \textbf{\small NVHI} (\textit{\textbf{N}oise, \textbf{V}ibration,
+\textbf{H}arshness and \textbf{I}nsulation}) est une composante stratégique
+du \textbf{\small département VIMN} (\textit{Mécatronique Intérieure et NVHI de
+Véhicules}) au sein de l'Africa Technical Center. Ce département fonctionne
+dans un cadre matriciel où les fonctions transversales travaillent de manière
+collaborative, de la phase de conception initiale jusqu'à l'industrialisation
+complète.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/nvhi_organisational_structure.png}
+  \caption{Structure organisationnelle du département NVHI au sein de l'ATC}
+  \label{fig:nvhi_organisational}
+\end{figure}
+
+\vspace{1.2cm}
+
+Le département NVHI est responsable de :
+\begin{bolditem}
+  \item \textbf{Conception des composants :} Développement et optimisation
+        des éléments de cockpit et de carrosserie véhicule afin de minimiser
+        bruits, vibrations et rugosités.
+
+  \item \textbf{Systèmes mécaniques fonctionnels :} Conception et validation
+        des groupes motopropulseurs et systèmes mécaniques assurant performance
+        acoustique et vibratoire optimale.
+
+  \item \textbf{Gestion de la qualité et des risques :} Assurance de la
+        conformité aux normes de qualité Stellantis et gestion proactive des
+        risques NVH potentiels.
+
+  \item \textbf{Intégration locale et gestion de l'externalisation :}
+        Supervision de l'intégration des composants à niveau local et pilotage
+        des activités externalisées auprès de fournisseurs.
+
+  \item \textbf{Analyse prédictive :} Conduite d'analyses prédictives avancées
+        via l'initiative \textbf{\small WTB} (\textit{Want To Be}) pour anticiper et
+        optimiser les performances futures.
+\end{bolditem}
+
+% ──────────────────────────────────────────────────────────
+\section{Problématique du Projet}
+
+\paragraph{}
+Dans le cadre des activités du département \textbf{NVHI} de
+\textbf{Stellantis Africa Technical Center}, un volume important de
+données techniques est généré lors du développement et de l'analyse des
+roues automobiles. Ces données proviennent de plusieurs sources et sont
+utilisées pour évaluer les performances des produits ainsi que pour réaliser
+des études comparatives avec les solutions proposées par les constructeurs
+concurrents.
+
+\subsection{Contexte et Problématique}
+
+\paragraph{}
+Cependant, ces informations sont réparties sur différents supports et formats,
+ce qui complique leur consultation, leur exploitation et leur mise à jour. Les
+traitements nécessaires à leur analyse sont en grande partie réalisés
+manuellement, ce qui engendre des pertes de temps, augmente les risques
+d'erreurs et limite la réutilisation efficace des données disponibles.
+
+\paragraph{}
+Par ailleurs, l'absence d'une plateforme centralisée de gestion et de
+visualisation rend difficile le suivi des indicateurs, l'analyse des résultats
+et le benchmarking des performances des roues. Cette situation constitue un
+frein à une prise de décision rapide et fondée sur des données fiables.
+
+\vspace{0.2cm}
+
+\paragraph{\textbf{Problématique Centrale :}\newline}
+
+\
+  Comment concevoir une solution décisionnelle permettant de centraliser,
+  automatiser et valoriser les données relatives aux roues automobiles afin
+  de faciliter leur exploitation, d'améliorer le suivi des performances et
+  d'optimiser le processus de prise de décision au sein du département NVHI
+  de Stellantis ?%
+
+
+\subsection{Objectifs du Projet}
+
+\paragraph{}
+Afin de répondre à cette problématique, ce projet a pour objectif de concevoir
+et de développer une plateforme décisionnelle permettant de :
+
+\begin{bolditem}
+  \item \textbf{Centraliser} les données provenant des différentes sources
+        au sein d'une plateforme unique, éliminant la fragmentation et
+        créant une source de vérité unique.
+
+  \item \textbf{Automatiser} les opérations de collecte, de traitement
+        et de mise à jour des données, réduisant les interventions manuelles
+        et minimisant les risques d'erreur.
+
+  \item \textbf{Structurer} les données afin de garantir leur cohérence
+        et leur qualité, selon une architecture moderne et évolutive
+        (Medallion Architecture).
+
+  \item \textbf{Développer} des tableaux de bord interactifs facilitant
+        le suivi des indicateurs et l'analyse des performances, accessibles
+        aux utilisateurs non-techniques.
+
+  \item \textbf{Faciliter} le benchmarking entre les produits Stellantis
+        et ceux des constructeurs concurrents, permettant une comparaison
+        rapide et systématique.
+
+  \item \textbf{Fournir} un outil d'aide à la décision permettant
+        d'améliorer l'efficacité opérationnelle du département et d'accélérer
+        les processus décisionnels.
+\end{bolditem}
+
+\subsection{Contraintes du Projet}
+
+\paragraph{}
+La réalisation de ce projet a été encadrée par plusieurs contraintes,
+résumées dans le tableau~\ref{tab:contraintes}.
+
+\vspace{0.4cm}
+
+% Tableau 3 : Contraintes
+\begin{table}[H]
+  \centering
+  \caption{Contraintes du projet}
+  \label{tab:contraintes}
+  \begin{tabularx}{\textwidth}{@{} p{3cm} X @{}}
+    \toprule
+    \rowcolor{stellantisblue}
+    \textcolor{white}{\textbf{Type}} &
+    \textcolor{white}{\textbf{Description}} \\
+    \midrule
+    \textbf{Technique}
+      & Intégration dans l'environnement technologique Stellantis
+        (Azure Databricks, Power BI) et gestion de données issues de sources
+        hétérogènes (Excel, PPTX, fichiers GIF, bases de données SharePoint). \\
+    \addlinespace
+    \textbf{Sécurité}
+      & Respect des exigences de confidentialité et des politiques de sécurité
+        de l'entreprise ; authentification via Microsoft Entra ID et mise en
+        place du Row-Level Security (RLS) pour les accès. \\
+    \addlinespace
+    \textbf{Temporelle}
+      & Réalisation dans le délai imparti du stage avec des jalons clés à respecter. \\
+    \addlinespace
+    \textbf{Organisationnelle}
+      & Accès limité à certains systèmes de production et nécessité d'adapter
+        la solution aux outils déjà utilisés (Power BI Service en édition
+        non-Premium). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\vspace{0.6cm}
+
+\paragraph{}
+Malgré ces contraintes, le projet a été structuré pour offrir une solution
+pragmatique et déployable, répondant aux besoins immédiats du département
+NVHI tout en posant les fondations d'une plateforme évolutive à long terme.
+
+% ──────────────────────────────────────────────────────────
+\section{Gestion de Projet}
+
+\subsection{Méthodologie Adoptée : Scrum / Agile}
+
+\paragraph{}
+La nature exploratoire et évolutive du projet exigences précisées au fil
+des échanges avec les encadrants, livrables incrémentaux (pipeline, tableaux
+de bord, modèle ML) nous a conduits à adopter le cadre agile \textbf{Scrum}.
+Cette approche privilégie des cycles de développement courts (\textit{sprints}),
+une livraison rapide de valeur et une adaptation continue aux retours des
+parties prenantes, par opposition à un cycle séquentiel rigide.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/scrum_cycle.png}
+  \caption{Cycle de développement Scrum}
+  \label{fig:scrum_cycle}
+\end{figure}
+
+\paragraph{Rôles Scrum :}
+
+% Tableau 4 : Rôles Scrum
+\begin{table}[H]
+  \centering
+  \caption{Rôles Scrum du projet}
+  \label{tab:scrum_roles}
+  \begin{tabularx}{\textwidth}{@{} p{4.5cm} X @{}}
+    \toprule
+    \rowcolor{stellantisblue}
+    \textcolor{white}{\textbf{Rôle}} &
+    \textcolor{white}{\textbf{Affectation}} \\
+    \midrule
+    Product Owner
+      & Encadrant industriel (priorisation du backlog et validation métier). \\
+    \addlinespace
+    Scrum Master
+      & Encadrant académique (animation des cérémonies, levée des obstacles). \\
+    \addlinespace
+    Équipe de développement
+      & Stagiaire, en charge de la conception et de la réalisation technique. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Cérémonies et artefacts :}
+Le projet s'est appuyé sur des sprints de deux à trois semaines, rythmés par
+les cérémonies classiques de Scrum et structurés autour de ses trois artefacts.
+
+% Tableau 5 : Cérémonies Scrum
+\begin{table}[H]
+  \centering
+  \caption{Cérémonies et artefacts Scrum}
+  \label{tab:scrum_ceremonies}
+  \begin{tabularx}{\textwidth}{@{} p{4.5cm} X @{}}
+    \toprule
+    \rowcolor{stellantisblue}
+    \textcolor{white}{\textbf{Élément}} &
+    \textcolor{white}{\textbf{Description}} \\
+    \midrule
+    Product Backlog
+      & Liste priorisée de l'ensemble des fonctionnalités et besoins du projet. \\
+    Sprint Backlog
+      & Sous-ensemble du backlog sélectionné pour le sprint en cours. \\
+    Sprint Planning
+      & Définition de l'objectif et du périmètre de chaque sprint. \\
+    Daily Scrum
+      & Point de synchronisation court sur l'avancement et les blocages. \\
+    Sprint Review
+      & Présentation de l'incrément réalisé aux encadrants. \\
+    Sprint Retrospective
+      & Analyse du sprint écoulé en vue d'une amélioration continue. \\
+    Incrément
+      & Livrable potentiellement exploitable produit à la fin du sprint. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Méthodologies de Conduite : DMAIC et PDCA}
+
+\paragraph{}
+Afin de garantir une conduite de projet structurée et orientée vers
+l'amélioration continue, ce projet s'est appuyé sur la combinaison de deux
+méthodologies complémentaires : \textbf{DMAIC} (\textit{Define , Measure ,
+Analyze , Improve , Control}) et \textbf{PDCA} (\textit{Plan , Do , Check
+, Act}). La démarche DMAIC, issue du Lean Six Sigma, a servi de cadre
+méthodologique pour définir la problématique, analyser les besoins, concevoir
+une solution adaptée et en assurer le contrôle. En complément, le cycle PDCA
+a été appliqué tout au long des phases de développement afin de planifier les
+activités, mettre en œuvre les solutions, évaluer les résultats obtenus et
+intégrer les améliorations nécessaires.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/Méthodologie_DMAIC_PCSA.png}
+  \caption{Méthodologies de conduite DMAIC et PDCA}
+  \label{fig:methodologie_dmaic_pdca}
+\end{figure}
+
+\paragraph{}
+Ces deux méthodologies ont été combinées afin de tirer parti de leurs avantages
+respectifs. \textbf{\small DMAIC} a servi de cadre global pour structurer les différentes
+étapes du projet, tandis que \textbf{\small PDCA} a été intégré principalement durant
+les phases de conception, de développement et de validation afin d'améliorer
+progressivement la solution à chaque itération.
+
+\vspace{0.4cm}
+
+% Tableau 6 : Comparaison DMAIC / PDCA
+\begin{table}[H]
+  \centering
+  \caption{Comparaison des méthodologies DMAIC et PDCA}
+  \label{tab:dmaic_pdca}
+  \begin{tabularx}{\textwidth}{@{} p{3cm} X X @{}}
+    \toprule
+    \rowcolor{stellantisblue}
+    \textcolor{white}{\textbf{Critère}} &
+    \textcolor{white}{\textbf{DMAIC}} &
+    \textcolor{white}{\textbf{PDCA}} \\
+    \midrule
+    \textbf{Objectif}
+      & Résoudre un problème et améliorer un processus de manière structurée.
+      & Améliorer continuellement une solution à travers des cycles itératifs. \\
+    \addlinespace
+    \textbf{Approche}
+      & Méthodologie de gestion et d'amélioration des processus.
+      & Cycle d'amélioration continue basé sur des itérations. \\
+    \addlinespace
+    \textbf{Phases}
+      & Define, Measure, Analyze, Improve, Control.
+      & Plan, Do, Check, Act. \\
+    \addlinespace
+    \textbf{Rôle dans le Projet}
+      & Structurer l'ensemble du projet, de l'analyse jusqu'à la validation.
+      & Piloter les cycles de développement, de test et d'amélioration. \\
+    \addlinespace
+    \textbf{Résultat Attendu}
+      & Une solution répondant à la problématique identifiée.
+      & Une amélioration progressive de la qualité de la solution. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\vspace{0.4cm}
+
+\subsection{Diagramme de Gantt}
+
+\paragraph{}
+La planification du projet a été organisée en quatre phases successives, chacune
+regroupant un ou plusieurs sprints. Le diagramme de Gantt ci-dessous illustre
+l'échéancier global du stage et les principaux jalons.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/gantt_chart.jpg}
+  \caption{Diagramme de Gantt}
+  \label{fig:gantt}
+\end{figure}
+
+% ──────────────────────────────────────────────────────────
+\newpage
+\section{Conclusion}
+
+\paragraph{}
+Ce chapitre a présenté l'organisme d'accueil Stellantis et positionné notre
+projet au sein du département NVHI de l'\textit{Africa Technical Center}. La
+problématique liée à la dispersion et au traitement manuel des données des
+roues a été exposée, et les objectifs centralisation, automatisation,
+visualisation et prédiction ainsi que les contraintes du projet ont été
+clairement définis. Enfin, la méthodologie agile Scrum, complétée par les
+démarches DMAIC et PDCA, et la planification associée ont été détaillées.
+Le chapitre suivant abordera les fondements théoriques et l'état de l'art
+sur lesquels repose la solution proposée.

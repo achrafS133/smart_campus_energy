@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <title>Smart-Eng API — Overview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa; color: #3b4151; }
+    .topbar { background: #1b4965; color: #fff; padding: 10px 24px; font-size: 13px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 24px 32px; }
+    h1 { font-size: 30px; margin: 0 0 8px; }
+    .ver { color: #888; font-size: 14px; margin-bottom: 18px; }
+    .desc { line-height: 1.6; margin-bottom: 24px; color: #555; max-width: 820px; }
+    .badge { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 4px 10px;
+              border-radius: 999px; font-size: 12px; font-weight: 600; margin-right: 8px; }
+    .group { margin-bottom: 18px; }
+    .group-title { font-size: 13px; font-weight: 700; text-transform: uppercase; color: #888;
+                    margin-bottom: 10px; letter-spacing: .05em; }
+    .row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff;
+            border: 1px solid #e8e8e8; border-radius: 4px; margin-bottom: 8px; }
+    .m { font-weight: 700; color: #fff; padding: 5px 12px; border-radius: 3px; font-size: 12px;
+          min-width: 58px; text-align: center; }
+    .get { background: #61affe; } .post { background: #49cc90; }
+    .p { font-family: monospace; font-size: 14px; font-weight: 600; }
+    .s { color: #666; font-size: 13px; margin-left: auto; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 28px; }
+    .kpi { background: #fff; border: 1px solid #e8e8e8; border-radius: 6px; padding: 14px 16px; }
+    .kpi b { display: block; font-size: 22px; color: #1b4965; margin-bottom: 4px; }
+    .kpi span { font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .04em; }
+    .footer { margin-top: 20px; font-size: 12px; color: #999; }
+  </style>
+</head>
+<body>
+  <div class="topbar">Smart-Eng UM6P · Google Cloud Run · smart-eng-api-dsutlwsmiq-ew.a.run.app</div>
+  <div class="wrap">
+    <h1>Smart-Eng Energy Prediction API</h1>
+    <div class="ver">1.0.0 · OAS 3.1 · Production</div>
+    <p class="desc">
+      Predicts hourly campus load for the UM6P Benguerir digital twin
+      (<strong>LightGBM</strong>, WAPE ~2.07%, outage-filtered timeline).
+      Serves forecast, anomaly detection (Isolation Forest) and data-drift monitoring (PSI).
+    </p>
+    <div>
+      <span class="badge">Cloud Run</span>
+      <span class="badge">LightGBM</span>
+      <span class="badge">MLOps</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b>um6p-lightgbm-campus</b><span>Forecast model</span></div>
+      <div class="kpi"><b>23</b><span>Features</span></div>
+      <div class="kpi"><b>233.6 kW</b><span>Sample prediction</span></div>
+    </div>
+    <div class="group">
+      <div class="group-title">Monitoring</div>
+      <div class="row"><span class="m get">GET</span><span class="p">/health</span><span class="s">Health + optional validate</span></div>
+      <div class="row"><span class="m get">GET</span><span class="p">/model-info</span><span class="s">Active model metadata</span></div>
+      <div class="row"><span class="m get">GET</span><span class="p">/drift</span><span class="s">PSI data drift status</span></div>
+      <div class="row"><span class="m get">GET</span><span class="p">/metrics</span><span class="s">Prometheus scrape</span></div>
+    </div>
+    <div class="group">
+      <div class="group-title">Prediction</div>
+      <div class="row"><span class="m post">POST</span><span class="p">/predict</span><span class="s">Hourly campus load forecast</span></div>
+      <div class="row"><span class="m post">POST</span><span class="p">/predict/batch</span><span class="s">Batch forecast</span></div>
+    </div>
+    <div class="group">
+      <div class="group-title">Anomaly</div>
+      <div class="row"><span class="m post">POST</span><span class="p">/anomaly</span><span class="s">Isolation Forest detection</span></div>
+    </div>
+    <p class="footer">Capture pour rapport PFE — https://smart-eng-api-dsutlwsmiq-ew.a.run.app/docs</p>
+  </div>
+</body>
+</html>

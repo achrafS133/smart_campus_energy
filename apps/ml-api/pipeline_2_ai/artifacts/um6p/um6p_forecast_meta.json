@@ -1,0 +1,44 @@
+{
+  "best_model": "LightGBM",
+  "best_wape": 2.066,
+  "features": [
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "month_sin",
+    "month_cos",
+    "doy_sin",
+    "doy_cos",
+    "is_weekend",
+    "is_break",
+    "load_lag_1h",
+    "load_lag_24h",
+    "load_lag_168h",
+    "rolling_mean_24h",
+    "rolling_std_24h",
+    "rolling_mean_168h",
+    "temperature_c",
+    "relative_humidity_pct",
+    "temp_x_hour",
+    "HDD",
+    "CDD",
+    "temp_x_humidity",
+    "wind_speed"
+  ],
+  "dropped_outage_rows": 3383,
+  "date_window": {
+    "operational_start": "2024-05-15",
+    "train_min": "2024-05-27 13:00:00+00:00",
+    "train_max": "2025-09-06 08:00:00+00:00",
+    "test_min": "2025-09-06 09:00:00+00:00",
+    "test_max": "2025-12-31 23:00:00+00:00",
+    "n_train": 11194,
+    "n_test": 2799
+  },
+  "artifacts": {
+    "xgb": "C:\\Users\\MSI\\Desktop\\PFE_IDEA\\Smart-Eng\\project\\pipeline_2_ai\\artifacts\\um6p\\um6p_xgb_campus.pkl",
+    "comparison": "C:\\Users\\MSI\\Desktop\\PFE_IDEA\\Smart-Eng\\project\\pipeline_2_ai\\artifacts\\um6p\\um6p_model_comparison.csv",
+    "fit": "C:\\Users\\MSI\\Desktop\\PFE_IDEA\\Smart-Eng\\project\\pipeline_2_ai\\artifacts\\um6p\\um6p_train_test_fit.csv"
+  }
+}

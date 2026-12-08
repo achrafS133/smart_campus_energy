@@ -1,0 +1,50 @@
+﻿table api_prometheus_metrics
+
+	column exported_at
+		dataType: dateTime
+		formatString: General Date
+		summarizeBy: none
+		sourceColumn: exported_at
+
+		variation Variation
+			isDefault
+			relationship: 0880a90c-b10e-4589-9a1d-45298549c7c3
+			defaultHierarchy: LocalDateTable_4232ca8f-8b71-4075-93ad-860cc433f62d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: metric_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column labels
+		dataType: string
+		summarizeBy: none
+		sourceColumn: labels
+
+		annotation SummarizationSetBy = Automatic
+
+	column value
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition api_prometheus_metrics = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\MSI\Desktop\PFE_IDEA\data\powerbi_exports\api_prometheus_metrics.csv"), [Delimiter = ",", Columns = 4, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"exported_at", type datetime}, {"metric_name", type text}, {"labels", type text}, {"value", type number}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

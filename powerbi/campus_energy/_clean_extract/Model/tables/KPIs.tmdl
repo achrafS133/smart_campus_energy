@@ -1,0 +1,40 @@
+﻿table KPIs
+
+	measure 'WAPE Production' = MAX(model_metrics_summary[wape_pct])
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PSI Max Global' = MAXX(FILTER(drift_features, drift_features[feature] = ""), drift_features[max_psi])
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Charge Actuelle kW' = MAXX(TOPN(1, um6p_gold_sample, um6p_gold_sample[event_ts], DESC), um6p_gold_sample[campus_load_kw])
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Anomalies Count' = CALCULATE(MAX(mlflow_run_metrics[metric_value]), mlflow_run_metrics[metric_key] = "n_anomalies")
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'RMSE Production' = MAX(model_metrics_summary[rmse])
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'R2 Production' = MAX(model_metrics_summary[r2])
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column x
+		formatString: 0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [x]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIs = calculated
+		mode: import
+		source = ROW("x", 1)
+
+	annotation PBI_Id = 57216a8a9fd748dd9a673fdd7a631be3
+

@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars and fill in your GCP project ID
+
+project_id        = "your-gcp-project-id"
+region            = "europe-west1"
+raw_bucket_name   = "smart-eng-raw-your-gcp-project-id"
+delta_bucket_name = "smart-eng-delta-your-gcp-project-id"
+force_destroy     = true

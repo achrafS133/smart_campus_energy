@@ -1,0 +1,33 @@
+% Hiérarchie IA / ML / DL — positionnement des modèles CAMPUS Ω
+\resizebox{0.72\textwidth}{!}{%
+\begin{tikzpicture}[
+  ring/.style={rectangle, rounded corners=8pt, line width=1pt},
+  ringlbl/.style={font=\small\bfseries, text=white}
+]
+
+  \node[ring, draw=umiblue!70, fill=umiblue!85,
+        minimum width=11cm, minimum height=7.2cm] (ia) at (0,0) {};
+  \node[ringlbl, anchor=north] at (0, 3.25) {Intelligence Artificielle};
+
+  \node[ring, draw=umigreen!70, fill=umigreen!85,
+        minimum width=8.6cm, minimum height=5.2cm] (ml) at (0,-0.45) {};
+  \node[ringlbl, anchor=north] at (0, 1.85) {Machine Learning};
+
+  \node[ring, draw=accent!80, fill=accent!85,
+        minimum width=5.6cm, minimum height=2.4cm] (dl) at (0,-1.4) {};
+  \node[ringlbl, anchor=north] at (0, -0.4) {Deep Learning};
+  \node[font=\scriptsize, text=white, align=center] at (0, -1.75)
+    {Réseaux profonds\\\itshape (hors périmètre MVP)};
+
+  % Annotations modèles retenus
+  \node[rectangle, rounded corners=3pt, fill=white, draw=umigreen,
+        font=\scriptsize\bfseries, text=umigreen!60!black, align=center,
+        inner sep=3pt] at (-2.7, 0.85) {LightGBM\\\tiny\mdseries Prévision charge};
+  \node[rectangle, rounded corners=3pt, fill=white, draw=umigreen,
+        font=\scriptsize\bfseries, text=umigreen!60!black, align=center,
+        inner sep=3pt] at (2.7, 0.85) {Isolation Forest\\\tiny\mdseries Anomalies};
+
+  \node[font=\tiny, text=white, anchor=west] at (-5.3, 2.55)
+    {Systèmes experts · Règles métier · Optimisation};
+
+\end{tikzpicture}}

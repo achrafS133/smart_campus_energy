@@ -1,0 +1,66 @@
+% Stack Docker locale CAMPUS Ω — services et ports
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  svc/.style={
+    rectangle, rounded corners=4pt, draw=umiblue, line width=0.7pt,
+    fill=umilight, minimum width=2.75cm, minimum height=1.15cm,
+    align=center, font=\scriptsize\bfseries, text=umiblue!70!black
+  },
+  grp/.style={
+    rectangle, rounded corners=6pt, draw=black!30, dashed, line width=0.8pt,
+    inner sep=9pt
+  },
+  grplbl/.style={font=\scriptsize\bfseries, text=black!55},
+  flow/.style={-{Stealth[length=2.4mm]}, umiblue!80, line width=0.8pt}
+]
+
+  % --- Ingestion ------------------------------------------------------------
+  \node[svc] (emqx)  at (0, 3.0) {EMQX\\\tiny\mdseries MQTT :1883};
+  \node[svc] (kafka) at (0, 1.5) {Kafka + ZK\\\tiny\mdseries broker :9092};
+  \node[svc] (kui)   at (0, 0.0) {Kafka UI\\\tiny\mdseries :8080};
+
+  \begin{scope}[on background layer]
+    \node[grp, fit=(emqx)(kui)] (gIng) {};
+  \end{scope}
+  \node[grplbl, anchor=south] at (gIng.north) {Ingestion};
+
+  % --- Stockage & MLOps -----------------------------------------------------
+  \node[svc] (minio)  at (4.3, 3.0) {MinIO\\\tiny\mdseries objet :9000};
+  \node[svc] (mlflow) at (4.3, 1.5) {MLflow\\\tiny\mdseries registre :5000};
+  \node[svc] (train)  at (4.3, 0.0) {Training\\\tiny\mdseries LightGBM · IF};
+
+  \begin{scope}[on background layer]
+    \node[grp, fit=(minio)(train)] (gSto) {};
+  \end{scope}
+  \node[grplbl, anchor=south] at (gSto.north) {Stockage \& MLOps};
+
+  % --- Serving --------------------------------------------------------------
+  \node[svc] (api)  at (8.6, 2.25) {FastAPI\\\tiny\mdseries :8000 /docs};
+  \node[svc] (brain)at (8.6, 0.75) {Brain RAG\\\tiny\mdseries :8091};
+
+  \begin{scope}[on background layer]
+    \node[grp, fit=(api)(brain)] (gSrv) {};
+  \end{scope}
+  \node[grplbl, anchor=south] at (gSrv.north) {Serving};
+
+  % --- Observabilité & BI ---------------------------------------------------
+  \node[svc] (prom) at (12.9, 3.0) {Prometheus\\\tiny\mdseries :9090};
+  \node[svc] (graf) at (12.9, 1.5) {Grafana\\\tiny\mdseries :3000};
+  \node[svc] (pbi)  at (12.9, 0.0) {Power BI\\\tiny\mdseries Desktop};
+
+  \begin{scope}[on background layer]
+    \node[grp, fit=(prom)(pbi)] (gObs) {};
+  \end{scope}
+  \node[grplbl, anchor=south] at (gObs.north) {Observabilité \& BI};
+
+  % --- Flux -----------------------------------------------------------------
+  \draw[flow] (gIng.east) -- (gSto.west);
+  \draw[flow] (gSto.east) -- (gSrv.west);
+  \draw[flow] (gSrv.east) -- (gObs.west);
+
+  \node[rectangle, rounded corners=4pt, fill=umigreen!85, text=white,
+        minimum width=16.4cm, minimum height=0.7cm, font=\scriptsize\bfseries,
+        align=center] at (6.45, -1.55)
+    {Orchestration locale : \texttt{docker-compose} · \texttt{Makefile} · GitLab CI/CD};
+
+\end{tikzpicture}}

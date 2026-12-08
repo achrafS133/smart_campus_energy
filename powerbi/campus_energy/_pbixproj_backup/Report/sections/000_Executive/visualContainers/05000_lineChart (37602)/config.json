@@ -1,0 +1,163 @@
+{
+  "name": "37602a46ddeab2b749c0",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 980,
+        "y": 542,
+        "width": 300,
+        "height": 150,
+        "z": 5000,
+        "tabOrder": 5000
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "lineChart",
+    "projections": {
+      "Category": [
+        {
+          "queryRef": "um6p_gold_sample.event_ts.Variation.Date Hierarchy.Year",
+          "active": true
+        },
+        {
+          "queryRef": "um6p_gold_sample.event_ts.Variation.Date Hierarchy.Quarter"
+        },
+        {
+          "queryRef": "um6p_gold_sample.event_ts.Variation.Date Hierarchy.Month"
+        },
+        {
+          "queryRef": "um6p_gold_sample.event_ts.Variation.Date Hierarchy.Day"
+        }
+      ],
+      "Y": [
+        {
+          "queryRef": "Sum(um6p_gold_sample.campus_load_kw)"
+        }
+      ]
+    },
+    "prototypeQuery": {
+      "Version": 2,
+      "From": [
+        {
+          "Name": "u",
+          "Entity": "um6p_gold_sample",
+          "Type": 0
+        }
+      ],
+      "Select": [
+        {
+          "HierarchyLevel": {
+            "Expression": {
+              "Hierarchy": {
+                "Expression": {
+                  "PropertyVariationSource": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Source": "u"
+                      }
+                    },
+                    "Name": "Variation",
+                    "Property": "event_ts"
+                  }
+                },
+                "Hierarchy": "Date Hierarchy"
+              }
+            },
+            "Level": "Year"
+          },
+          "Name": "um6p_gold_sample.event_ts.Variation.Date Hierarchy.Year",
+          "NativeReferenceName": "event_ts Year"
+        },
+        {
+          "HierarchyLevel": {
+            "Expression": {
+              "Hierarchy": {
+                "Expression": {
+                  "PropertyVariationSource": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Source": "u"
+                      }
+                    },
+                    "Name": "Variation",
+                    "Property": "event_ts"
+                  }
+                },
+                "Hierarchy": "Date Hierarchy"
+              }
+            },
+            "Level": "Quarter"
+          },
+          "Name": "um6p_gold_sample.event_ts.Variation.Date Hierarchy.Quarter",
+          "NativeReferenceName": "event_ts Quarter"
+        },
+        {
+          "HierarchyLevel": {
+            "Expression": {
+              "Hierarchy": {
+                "Expression": {
+                  "PropertyVariationSource": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Source": "u"
+                      }
+                    },
+                    "Name": "Variation",
+                    "Property": "event_ts"
+                  }
+                },
+                "Hierarchy": "Date Hierarchy"
+              }
+            },
+            "Level": "Month"
+          },
+          "Name": "um6p_gold_sample.event_ts.Variation.Date Hierarchy.Month",
+          "NativeReferenceName": "event_ts Month"
+        },
+        {
+          "HierarchyLevel": {
+            "Expression": {
+              "Hierarchy": {
+                "Expression": {
+                  "PropertyVariationSource": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Source": "u"
+                      }
+                    },
+                    "Name": "Variation",
+                    "Property": "event_ts"
+                  }
+                },
+                "Hierarchy": "Date Hierarchy"
+              }
+            },
+            "Level": "Day"
+          },
+          "Name": "um6p_gold_sample.event_ts.Variation.Date Hierarchy.Day",
+          "NativeReferenceName": "event_ts Day"
+        },
+        {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Source": "u"
+                  }
+                },
+                "Property": "campus_load_kw"
+              }
+            },
+            "Function": 0
+          },
+          "Name": "Sum(um6p_gold_sample.campus_load_kw)",
+          "NativeReferenceName": "Sum of campus_load_kw"
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

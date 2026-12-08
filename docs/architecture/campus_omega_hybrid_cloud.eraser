@@ -1,0 +1,51 @@
+// Mapping hybride local ↔ cloud GCP
+// Source autoritative Eraser · UM6P #005293 #006E46 · mode clair
+// Eraser file: KWd9PEletebTEMMqUfzy · diagram: 1w2KXjHYLaT8vT8hpyUV
+// Export LaTeX: latex_report/figures/schemas/11_cloud_hybride.png
+direction right
+colorMode light
+styleMode plain
+typeface clean
+
+Local [color: "#005293", icon: docker, label: "Prototype local (Docker)"] {
+  KafkaEMQX [icon: kafka, label: "Kafka · EMQX · Op"]
+  MinIO [icon: minio, label: "MinIO S3 · Op"]
+  Parquet [icon: file, label: "Parquet / Delta · Op"]
+  MLflowLocal [icon: mlflow, label: "MLflow local · Op"]
+  FastAPILocal [icon: fastapi, label: "FastAPI :8000 · Op"]
+  PromGraf [icon: grafana, label: "Prometheus · Grafana · Op"]
+}
+
+Cloud [color: "#006E46", icon: google-cloud, label: "Cloud GCP (europe-west1)"] {
+  PubSub [icon: gcp-pubsub, label: "Pub/Sub · Optionnel"]
+  GCS [icon: gcp-cloud-storage, label: "Cloud Storage · Optionnel"]
+  BigQuery [icon: google-cloud, label: "BigQuery · Roadmap"]
+  Vertex [icon: google-cloud, label: "Vertex AI Registry · Roadmap"]
+  CloudRun [icon: gcp-cloud-run, label: "Cloud Run · Optionnel"]
+  CloudMon [icon: google-cloud, label: "Cloud Monitoring · Optionnel"]
+}
+
+KafkaEMQX -.-> PubSub: messaging
+MinIO -.-> GCS: stockage
+Parquet -.-> BigQuery: tables
+MLflowLocal -.-> Vertex: registre ML
+FastAPILocal -.-> CloudRun: serving
+PromGraf -.-> CloudMon: observabilité
+
+GitLab [icon: gitlab, label: "GitLab CI/CD · Op"] {
+  Build [icon: gcp-cloud-build, label: "Cloud Build · Optionnel"]
+  Artifact [icon: gcp-artifact-registry, label: "Artifact Registry · Optionnel"]
+}
+
+GitLab > Build
+Build > Artifact
+Artifact > CloudRun: deploy image
+FastAPILocal -.-> CloudRun: même Dockerfile
+
+legend [position: bottom-right] {
+  [color: "#006E46", label: "● Opérationnel — stack locale"]
+  [color: "#F59E0B", label: "● Optionnel — déploiement GCP"]
+  [color: "#94A3B8", label: "● Roadmap — BigQuery · Vertex"]
+  [connection: -.->, label: "Correspondance fonctionnelle"]
+  [icon: docker, label: "Parité contrat features Um6pFeatures"]
+}

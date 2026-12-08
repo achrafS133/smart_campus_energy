@@ -1,0 +1,32 @@
+{
+  "id": 0,
+  "layoutOptimization": 0,
+  "resourcePackages": [
+    {
+      "resourcePackage": {
+        "disabled": false,
+        "items": [
+          {
+            "name": "CY26SU05",
+            "path": "BaseThemes/CY26SU05.json",
+            "type": 202
+          },
+          {
+            "name": "UM6P_Campus",
+            "path": "BaseThemes/UM6P_Campus.json",
+            "type": 202
+          }
+        ],
+        "name": "SharedResources",
+        "type": 2
+      }
+    }
+  ],
+  "themeCollection": {
+    "baseTheme": {
+      "name": "UM6P_Campus",
+      "reportVersionAtImport": "5.66",
+      "type": 2
+    }
+  }
+}

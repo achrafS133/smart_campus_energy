@@ -1,0 +1,92 @@
+table mlflow_runs
+	lineageTag: 43d97e07-62d3-4ff5-9e28-f0cfbafbe0cd
+
+	column exported_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e227f2da-53a6-489d-839d-c7f1931b45d5
+		summarizeBy: none
+		sourceColumn: exported_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column experiment_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d760a9bf-ca58-4e34-8d88-055de6345937
+		summarizeBy: none
+		sourceColumn: experiment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column experiment_name
+		dataType: string
+		lineageTag: d588ba6d-3a8d-4359-8a7f-d1e630af9017
+		summarizeBy: none
+		sourceColumn: experiment_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_id
+		dataType: string
+		lineageTag: 5f22da0f-606a-4580-904c-70d6cdc914b5
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_name
+		dataType: string
+		lineageTag: 098cf415-1b12-4c3f-9629-818e1ffb959c
+		summarizeBy: none
+		sourceColumn: run_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 710e9ae1-d374-4f31-93c9-921ca31d684d
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_time_ms
+		dataType: int64
+		formatString: 0
+		lineageTag: 7969748a-f933-476b-ab78-a5b52c43da6d
+		summarizeBy: sum
+		sourceColumn: start_time_ms
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_time_ms
+		dataType: int64
+		formatString: 0
+		lineageTag: a323fe48-18fb-4378-8f6d-a9eadfd759a9
+		summarizeBy: sum
+		sourceColumn: end_time_ms
+
+		annotation SummarizationSetBy = Automatic
+
+	column artifact_uri
+		dataType: string
+		lineageTag: 186cc427-3758-4156-bc58-b67d21f80412
+		summarizeBy: none
+		sourceColumn: artifact_uri
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mlflow_runs = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\MSI\Desktop\PFE_IDEA\data\powerbi_exports\mlflow_runs.csv"), [Delimiter = ",", Columns = 9, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"exported_at", type datetimezone}, {"experiment_id", Int64.Type}, {"experiment_name", type text}, {"run_id", type text}, {"run_name", type text}, {"status", type text}, {"start_time_ms", Int64.Type}, {"end_time_ms", Int64.Type}, {"artifact_uri", type text}}),
+				  #"Removed time zone" = Table.TransformColumns(#"Changed column type", {{"exported_at", DateTimeZone.RemoveZone, type datetime}})
+				in
+				  #"Removed time zone"
+
+	annotation PBI_ResultType = Table
+

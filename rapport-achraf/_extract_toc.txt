@@ -1,0 +1,2569 @@
+                           Dédicace
+
+
+
+Je dédie ce travail à mes chers parents, pour leur amour, leurs sacrifices
+et leur soutien constant tout au long de mes études. Leur confiance et leurs
+encouragements ont toujours été une source de motivation pour moi.
+
+
+À ma famille, pour son soutien et sa présence à chaque étape de mon par-
+cours.
+
+
+À mes amis, pour leur amitié, leurs encouragements et les moments de par-
+tage qui ont rendu cette expérience plus enrichissante.
+
+
+Enfin, à tous mes enseignants et mes professeurs, qui ont contribué à ma
+formation et à l’acquisition de mes connaissances, je témoigne ma profonde
+gratitude.
+
+
+
+
+                                                                               i
+                           Remerciements
+
+
+Avant tout, je remercie Dieu le Tout-Puissant de m’avoir donné la force, la patience et la
+persévérance nécessaires pour mener à bien ce travail.
+
+
+Je tiens à exprimer ma profonde gratitude à mon encadrant académique, Prof. Khalid
+EL FAHSSI, pour ses précieux conseils, sa disponibilité et son accompagnement tout au
+
+long de ce projet.
+
+
+Mes sincères remerciements s’adressent également à mon encadrant au sein de Stel-
+lantis, M. Jawad BACHIRI, pour son soutien, ses orientations et la confiance qu’il m’a
+accordée durant cette expérience professionnelle.
+
+
+Je remercie également M. Younes MASSOU, Manager au sein de Stellantis Africa Tech-
+nical Center, pour son accueil, sa confiance et les opportunités d’apprentissage qu’il m’a
+
+offertes.
+
+
+Mes remerciements vont aussi à toute l’équipe NVHI de Stellantis, ainsi qu’à l’ensemble
+des enseignants du Master Machine Learning Avancé & Intelligence Multimédia de la
+Faculté des Sciences Dhar El Mahraz Fès, pour la qualité de leur encadrement et de leur
+enseignement.
+
+
+Je remercie enfin les membres du jury pour l’intérêt qu’ils portent à ce travail, ainsi que
+ma famille et mes amis pour leur soutien et leurs encouragements tout au long de mon
+
+parcours.
+
+
+À toutes les personnes ayant contribué, de près ou de loin, à la réalisation de ce projet,
+j’adresse ma sincère reconnaissance.
+
+                                                                                    ii
+                                              Résumé
+
+
+
+
+Dans un contexte où l’industrie automobile connaît une transformation numérique accélérée, la valori-
+sation et l’exploitation efficace des données constituent un levier essentiel pour améliorer la compéti-
+tivité, la qualité des produits et la prise de décision. Chez Stellantis, les équipes techniques manipulent
+quotidiennement un volume important de données relatives aux performances et aux caractéristiques
+des composants automobiles, notamment celles liées aux roues et à leur positionnement par rapport
+aux produits concurrents.
+
+
+Cependant, ces informations sont souvent dispersées dans plusieurs sources hétérogènes, ce qui com-
+plique leur consultation, leur analyse et leur exploitation. Cette situation engendre des tâches ma-
+nuelles répétitives, des délais de mise à jour importants et une difficulté à obtenir une vision globale
+et fiable des données disponibles.
+
+
+Afin de répondre à ces enjeux, ce projet de fin d’études propose la conception et le développement
+d’une solution décisionnelle permettant de centraliser, structurer et valoriser l’ensemble des données
+relatives aux roues automobiles. La solution développée repose sur l’automatisation des processus
+de collecte, de transformation et d’analyse des données, tout en offrant un tableau de bord interactif
+facilitant le suivi des indicateurs clés et la comparaison avec les produits concurrents.
+
+
+La plateforme mise en place permet ainsi de transformer des données éparses en informations exploi-
+tables, d’améliorer l’accessibilité aux données, de réduire les interventions manuelles et d’optimiser
+les délais d’analyse. Elle contribue également à renforcer l’efficacité opérationnelle et à soutenir les
+équipes dans la prise de décisions stratégiques fondées sur des données fiables et actualisées.
+
+
+Mots-clés : Analyse de données, Intelligence décisionnelle, Centralisation des données, Tableau de
+bord interactif, Power BI, Automatisation des processus, Optimisation opérationnelle, Industrie auto-
+mobile, Stellantis.
+
+
+                                                                                               iii
+                                                                           Stellantis — FSDM
+
+
+
+
+                                            Abstract
+
+
+
+
+In the context of the ongoing digital transformation of the automotive industry, effective data mana-
+gement and analysis have become essential for improving operational efficiency, supporting decision-
+making processes, and maintaining competitiveness. At Stellantis, data related to automotive wheel
+performance and technical characteristics are collected from multiple heterogeneous sources, making
+their consultation, analysis, and comparison a complex and time-consuming task.
+
+
+This situation leads to difficulties in data monitoring, increases manual interventions, and limits the
+ability of teams to quickly obtain a comprehensive and reliable view of the available information.
+To address these challenges, there is a need for a solution capable of centralizing, structuring, and
+enhancing the value of these data assets.
+
+
+This final-year project focuses on the design and development of a decision-support platform dedica-
+ted to the centralization and analysis of automotive wheel data. The proposed solution relies on the
+automation of data collection, transformation, and integration processes, combined with the imple-
+mentation of interactive dashboards that facilitate the monitoring of key performance indicators and
+the comparison of Stellantis products with competing products.
+
+
+The developed platform improves data accessibility, significantly reduces manual processing efforts,
+and enables multidimensional analysis of information. As a result, it contributes to enhanced opera-
+tional efficiency, optimized processing time, and more informed decision-making based on reliable,
+consistent, and up-to-date data.
+
+
+Keywords : Data Analysis, Business Intelligence, Data Centralization, Power BI, Interactive Dash-
+board, Process Automation, Operational Optimization, Automotive Industry, Stellantis.
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                        iv / 59
+TABLE DES MATIÈRES                                                          Stellantis — FSDM
+
+
+
+
+Table des matières
+
+
+
+Liste des Figures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    viii
+
+Liste des Tableaux . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       ix
+
+Introduction Générale . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         1
+
+1 Contexte Général du Projet . . . . . . . . . . . . . . . . . . . . . . . . . . . .           4
+  1.1 Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         4
+  1.2 Présentation de l’Organisme d’Accueil . . . . . . . . . . . . . . . . . . . .            4
+      1.2.1 Stellantis : Un Leader Mondial de l’Automobile . . . . . . . . . . .               4
+      1.2.2 Cadre Organisationnel, Marques et Services . . . . . . . . . . . . .               6
+      1.2.3 Présence Mondiale et Africa Technical Center (ATC) . . . . . . . .                 7
+      1.2.4 Le Département NVHI au sein de l’ATC . . . . . . . . . . . . . . .                 9
+  1.3 Problématique du Projet . . . . . . . . . . . . . . . . . . . . . . . . . . . .         10
+      1.3.1 Contexte et Problématique . . . . . . . . . . . . . . . . . . . . . .             10
+      1.3.2 Objectifs du Projet . . . . . . . . . . . . . . . . . . . . . . . . . .           11
+      1.3.3 Contraintes du Projet . . . . . . . . . . . . . . . . . . . . . . . . .           11
+  1.4 Gestion de Projet . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         12
+      1.4.1 Méthodologie Adoptée : Scrum / Agile . . . . . . . . . . . . . . . .              12
+      1.4.2 Méthodologies de Conduite : DMAIC et PDCA . . . . . . . . . . .                   14
+      1.4.3 Diagramme de Gantt . . . . . . . . . . . . . . . . . . . . . . . . .              16
+  1.5 Conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          17
+
+2 État de l’Art . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       18
+  2.1 Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        18
+  2.2 Data Engineering : Cycle de Vie et Architectures . . . . . . . . . . . . . .            18
+       2.2.1 Le Cycle de Vie de l’Ingénierie des Données . . . . . . . . . . . .              18
+       2.2.2 Les Architectures de Données Modernes . . . . . . . . . . . . . . .              19
+       2.2.3 ETL et ELT : Approches de Transformation des Données . . . . . .                 22
+       2.2.4 Gouvernance des Données . . . . . . . . . . . . . . . . . . . . . .              25
+       2.2.5 Intelligence Artificielle et Apprentissage Automatique . . . . . . .             26
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                           v / 59
+TABLE DES MATIÈRES                                                          Stellantis — FSDM
+
+   2.3   Vue d’Ensemble de l’Écosystème Technique . . . . . . . . . . . . . . . . .            27
+         2.3.1 Stockage et Gestion Documentaire . . . . . . . . . . . . . . . . . .            27
+         2.3.2 Environnements de Développement et d’Analyse . . . . . . . . . .                28
+         2.3.3 Infrastructure Cloud et Services Plateforme . . . . . . . . . . . . .           29
+         2.3.4 Visualisation et Interfaces Utilisateur . . . . . . . . . . . . . . . . .       30
+   2.4   Migration Process Overview . . . . . . . . . . . . . . . . . . . . . . . . .          30
+         2.4.1 Phase 1 : Prototype Local (Local Prototype) . . . . . . . . . . . . .           30
+         2.4.2 Phase 2 : Architecture Cloud Native . . . . . . . . . . . . . . . . .           31
+         2.4.3 Comparaison et Justification du Choix Cloud . . . . . . . . . . . .             32
+   2.5   Synthèse et Positionnement . . . . . . . . . . . . . . . . . . . . . . . . . .        34
+   2.6   Conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        34
+
+3 Architecture Système et Implémentation . . . . . . . . . . . . . . . . . . . . .             36
+  3.1 Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         36
+  3.2 Vue d’Ensemble de l’Architecture du Système . . . . . . . . . . . . . . . .              36
+      3.2.1 Pipeline ETL Local . . . . . . . . . . . . . . . . . . . . . . . . . .             36
+      3.2.2 Pipeline ETL Cloud (High Level) . . . . . . . . . . . . . . . . . .                37
+  3.3 Sources de Données et Stratégie d’Extraction . . . . . . . . . . . . . . . .             38
+      3.3.1 Inventaire des Sources de Données . . . . . . . . . . . . . . . . . .              38
+      3.3.2 Structure des Sources et Organisation des Données . . . . . . . . .                39
+      3.3.3 Mécanisme d’Extraction . . . . . . . . . . . . . . . . . . . . . . .               40
+  3.4 Structuration des Données dans Azure Data Lake Storage . . . . . . . . . .               40
+      3.4.1 Organisation des Conteneurs ADLS Gen2 . . . . . . . . . . . . . .                  41
+      3.4.2 Modèle de Données ETL et Schéma des Tables . . . . . . . . . . .                   42
+      3.4.3 Stratégie de Jointure par Fuzzy Matching . . . . . . . . . . . . . .               43
+      3.4.4 Génération Automatique de Rapports PPTX . . . . . . . . . . . . .                  44
+  3.5 Orchestration avec Databricks Jobs . . . . . . . . . . . . . . . . . . . . . .           45
+      3.5.1 Architecture des Jobs Databricks . . . . . . . . . . . . . . . . . . .             45
+      3.5.2 Planification et Monitoring . . . . . . . . . . . . . . . . . . . . . .            47
+  3.6 Modélisation des Données et Visualisation Power BI . . . . . . . . . . . .               47
+      3.6.1 Modèle de Données Power BI (Star Schema) . . . . . . . . . . . .                   47
+      3.6.2 Mesures DAX et Indicateurs Clés . . . . . . . . . . . . . . . . . .                48
+      3.6.3 Tableaux de Bord et Résultats . . . . . . . . . . . . . . . . . . . .              49
+      3.6.4 Sécurité des Données : Row-Level Security . . . . . . . . . . . . .                53
+  3.7 Conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           53
+
+Conclusion Générale . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        54
+
+Bibliographie . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      57
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                           vi / 59
+TABLE DES FIGURES                                                             Stellantis — FSDM
+
+
+
+
+Table des figures
+
+
+
+   Figure 1.1 :     Logo Stellantis . . . . . . . . . . . . . . . . . . . . . . . . . . . .        4
+   Figure 1.2 :     Cadre organisationnel du groupe Stellantis . . . . . . . . . . . . .           6
+   Figure 1.3 :     Les 14 marques du groupe Stellantis . . . . . . . . . . . . . . . . .          7
+   Figure 1.4 :     Principaux sites de Stellantis au Maroc . . . . . . . . . . . . . . .          8
+   Figure 1.5 :     Structure organisationnelle du département NVHI au sein de l’ATC               9
+   Figure 1.6 :     Cycle de développement Scrum . . . . . . . . . . . . . . . . . . .            13
+   Figure 1.7 :     Méthodologies de conduite DMAIC et PDCA . . . . . . . . . . .                 15
+   Figure 1.8 :     Diagramme de Gantt . . . . . . . . . . . . . . . . . . . . . . . . .          16
+
+   Figure 2.1 : Le cycle de vie de l’ingénierie des données . . . . . . . . . . . . .             18
+   Figure 2.2 : Architecture Medallion : flux de raffinage des données . . . . . . .              20
+   Figure 2.3 : Architecture Lambda . . . . . . . . . . . . . . . . . . . . . . . .               21
+   Figure 2.4 : Architecture kappa . . . . . . . . . . . . . . . . . . . . . . . . . .            21
+   Figure 2.5 : Schéma du processus ETL (Extract, Transform, Load) . . . . . . .                  22
+   Figure 2.6 : Schéma du processus ELT (Extract, Load, Transform) . . . . . . .                  23
+   Figure 2.7 : Les dix piliers de la gouvernance des données . . . . . . . . . . .               25
+   Figure 2.8 : Hiérarchie des concepts de l’intelligence artificielle . . . . . . . . .          26
+   Figure 2.9 : Architecture du prototype local — Phase 1 . . . . . . . . . . . . .               31
+   Figure 2.10 : Architecture cloud native : Phase 2 (Microsoft Azure) . . . . . . .              32
+
+   Figure 3.1 : Pipeline ETL local Architecture de prototypage (Phase 1) . . . . .                37
+   Figure 3.2 : Pipeline ETL cloud (Phase 2) . . . . . . . . . . . . . . . . . . . .              37
+   Figure 3.3 : Organisation des sources de données dans SharePoint . . . . . . .                 40
+   Figure 3.4 : Structure des conteneurs Azure Data Lake Storage Gen2 . . . . . .                 41
+   Figure 3.5 : Modèle de données de la couche Silver Schéma en étoile . . . . . .                42
+   Figure 3.6 : Pipeline de normalisation et fuzzy matching . . . . . . . . . . . .               43
+   Figure 3.7 : Architecture des jobs Databricks du pipeline ETL . . . . . . . . .                45
+   Figure 3.8 : Tableau de bord des jobs Databrick . . . . . . . . . . . . . . . . .              47
+   Figure 3.9 : Modèle de données Power BI, Schéma en étoile . . . . . . . . . .                  48
+   Figure 3.10 : Mesures calculé dans Databricks . . . . . . . . . . . . . . . . . .              48
+
+
+Année : 2024/2025              Faculté des Sciences Dhar El Mahraz                            vii / 59
+TABLE DES FIGURES                                                      Stellantis — FSDM
+
+   Figure 3.11 : Mesures DAX PowerBI . . . . . . . . . . . . . . . . . . . . . . .     49
+   Figure 3.12 : Dashboard Power BI : Page Home . . . . . . . . . . . . . . . . . .    49
+   Figure 3.13 : Dashboard Power BI : Page Wheel Modal Behavior . . . . . . . .        50
+   Figure 3.14 : Dashboard Power BI : Page Wheel Forced Response . . . . . . . .       51
+   Figure 3.15 : Dashboard Power BI : Page Wheel Sigma Parameter . . . . . . . .       51
+   Figure 3.16 : Dashboard Power BI : Page Data Quality . . . . . . . . . . . . . .    52
+
+
+
+
+Année : 2024/2025          Faculté des Sciences Dhar El Mahraz                    viii / 59
+                                                                            Stellantis — FSDM
+
+
+
+
+Liste des tableaux
+
+
+
+   Tableau 1.1 :    Chiffres clés de Stellantis . . . . . . . . . . . . . . . . . . . . .       5
+   Tableau 1.2 :    Présence régionale mondiale de Stellantis . . . . . . . . . . . .           8
+   Tableau 1.3 :    Contraintes du projet . . . . . . . . . . . . . . . . . . . . . . .        12
+   Tableau 1.4 :    Rôles Scrum du projet . . . . . . . . . . . . . . . . . . . . . . .        13
+   Tableau 1.5 :    Cérémonies et artefacts Scrum . . . . . . . . . . . . . . . . . .          14
+   Tableau 1.6 :    Comparaison des méthodologies DMAIC et PDCA . . . . . . .                  15
+
+   Tableau 2.1 :    Comparaison des architectures de données . . . . . . . . . . . .           22
+   Tableau 2.2 :    Comparaison ETL et ELT . . . . . . . . . . . . . . . . . . . . .           24
+   Tableau 2.3 :    Outils de stockage et de gestion documentaire . . . . . . . . . .          28
+   Tableau 2.4 :    Outils de développement et d’analyse de données . . . . . . . .            29
+   Tableau 2.5 :    Services d’infrastructure cloud . . . . . . . . . . . . . . . . . .        29
+   Tableau 2.6 :    Outils de visualisation et de restitution . . . . . . . . . . . . . .      30
+   Tableau 2.7 :    Comparaison architecture locale vs. cloud native . . . . . . . . .         33
+
+   Tableau 3.1 :    Inventaire des sources de données du projet . . . . . . . . . . . . 39
+   Tableau 3.2 :    Organisation des conteneurs ADLS Gen2 par couche Medallion .        41
+   Tableau 3.3 :    Architecture des tâches Databricks : Pipeline NVH_Wheel_Pipeline 46
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                            ix / 59
+                                                                         Stellantis — FSDM
+
+
+
+
+                    Liste des Acronymes
+
+
+   Acronyme          Signification
+
+   ATC               Africa Technical Center
+
+   BI                Business Intelligence
+
+   CFDI              Chef de File Design Industriel
+
+   DAX               Data Analysis Expressions (langage Power BI)
+
+   DMAIC             Define, Measure, Analyze, Improve, Control
+
+   ETL               Extract, Transform, Load
+
+   FCA               Fiat Chrysler Automobiles
+
+   FSDM              Faculté des Sciences Dhar El Mahraz
+
+   GIF               Graphics Interchange Format
+
+   KPI               Key Performance Indicator
+
+   MEA               Moyen-Orient & Afrique
+
+   MFD               Méthode de Fabrication et Développement
+
+   ML                Machine Learning
+
+   NVHI              Noise, Vibration, Harshness and Insulation
+
+   PDCA              Plan, Do, Check, Act
+
+   PPTX              Format de présentation PowerPoint
+
+                                                             Suite à la page suivante. . .
+
+
+Année : 2024/2025      Faculté des Sciences Dhar El Mahraz                               x / 59
+                                                                Stellantis — FSDM
+
+
+   Acronyme         Signification
+
+
+   PSA              Peugeot Société Anonyme
+
+   RLS              Row-Level Security
+
+   SQL              Structured Query Language
+
+   VEHE             Véhicule Électrique Hybride et Électrique
+
+   VIMN             Véhicule Intérieur Mécatronique et NVHI
+
+   WTB              Want To Be (analyse prédictive)
+
+
+
+
+Année : 2024/2025     Faculté des Sciences Dhar El Mahraz                  xi / 59
+Introduction Générale                                                     Stellantis — FSDM
+
+
+
+
+                         Introduction Générale
+
+
+
+  Dans un monde où la transformation numérique redéfinit les pratiques industrielles, la ca-
+pacité à collecter, structurer et exploiter efficacement les données est devenue un avantage
+concurrentiel déterminant. L’industrie automobile, en particulier, fait face à une complexité
+croissante dans la gestion de ses données techniques, qu’il s’agisse de caractéristiques pro-
+duit, de résultats d’essais ou d’analyses comparatives avec la concurrence.
+
+
+   C’est dans ce contexte que s’inscrit ce projet de fin d’études, réalisé au sein du dépar-
+tement NVHI (Noise, Vibration, Harshness and Insulation) de Stellantis Africa Technical
+Center, à Casablanca. Le département gère un patrimoine important de données relatives
+aux roues automobiles un composant central pour la qualité acoustique et vibratoire des vé-
+hicules mais se heurte à leur fragmentation sur de multiples supports hétérogènes (fichiers
+Excel, présentations PowerPoint, simulations GIF, bases SharePoint), ce qui freine l’analyse,
+le benchmarking et la prise de décision.
+
+
+  Face à cette problématique, notre travail vise à concevoir et à développer une plateforme
+décisionnelle cloud permettant de centraliser, d’automatiser et de valoriser ces données. La
+solution s’appuie sur une architecture Medallion (Bronze, Silver, Gold) déployée sur Azure
+Databricks, complétée par des tableaux de bord interactifs Power BI.
+
+
+  Ce rapport est organisé autour des chapitres suivants :
+
+
+Chapitre 1 : Contexte Général du Projet Ce chapitre introduit le cadre institutionnel et
+métier du projet. Il débute par une présentation du groupe Stellantis sa création en 2021,
+son portefeuille de 14 marques, sa présence mondiale et sa vision stratégique ainsi que de
+l’Africa Technical Center (ATC) de Casablanca, centre d’ingénierie régional où s’est dé-
+roulé le stage. Le département NVHI (Noise, Vibration, Harshness and Insulation) et sa
+structure organisationnelle y sont également décrits.
+La problématique est ensuite exposée en détail : fragmentation des données sur de multiples
+supports hétérogènes , absence d’une plateforme centralisée, traitements manuels chrono-
+phages et difficulté à effectuer des comparaisons systématiques avec les produits concur-
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                        1 / 59
+Introduction Générale                                                          Stellantis — FSDM
+
+rents. Les objectifs du projet centralisation, automatisation, structuration, visualisation et
+prédiction sont formulés de manière claire, ainsi que les contraintes techniques, sécuritaires,
+temporelles et organisationnelles encadrant la réalisation.
+Le chapitre se conclut sur la méthodologie de gestion de projet adoptée : le cadre Scrum/A-
+gile, structuré en sprints de 2 à 3 semaines, est complété par les démarches DMAIC (Lean
+Six Sigma) pour le pilotage global et PDCA pour l’amélioration continue à chaque itération.
+Un diagramme de Gantt planifiant les 26 semaines du stage illustre l’organisation temporelle
+retenue.
+
+
+Chapitre 2 : État de l’Art Ce chapitre établit les fondements théoriques et technologiques
+sur lesquels repose notre solution. Il s’articule autour de quatre axes principaux.
+Le premier axe porte sur le cycle de vie de l’ingénierie des données (Data Engineering Life-
+cycle) : génération, ingestion, stockage, transformation et serving, avec les courants trans-
+versaux que sont la sécurité, la gouvernance et l’orchestration. Le deuxième axe compare les
+grandes architectures de données modernes : l’architecture Medallion (Bronze, Silver, Gold)
+retenue dans notre projet, l’architecture Lambda (batch + streaming) et l’architecture Kappa
+(streaming unifié), en justifiant le choix de la première pour sa traçabilité et sa maintenabilité.
+Le troisième axe confronte les deux paradigmes de transformation : ETL (Extract, Trans-
+form, Load), qui transforme les données avant leur chargement, et ELT (Extract, Load, Trans-
+form), qui conserve les données brutes et transforme dans le système cible. L’approche ELT
+est retenue pour son alignement naturel avec l’architecture Medallion et Delta Lake. Enfin,
+le quatrième axe passe en revue les outils de Business Intelligence (Power BI, Tableau, Qlik).
+
+
+Chapitre 3 : Conception et Réalisation Ce chapitre constitue le cœur technique du rap-
+port. Il décrit la conception et l’implémentation de chaque composant de la plateforme déci-
+sionnelle.
+La première partie présente l’architecture Medallion déployée sur Azure Databricks : les
+trois couches Delta Lake (Bronze, Silver, Gold), le schéma de données unifié pour les roues
+Stellantis et concurrentes, et le pipeline ELT automatisé structuré en cinq tâches Databricks
+(NVH_Wheel_Pipeline). La démarche de fuzzy matching en quatre niveaux exact, suffix, to-
+ken set ratio et partial ratio est détaillée ; elle permet d’unifier la clé wheel_name entre les
+sources R22 et A2MAC1 avec un taux de correspondance supérieur à 80%.
+La deuxième partie détaille les tableaux de bord Power BI : modèle de données en étoile,
+mesures DAX hybrides (pré-calculées dans Databricks + DAX dynamiques dans Power BI),
+et cinq pages thématiques (Home, Wheel Modal Behavior, Wheel Forced Response, Wheel
+Sigma Parameter, Data Quality) avec intégration des simulations GIF via URL SharePoint
+et mise en place du Row-Level Security (RLS) pour le contrôle des accès.
+
+
+Année : 2024/2025              Faculté des Sciences Dhar El Mahraz                           2 / 59
+Introduction Générale                                                    Stellantis — FSDM
+
+La troisième partie décrit la génération automatique de rapports PPTX, chaque rapport est
+généré par roue depuis la couche Gold, publié sur SharePoint via l’API Microsoft Graph,
+réduisant le temps de production de 30 minutes à 2 secondes par roue.
+
+
+Conclusion La conclusion synthétise les apports du projet à trois niveaux : technique
+(plateforme cloud opérationnelle, pipeline ETL automatisé, génération PPTX, benchmar-
+king sigma interactif), métier (réduction des délais d’analyse, amélioration du benchmarking
+concurrentiel, gouvernance des données opérationnelle) et académique (mise en œuvre d’une
+démarche Scrum/DMAIC complète). Elle identifie également les limitations rencontrées no-
+tamment les contraintes liées à l’édition non-Premium de Power BI et à l’hétérogénéité des
+formats sources avant de proposer des perspectives d’évolution : intégration de nouveaux
+types de roues, extension à d’autres composants NVH, et déploiement d’un pipeline de mise
+à jour en quasi-temps réel.
+
+
+
+
+Année : 2024/2025           Faculté des Sciences Dhar El Mahraz                        3 / 59
+Chapitre 1 — Contexte Général du Projet                                    Stellantis — FSDM
+
+
+
+
+         Chapitre 1 : Contexte Général du Projet
+
+
+
+1.1 Introduction
+
+   Ce premier chapitre pose le cadre dans lequel s’inscrit notre projet de fin d’études. Nous
+y présentons l’organisme d’accueil Stellantis son histoire, sa dimension mondiale, son porte-
+feuille de marques et son implantation au Maroc à travers l’Africa Technical Center (ATC)
+ainsi que le département NVH (Noise, Vibration, Harshness) au sein duquel s’est déroulé le
+stage. Nous exposons ensuite la problématique métier qui a motivé ce travail, les objectifs
+visés et les contraintes rencontrées. Le chapitre se referme sur la méthodologie de gestion
+de projet adoptée, fondée sur le cadre agile Scrum, et sur la planification associée présentée
+sous forme de diagramme de Gantt.
+
+
+1.2 Présentation de l’Organisme d’Accueil
+
+1.2.1 Stellantis : Un Leader Mondial de l’Automobile
+
+   Né en janvier 2021 de la fusion entre Fiat Chrysler Automobiles (FCA) et le Groupe PSA,
+Stellantis s’est rapidement imposé comme l’un des principaux acteurs de l’industrie automo-
+bile mondiale. Ce rapprochement a réuni le patrimoine et le savoir-faire de deux géants pour
+bâtir un groupe orienté vers l’innovation, la durabilité et la mobilité avancée.
+
+
+
+
+                               F IGURE 1.1 – Logo Stellantis
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                         4 / 59
+Chapitre 1 — Contexte Général du Projet                                    Stellantis — FSDM
+
+  Les deux entités fondatrices ont apporté des forces complémentaires :
+
+ • Fiat Chrysler Automobiles (FCA) a apporté un portefeuille de marques de renommée
+   mondiale, reconnues pour leurs performances et leur excellence d’ingénierie.
+
+ • Groupe PSA fut un pionnier des services de mobilité et de la transformation numérique,
+   avec des marques telles que Peugeot, Citroën, DS Automobiles, Opel et Vauxhall, et
+   des initiatives comme Free2Move contribuant à l’essor des technologies de véhicules
+   connectés et autonomes.
+
+
+Vision stratégique : Dans le prolongement de son plan Dare Forward 2030, le groupe
+a dévoilé en mai 2026 sa nouvelle feuille de route stratégique, FaSTLAne 2030, articulée
+autour de la croissance rentable, du recentrage sur les marques cœur et de l’accélération de
+l’électrification. Les ambitions de long terme demeurent :
+
+ • atteindre la neutralité carbone à l’horizon 2038 ;
+
+ • accélérer l’électrification et le développement de technologies durables ;
+
+ • innover dans la mobilité intelligente et la conduite autonome.
+
+
+                           TABLE 1.1 – Chiffres clés de Stellantis
+
+    Critère                               Détail
+
+    Fondation                             Janvier 2021 (fusion FCA + PSA)
+
+    Siège social                          Amsterdam / Hoofddorp, Pays-Bas
+
+    Président                             John Elkann
+
+    Directeur Général                     Antonio Filosa
+
+    Chiffre d’affaires                    ≈ 157 milliards d’euros (2024)
+
+    Nombre de marques                     14
+
+    Présence mondiale                     Plus de 130 pays
+
+    Effectif                              ≈ 250 000 employés
+
+    Classement mondial                    4e groupe automobile mondial
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       5 / 59
+Chapitre 1 — Contexte Général du Projet                                    Stellantis — FSDM
+
+1.2.2 Cadre Organisationnel, Marques et Services
+
+Cadre Organisationnel : Stellantis s’organise autour de quatre dimensions stratégiques
+et de quinze familles de métiers, une structure qui favorise la collaboration et l’alignement
+entre les différentes opérations du groupe (Operations, Sales & Marketing, Automotive Tech-
+nologies, Support).
+
+
+
+
+                 F IGURE 1.2 – Cadre organisationnel du groupe Stellantis
+
+
+Portefeuille de marques : Le groupe pilote un portefeuille diversifié de 14 marques auto-
+mobiles couvrant les segments du luxe, de la performance et des véhicules utilitaires. Présent
+dans plus de 130 pays, il adapte son offre aux spécificités de chaque marché régional.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                         6 / 59
+Chapitre 1 — Contexte Général du Projet                                  Stellantis — FSDM
+
+
+
+
+                    F IGURE 1.3 – Les 14 marques du groupe Stellantis
+
+
+Services de mobilité :
+
+ • Free2Move : propose des solutions de mobilité innovantes pour les particuliers et les
+   entreprises, renforçant la position de leader de Stellantis dans ce secteur.
+
+ • Leasys : spécialisé dans la location de véhicules à court et long terme ainsi que dans
+   l’autopartage électrique, s’appuyant sur un large réseau de points de mobilité.
+
+1.2.3 Présence Mondiale et Africa Technical Center (ATC)
+
+   Stellantis dispose d’une forte présence internationale répartie sur six grandes régions :
+Amérique du Nord, Amérique du Sud, Europe élargie, Chine, Inde & Asie-Pacifique et
+Moyen-Orient & Afrique (MEA). C’est dans cette dernière région que s’inscrit l’implan-
+tation marocaine du groupe.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       7 / 59
+Chapitre 1 — Contexte Général du Projet                                       Stellantis — FSDM
+
+                    TABLE 1.2 – Présence régionale mondiale de Stellantis
+
+Région                  Sites Marques clés et localisation
+
+Amérique        du       25    Chrysler, Dodge, Jeep, Fiat, Alfa Romeo, Ram : : Canada,
+Nord                           Mexique, États-Unis (75 850 employés)
+
+Amérique du Sud          10    Jeep, Fiat, Peugeot, Ram, Citroën : : Argentine, Chili, Brésil,
+                               Venezuela (27 000 employés)
+
+Europe Élargie           48    Peugeot, Opel, Fiat, Citroën, Vauxhall, Lancia, DS, Maserati : :
+                               France, Italie, Allemagne, Royaume-Uni (138 500 employés)
+
+Chine                     1    Citroën, Peugeot (1 140 employés)
+
+Inde &        Asie-       5    Jeep, Citroën, Peugeot : : Inde, Australie, Japon, Corée du Sud
+Pacifique                      (4 359 employés)
+
+Moyen-Orient &            6    Fiat, Peugeot, Citroën, Opel, Jeep : : Maroc, Algérie, Turquie,
+Afrique                        Afrique du Sud (5 100 employés)
+
+
+
+Sites et Infrastructure Stellantis au Maroc : Stellantis Maroc dispose de plusieurs ins-
+tallations stratégiques sur le territoire national, chacune jouant un rôle crucial dans les opé-
+rations du groupe.
+
+
+
+
+ L’Africa Technical Center                Usine Kénitra                 Stellantis Cetieav
+            (ATC)
+                      F IGURE 1.4 – Principaux sites de Stellantis au Maroc
+
+
+
+ • L’Africa Technical Center (ATC), Casablanca : Le centre technique régional de Stel-
+   lantis pour l’Afrique, basé à Shore 22, Casablanca. L’ATC accueille plusieurs départe-
+   ments d’ingénierie spécialisés : Data & Intelligence, Software & IT, Vehicle Quality &
+
+Année : 2024/2025              Faculté des Sciences Dhar El Mahraz                           8 / 59
+Chapitre 1 — Contexte Général du Projet                                  Stellantis — FSDM
+
+   NVH, et Engineering Design. C’est un centre stratégique pour l’innovation et le déve-
+   loppement technologique du groupe en Afrique.
+
+ • Usine Kénitra : Principal site de production automobile de Stellantis au Maroc, respon-
+   sable de la fabrication de plusieurs modèles de véhicules pour les marchés africain et
+   européen.
+
+ • Stellantis Cetieav : Centre d’excellence technologique et d’innovation dédié à la re-
+   cherche, au développement et à l’optimisation des processus manufacturiers.
+
+
+1.2.4 Le Département NVHI au sein de l’ATC
+
+   Le département NVHI (Noise, Vibration, Harshness and Insulation) est une composante
+stratégique du département VIMN (Mécatronique Intérieure et NVHI de Véhicules) au sein de
+l’Africa Technical Center. Ce département fonctionne dans un cadre matriciel où les fonc-
+tions transversales travaillent de manière collaborative, de la phase de conception initiale
+jusqu’à l’industrialisation complète.
+
+
+
+
+     F IGURE 1.5 – Structure organisationnelle du département NVHI au sein de l’ATC
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       9 / 59
+Chapitre 1 — Contexte Général du Projet                                     Stellantis — FSDM
+
+Le département NVHI est responsable de :
+
+ • Conception des composants : Développement et optimisation des éléments de cockpit
+   et de carrosserie véhicule afin de minimiser bruits, vibrations et rugosités.
+
+ • Systèmes mécaniques fonctionnels : Conception et validation des groupes motopropul-
+   seurs et systèmes mécaniques assurant performance acoustique et vibratoire optimale.
+
+ • Gestion de la qualité et des risques : Assurance de la conformité aux normes de qualité
+   Stellantis et gestion proactive des risques NVH potentiels.
+
+ • Intégration locale et gestion de l’externalisation : Supervision de l’intégration des
+   composants à niveau local et pilotage des activités externalisées auprès de fournisseurs.
+
+ • Analyse prédictive : Conduite d’analyses prédictives avancées via l’initiative WTB (Want
+   To Be) pour anticiper et optimiser les performances futures.
+
+
+1.3 Problématique du Projet
+
+   Dans le cadre des activités du département NVHI de Stellantis Africa Technical Center,
+un volume important de données techniques est généré lors du développement et de l’analyse
+des roues automobiles. Ces données proviennent de plusieurs sources et sont utilisées pour
+évaluer les performances des produits ainsi que pour réaliser des études comparatives avec
+les solutions proposées par les constructeurs concurrents.
+
+1.3.1 Contexte et Problématique
+
+   Cependant, ces informations sont réparties sur différents supports et formats, ce qui com-
+plique leur consultation, leur exploitation et leur mise à jour. Les traitements nécessaires
+à leur analyse sont en grande partie réalisés manuellement, ce qui engendre des pertes de
+temps, augmente les risques d’erreurs et limite la réutilisation efficace des données dispo-
+nibles.
+
+
+   Par ailleurs, l’absence d’une plateforme centralisée de gestion et de visualisation rend
+difficile le suivi des indicateurs, l’analyse des résultats et le benchmarking des performances
+des roues. Cette situation constitue un frein à une prise de décision rapide et fondée sur des
+données fiables.
+
+
+
+Problématique Centrale :
+    Comment concevoir une solution décisionnelle permettant de centraliser, automatiser
+et valoriser les données relatives aux roues automobiles afin de faciliter leur exploitation,
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                        10 / 59
+Chapitre 1 — Contexte Général du Projet                                     Stellantis — FSDM
+
+d’améliorer le suivi des performances et d’optimiser le processus de prise de décision au
+sein du département NVHI de Stellantis ?
+
+1.3.2 Objectifs du Projet
+
+  Afin de répondre à cette problématique, ce projet a pour objectif de concevoir et de déve-
+lopper une plateforme décisionnelle permettant de :
+
+
+ • Centraliser les données provenant des différentes sources au sein d’une plateforme
+   unique, éliminant la fragmentation et créant une source de vérité unique.
+
+ • Automatiser les opérations de collecte, de traitement et de mise à jour des données,
+   réduisant les interventions manuelles et minimisant les risques d’erreur.
+
+ • Structurer les données afin de garantir leur cohérence et leur qualité, selon une archi-
+   tecture moderne et évolutive (Medallion Architecture).
+
+ • Développer des tableaux de bord interactifs facilitant le suivi des indicateurs et l’analyse
+   des performances, accessibles aux utilisateurs non-techniques.
+
+ • Faciliter le benchmarking entre les produits Stellantis et ceux des constructeurs concur-
+   rents, permettant une comparaison rapide et systématique.
+
+ • Fournir un outil d’aide à la décision permettant d’améliorer l’efficacité opérationnelle
+   du département et d’accélérer les processus décisionnels.
+
+
+1.3.3 Contraintes du Projet
+
+  La réalisation de ce projet a été encadrée par plusieurs contraintes, résumées dans le ta-
+bleau 1.3.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                        11 / 59
+Chapitre 1 — Contexte Général du Projet                                     Stellantis — FSDM
+
+                             TABLE 1.3 – Contraintes du projet
+
+Type                Description
+
+Technique           Intégration dans l’environnement technologique Stellantis (Azure Data-
+                    bricks, Power BI) et gestion de données issues de sources hétérogènes
+                    (Excel, PPTX, fichiers GIF, bases de données SharePoint).
+
+Sécurité            Respect des exigences de confidentialité et des politiques de sécurité de
+                    l’entreprise ; authentification via Microsoft Entra ID et mise en place du
+                    Row-Level Security (RLS) pour les accès.
+
+Temporelle          Réalisation dans le délai imparti du stage avec des jalons clés à respecter.
+
+Organisationnelle Accès limité à certains systèmes de production et nécessité d’adapter
+                  la solution aux outils déjà utilisés (Power BI Service en édition non-
+                  Premium).
+
+
+
+
+  Malgré ces contraintes, le projet a été structuré pour offrir une solution pragmatique et
+déployable, répondant aux besoins immédiats du département NVHI tout en posant les fon-
+dations d’une plateforme évolutive à long terme.
+
+
+1.4 Gestion de Projet
+
+1.4.1 Méthodologie Adoptée : Scrum / Agile
+
+   La nature exploratoire et évolutive du projet exigences précisées au fil des échanges avec
+les encadrants, livrables incrémentaux (pipeline, tableaux de bord, modèle ML) nous a conduits
+à adopter le cadre agile Scrum. Cette approche privilégie des cycles de développement courts
+(sprints), une livraison rapide de valeur et une adaptation continue aux retours des parties
+prenantes, par opposition à un cycle séquentiel rigide.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                         12 / 59
+Chapitre 1 — Contexte Général du Projet                                    Stellantis — FSDM
+
+
+
+
+                       F IGURE 1.6 – Cycle de développement Scrum
+
+
+
+                            TABLE 1.4 – Rôles Scrum du projet
+
+Rôle                          Affectation
+
+Product Owner                 Encadrant industriel (priorisation du backlog et validation mé-
+                              tier).
+
+Scrum Master                  Encadrant académique (animation des cérémonies, levée des
+                              obstacles).
+
+Équipe de développement       Stagiaire, en charge de la conception et de la réalisation tech-
+                              nique.
+
+
+
+Rôles Scrum :
+
+
+Cérémonies et artefacts : Le projet s’est appuyé sur des sprints de deux à trois semaines,
+rythmés par les cérémonies classiques de Scrum et structurés autour de ses trois artefacts.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       13 / 59
+Chapitre 1 — Contexte Général du Projet                                      Stellantis — FSDM
+
+                        TABLE 1.5 – Cérémonies et artefacts Scrum
+
+Élément                       Description
+
+Product Backlog               Liste priorisée de l’ensemble des fonctionnalités et besoins du
+                              projet.
+
+Sprint Backlog                Sous-ensemble du backlog sélectionné pour le sprint en cours.
+
+Sprint Planning               Définition de l’objectif et du périmètre de chaque sprint.
+
+Daily Scrum                   Point de synchronisation court sur l’avancement et les blo-
+                              cages.
+
+Sprint Review                 Présentation de l’incrément réalisé aux encadrants.
+
+Sprint Retrospective          Analyse du sprint écoulé en vue d’une amélioration continue.
+
+Incrément                     Livrable potentiellement exploitable produit à la fin du sprint.
+
+
+
+1.4.2 Méthodologies de Conduite : DMAIC et PDCA
+
+   Afin de garantir une conduite de projet structurée et orientée vers l’amélioration continue,
+ce projet s’est appuyé sur la combinaison de deux méthodologies complémentaires : DMAIC
+(Define , Measure , Analyze , Improve , Control) et PDCA (Plan , Do , Check , Act). La
+démarche DMAIC, issue du Lean Six Sigma, a servi de cadre méthodologique pour définir la
+problématique, analyser les besoins, concevoir une solution adaptée et en assurer le contrôle.
+En complément, le cycle PDCA a été appliqué tout au long des phases de développement
+afin de planifier les activités, mettre en œuvre les solutions, évaluer les résultats obtenus et
+intégrer les améliorations nécessaires.
+
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                          14 / 59
+Chapitre 1 — Contexte Général du Projet                                     Stellantis — FSDM
+
+
+
+
+                F IGURE 1.7 – Méthodologies de conduite DMAIC et PDCA
+
+
+  Ces deux méthodologies ont été combinées afin de tirer parti de leurs avantages respectifs.
+DMAIC a servi de cadre global pour structurer les différentes étapes du projet, tandis que
+PDCA a été intégré principalement durant les phases de conception, de développement et de
+validation afin d’améliorer progressivement la solution à chaque itération.
+
+
+             TABLE 1.6 – Comparaison des méthodologies DMAIC et PDCA
+
+Critère             DMAIC                                 PDCA
+
+Objectif            Résoudre un problème et amélio-       Améliorer continuellement une so-
+                    rer un processus de manière struc-    lution à travers des cycles itératifs.
+                    turée.
+
+Approche            Méthodologie de gestion et d’amé-     Cycle d’amélioration        continue
+                    lioration des processus.              basé sur des itérations.
+
+Phases              Define, Measure, Analyze, Im-         Plan, Do, Check, Act.
+                    prove, Control.
+
+Rôle dans le Pro-   Structurer l’ensemble du projet, de   Piloter les cycles de développe-
+jet                 l’analyse jusqu’à la validation.      ment, de test et d’amélioration.
+
+Résultat      At-   Une solution répondant à la pro-      Une amélioration progressive de la
+tendu               blématique identifiée.                qualité de la solution.
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                         15 / 59
+Chapitre 1 — Contexte Général du Projet                                    Stellantis — FSDM
+
+1.4.3 Diagramme de Gantt
+
+   La planification du projet a été organisée en quatre phases successives, chacune regroupant
+un ou plusieurs sprints. Le diagramme de Gantt ci-dessous illustre l’échéancier global du
+stage et les principaux jalons.
+
+
+
+
+                            F IGURE 1.8 – Diagramme de Gantt
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       16 / 59
+Chapitre 1 — Contexte Général du Projet                                      Stellantis — FSDM
+
+1.5 Conclusion
+
+   Ce chapitre a présenté l’organisme d’accueil Stellantis et positionné notre projet au sein du
+département NVHI de l’Africa Technical Center. La problématique liée à la dispersion et au
+traitement manuel des données des roues a été exposée, et les objectifs centralisation, auto-
+matisation, visualisation et prédiction — ainsi que les contraintes du projet ont été clairement
+définis. Enfin, la méthodologie agile Scrum, complétée par les démarches DMAIC et PDCA,
+et la planification associée ont été détaillées. Le chapitre suivant abordera les fondements
+théoriques et l’état de l’art sur lesquels repose la solution proposée.
+
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                        17 / 59
+Chapitre 2 — État de l’Art                                                 Stellantis — FSDM
+
+
+
+
+                        Chapitre 2 : État de l’Art
+
+
+
+2.1 Introduction
+
+  Ce chapitre présente une revue des concepts, technologies et outils sur lesquels repose
+notre solution décisionnelle. Nous y explorons successivement le cycle de vie de l’ingénierie
+des données, les architectures modernes de gestion des données, les approches de transfor-
+mation (ETL et ELT), les plateformes d’analyse et de visualisation, ainsi que les méthodes
+d’apprentissage automatique pertinentes pour notre problématique de prédiction vibratoire.
+
+
+2.2 Data Engineering : Cycle de Vie et Architectures
+
+2.2.1 Le Cycle de Vie de l’Ingénierie des Données
+
+  Le Data Engineering Lifecycle décrit l’ensemble des étapes par lesquelles passent les don-
+nées, depuis leur création jusqu’à leur exploitation à des fins analytiques ou décisionnelles.
+Ce cadre conceptuel, illustré par la figure 2.1, structure la démarche de tout ingénieur des
+données et constitue le socle sur lequel repose notre solution.
+
+
+
+
+                  F IGURE 2.1 – Le cycle de vie de l’ingénierie des données
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       18 / 59
+Chapitre 2 — État de l’Art                                                   Stellantis — FSDM
+
+  Le cycle de vie comprend cinq étapes fondamentales, traversées par un ensemble de cou-
+rants transversaux (undercurrents) qui garantissent la qualité, la sécurité et la maintenabilité
+du pipeline de données :
+
+(a) Génération (Generation) : Point d’origine des données. Il peut s’agir de systèmes tran-
+    sactionnels, de capteurs, d’APIs, de fichiers ou de bases de données sources. Dans notre
+    contexte, les données sont générées par les simulations NVH, les fichiers Excel de me-
+    sures et les présentations PPTX d’analyse modale.
+(b) Ingestion (Ingestion) : Étape de collecte et de chargement des données brutes depuis
+    les sources vers un système de stockage centralisé. Elle peut être réalisée en mode batch
+    (par lots périodiques) ou en temps réel (streaming). Notre pipeline utilise l’ingestion par
+    lots via Azure Databricks.
+(c) Stockage (Storage) : Couche transversale qui supporte toutes les étapes du cycle. Elle
+    détermine les formats, la durabilité et les performances d’accès aux données. Dans notre
+    solution, le stockage repose sur Delta Lake au-dessus d’Azure Data Lake Storage Gen2.
+(d) Transformation (Transformation) : Étape centrale qui nettoie, enrichit, agrège et stan-
+    dardise les données brutes pour les rendre exploitables. Elle fait l’objet d’une section
+    dédiée (§ 2.2.3) pour les approches ETL et ELT.
+(e) Serving : Mise à disposition des données traitées pour les cas d’usage finaux : Analytics
+    (tableaux de bord Power BI), Machine Learning et Reverse ETL (réinjection dans les
+    systèmes opérationnels).
+
+
+   Les undercurrents sécurité, gestion des données, DataOps, architecture de données, or-
+chestration et ingénierie logicielle traversent l’ensemble du cycle et garantissent sa robus-
+tesse. Dans notre projet, l’orchestration est assurée par les workflows Databricks, et la sécu-
+rité par les politiques d’authentification Microsoft Entra ID.
+
+2.2.2 Les Architectures de Données Modernes
+
+   Plusieurs paradigmes architecturaux ont émergé pour répondre aux défis du traitement des
+données à grande échelle. Les trois principales, présentées ci-dessous, se différencient par
+leur approche du stockage, de la transformation et de la gouvernance.
+
+Architecture Medallion (Bronze , Silver , Gold)
+
+  L’architecture Medallion est un modèle de structuration des données en trois couches de
+qualité progressive, popularisé par Databricks dans le cadre du paradigme Lakehouse. Elle
+organise les données selon un flux de raffinage continu, comme le montre la figure 2.4.
+
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                        19 / 59
+Chapitre 2 — État de l’Art                                                   Stellantis — FSDM
+
+
+
+
+            F IGURE 2.2 – Architecture Medallion : flux de raffinage des données
+
+
+   Chaque couche remplit un rôle précis dans le pipeline de données :
+
+(a) Couche Bronze : Stockage des données brutes et non transformées, telles qu’elles ar-
+    rivent des sources. La fidélité à la source est prioritaire : aucun nettoyage n’est appliqué.
+    Dans notre projet, cette couche accueille les fichiers Excel des roues Stellantis et concur-
+    rentes, les métadonnées PPTX et les chemins des simulations GIF.
+(b) Couche Silver : Application du nettoyage, de la validation et de la standardisation des
+    schémas. Les données en doublon sont éliminées, les types sont harmonisés, les valeurs
+    manquantes traitées, et le schéma est unifié entre les différentes sources (roues Stellantis
+    et roues concurrentes). Cette couche produit des données de confiance, prêtes à l’analyse.
+(c) Couche Gold : Niveau d’agrégation et de modélisation métier. Les tables sont construites
+    pour répondre directement aux besoins analytiques (tableaux de bord Power BI) et aux
+    modèles de Machine Learning. C’est ici que sont calculés les KPIs, les indicateurs com-
+    paratifs et les features du modèle CatBoost.
+
+
+  Ce modèle présente des avantages majeurs pour notre contexte : traçabilité complète de-
+puis la source, retraitement possible à n’importe quelle couche, et séparation claire entre
+logique d’ingestion et logique métier.
+
+Architecture Lambda
+
+   L’architecture Lambda répond aux besoins de traitement combinant données historiques
+et données en temps réel. Elle repose sur deux couches parallèles :
+
+(a) Batch layer : traitement des données historiques à haute latence mais haute précision.
+(b) Speed layer : traitement des données en flux pour des résultats quasi-immédiats.
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                         20 / 59
+Chapitre 2 — État de l’Art                                                 Stellantis — FSDM
+
+(c) Serving layer : fusion des résultats des deux couches pour les requêtes utilisateurs.
+
+
+
+
+                             F IGURE 2.3 – Architecture Lambda
+
+
+   Bien qu’adaptée aux systèmes nécessitant de la fraîcheur des données, cette architecture
+présente une complexité opérationnelle élevée, avec une logique de traitement dupliquée
+entre les deux couches. Elle n’a pas été retenue dans notre projet, les données NVH étant
+principalement traitées par lots.
+
+Architecture Kappa
+
+  L’architecture Kappa simplifie Lambda en unifiant batch et streaming dans un seul pipeline
+de traitement, basé sur un bus de messages (Apache Kafka, Azure Event Hubs). Toutes les
+données historiques ou temps réel sont traitées comme des flux.
+
+
+
+
+                              F IGURE 2.4 – Architecture kappa
+
+
+   Cette approche réduit la complexité opérationnelle mais requiert une infrastructure de
+streaming robuste et permanente, ce qui dépasse les besoins actuels du département NVHI.
+
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                      21 / 59
+Chapitre 2 — État de l’Art                                                  Stellantis — FSDM
+
+                    TABLE 2.1 – Comparaison des architectures de données
+
+Critère              Medallion               Lambda                   Kappa
+
+Type de traite-      Batch                   Batch + Streaming        Streaming unifié
+ment
+
+Complexité           Faible                  Élevée                   Moyenne
+
+Traçabilité          Excellente              Bonne                    Moyenne
+
+Maintenabilité       Élevée                  Faible (code dupliqué)   Élevée
+
+Adapté au pro-       Oui                     Non                      Non
+jet
+
+
+
+2.2.3 ETL et ELT : Approches de Transformation des Données
+
+   La transformation des données constitue l’étape centrale du pipeline d’ingénierie des don-
+nées. Deux approches principales s’affrontent : l’ETL (Extract, Transform, Load) et l’ELT
+(Extract, Load, Transform). Elles se distinguent par l’ordre dans lequel la transformation
+intervient dans le pipeline.
+
+ETL : Extract, Transform, Load
+
+   Dans l’approche ETL, les données sont extraites de la source, transformées dans un mo-
+teur de traitement intermédiaire (serveur ETL dédié, moteur Spark, outil comme Talend ou
+Informatica), puis chargées dans le système cible (entrepôt de données ou base analytique).
+
+
+
+
+            F IGURE 2.5 – Schéma du processus ETL (Extract, Transform, Load)
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                        22 / 59
+Chapitre 2 — État de l’Art                                               Stellantis — FSDM
+
+  Avantages de l’ETL :
+
+ • Contrôle fin de la qualité des données avant leur chargement.
+
+ • Adapté aux entrepôts de données à schéma fixe (schema-on-write).
+
+ • Réduit le volume de données chargées dans la cible.
+
+
+  Limites de l’ETL :
+
+ • Rigidité face aux changements de schéma source.
+
+ • Perte de la donnée brute originale après transformation.
+
+ • Performances limitées pour les très grands volumes.
+
+ELT Extract, Load, Transform
+
+   L’approche ELT inverse l’ordre des opérations : les données sont d’abord extraites depuis
+les sources, chargées dans leur état brut dans le système cible (Data Lake ou Lakehouse),
+puis transformées directement dans ce système grâce à sa puissance de calcul native (SQL
+distribué, Spark, dbt).
+
+
+
+
+            F IGURE 2.6 – Schéma du processus ELT (Extract, Load, Transform)
+
+
+  Avantages de l’ELT :
+
+ • Conservation de la donnée brute (idempotence et retraitement).
+
+ • Haute scalabilité grâce à la puissance de calcul du Lakehouse.
+
+ • Flexibilité face aux évolutions de schéma (schema-on-read).
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                      23 / 59
+Chapitre 2 — État de l’Art                                                   Stellantis — FSDM
+
+ • Parfaitement adapté aux architectures Medallion et Delta Lake.
+
+
+  Limites de l’ELT :
+
+ • Nécessite une infrastructure cible puissante (coûts plus élevés).
+
+ • Les données brutes peuvent exposer des informations sensibles si la gouvernance n’est
+   pas rigoureuse.
+
+Choix retenu pour le projet
+
+   Notre solution adopte l’approche ELT, pleinement alignée avec l’architecture Medallion
+et la plateforme Azure Databricks. Les données sont chargées brutes dans la couche Bronze
+(sans transformation), puis progressivement raffinées via des notebooks PySpark vers les
+couches Silver et Gold. Ce choix garantit la traçabilité complète, la reproductibilité des trai-
+tements et la flexibilité face aux évolutions futures des formats sources.
+
+                             TABLE 2.2 – Comparaison ETL et ELT
+
+Critère                 ETL                                  ELT
+
+Ordre des étapes        Extraire → Transformer → Char-       Extraire → Charger → Transfor-
+                        ger                                  mer
+
+Lieu de transfor- Serveur ETL externe                        Dans le système cible
+mation
+
+Conservation des Non (données perdues)                       Oui (couche Bronze)
+données brutes
+
+Flexibilité schéma      Faible (schema-on-write)             Élevée (schema-on-read)
+
+Scalabilité             Limitée                              Élevée (Spark, SQL distribué)
+
+Cas d’usage idéal       Entrepôts traditionnels              Data Lake / Lakehouse
+
+Retenu dans le pro- Non                                      Oui
+jet
+
+
+
+
+Année : 2024/2025              Faculté des Sciences Dhar El Mahraz                       24 / 59
+Chapitre 2 — État de l’Art                                                  Stellantis — FSDM
+
+2.2.4 Gouvernance des Données
+
+   Au-delà des architectures et des pipelines de transformation, la fiabilité d’une plateforme
+décisionnelle repose sur une gouvernance des données rigoureuse. La gouvernance définit
+l’ensemble des règles, processus et responsabilités garantissant que les données restent exactes,
+sécurisées, conformes et exploitables tout au long de leur cycle de vie. La figure 2.7 synthé-
+tise les dix piliers structurant une démarche de gouvernance des données.
+
+
+
+
+                F IGURE 2.7 – Les dix piliers de la gouvernance des données
+
+
+  Ces dix piliers peuvent être regroupés en trois familles complémentaires :
+
+
+ • Qualité et intégrité des données : regroupe la qualité des données (exactitude, complé-
+   tude, fiabilité), la gestion des métadonnées (documentation des origines et règles métier)
+   et la standardisation (normes et conventions communes entre systèmes).
+
+ • Sécurité et conformité : couvre la sécurité des données (protection contre les accès non
+   autorisés), la confidentialité et conformité (respect du RGPD), ainsi que la traçabilité et
+   auditabilité des traitements et des accès.
+
+ • Organisation et amélioration continue : englobe les responsabilités et rôles des ac-
+   teurs, l’accessibilité et le partage contrôlé des données, le cycle de vie des données
+   (création à suppression), et l’amélioration continue des processus.
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                         25 / 59
+Chapitre 2 — État de l’Art                                                    Stellantis — FSDM
+
+   Dans le cadre de notre projet, ces principes se traduisent concrètement par : l’authentifica-
+tion Microsoft Entra ID et le Row-Level Security (sécurité et confidentialité), la documenta-
+tion systématique des schémas de la couche Silver (gestion des métadonnées), et la définition
+de conventions de nommage unifiées entre les tables Stellantis et concurrentes (standardisa-
+tion). Cette gouvernance constitue un undercurrent essentiel du cycle de vie présenté en
+section 2.2.2.
+
+2.2.5 Intelligence Artificielle et Apprentissage Automatique
+
+   La prédiction des amplitudes vibratoires, objectif central du volet analytique de notre pro-
+jet, s’inscrit dans le champ plus large de l’intelligence artificielle (IA). Il est utile de posi-
+tionner précisément les concepts mobilisés apprentissage automatique, réseaux de neurones
+et apprentissage profond les uns par rapport aux autres, comme l’illustre la figure 2.8.
+
+
+
+
+             F IGURE 2.8 – Hiérarchie des concepts de l’intelligence artificielle
+
+
+  Cette hiérarchie s’organise en trois niveaux emboîtés :
+
+
+ • Intelligence artificielle (IA) : discipline englobante visant à reproduire des capacités
+   cognitives humaines (raisonnement, perception, décision) au moyen de systèmes infor-
+   matiques.
+
+ • Apprentissage automatique (Machine Learning) : sous-ensemble de l’IA regroupant
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                          26 / 59
+Chapitre 2 — État de l’Art                                                  Stellantis — FSDM
+
+   les algorithmes capables d’apprendre des motifs à partir de données, sans programmation
+   explicite des règles. Il comprend notamment les forêts aléatoires (Random Forest), les
+   machines à vecteurs de support (SVM), la régression et la classification automatique
+   familles dont est issu l’algorithme CatBoost retenu pour notre modèle.
+
+ • Réseaux de neurones et Deep Learning : sous-ensemble du Machine Learning struc-
+   turé en couches de neurones artificiels interconnectés, capable de modéliser des relations
+   hautement non linéaires. Le Deep Learning, à son tour sous-ensemble des réseaux de
+   neurones, empile de nombreuses couches pour traiter des données complexes (images,
+   séquences temporelles).
+
+
+2.3 Vue d’Ensemble de l’Écosystème Technique
+
+   Après avoir exploré séparément les concepts théoriques (cycle de vie, architectures, ETL/ELT,
+gouvernance, IA), cette section propose une vue synthétique de l’écosystème technologique
+complet mobilisé pour la réalisation du projet. Les outils retenus sont regroupés en quatre ca-
+tégories fonctionnelles, détaillées dans les sous-sections suivantes : le stockage et la gestion
+documentaire, les environnements de développement et d’analyse, l’infrastructure cloud, et
+les interfaces de visualisation.
+
+2.3.1 Stockage et Gestion Documentaire
+
+   Cette première catégorie regroupe les outils de stockage de documents, de partage de fi-
+chiers et d’archivage mobilisés aux différentes étapes du projet, depuis le prototypage initial
+jusqu’à l’industrialisation de la plateforme.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                        27 / 59
+Chapitre 2 — État de l’Art                                                   Stellantis — FSDM
+
+                  TABLE 2.3 – Outils de stockage et de gestion documentaire
+
+Outil                  Rôle dans le projet
+
+
+                       Partage léger de données et contrôle de version rapide durant les phases
+                       de prototypage initial ; usage abandonné au profit de SharePoint dans
+    OneDrive           les étapes ultérieures du projet.
+
+
+                       Stockage cloud à grande échelle pour des volumes importants de don-
+                       nées structurées et non structurées, avec un accès sécurisé et perfor-
+Azure Data Lake        mant. Constitue le socle physique de l’architecture Medallion (couches
+                       Bronze, Silver, Gold).
+
+
+                       Plateforme documentaire centralisée pour l’édition collaborative et la
+                       diffusion des connaissances entre les membres de l’équipe NVHI et les
+   SharePoint          encadrants.
+
+
+                       Pipelines versionnés et conformes ACID (atomicité, cohérence, isola-
+                       tion, durabilité), garantissant la traçabilité et l’auditabilité complètes
+   Delta Tables        des données tout au long du pipeline ELT.
+
+
+
+2.3.2 Environnements de Développement et d’Analyse
+
+   Cette deuxième catégorie rassemble les plateformes de calcul distribué, d’analyse explora-
+toire et de développement de modèles, incluant le suivi systématique des expérimentations.
+
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                         28 / 59
+Chapitre 2 — État de l’Art                                                  Stellantis — FSDM
+
+                TABLE 2.4 – Outils de développement et d’analyse de données
+
+Outil                 Rôle dans le projet
+
+
+                      Langage de programmation principal du projet, s’appuyant sur un éco-
+                      système riche en bibliothèques scientifiques et de Data Science (PyS-
+     Python           park, pandas, CatBoost, Optuna).
+
+
+                      Moteur de calcul distribué assurant le traitement à grande échelle des
+                      données dans les notebooks PySpark, des couches Bronze à Gold.
+  Apache Spark
+
+
+                      Environnement d’exploration interactive des données et de visualisa-
+                      tion, utilisé pour l’analyse exploratoire et la mise au point des premiers
+     Jupyter
+                      prototypes.
+    Notebooks
+
+
+                      Plateforme unifiée de calcul distribué et d’orchestration du Machine
+                      Learning ; héberge l’ensemble du pipeline ELT, les notebooks de trans-
+   Databricks         formation et le déploiement de l’application Streamlit.
+
+
+
+2.3.3 Infrastructure Cloud et Services Plateforme
+
+  Cette troisième catégorie regroupe les services transversaux de déploiement, de stockage,
+de gestion des identités et de supervision, fournis par la plateforme cloud retenue pour le
+projet.
+
+                         TABLE 2.5 – Services d’infrastructure cloud
+
+Service               Rôle dans le projet
+
+
+                      Plateforme cloud cœur du projet, couvrant le stockage (ADLS Gen2),
+                      le calcul Machine Learning (Databricks), les pratiques DevOps, la ges-
+Microsoft Azure       tion des identités (Microsoft Entra ID) et la supervision des ressources
+                      déployées.
+
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                        29 / 59
+Chapitre 2 — État de l’Art                                                     Stellantis — FSDM
+
+2.3.4 Visualisation et Interfaces Utilisateur
+
+  Cette dernière catégorie réunit les outils orientés utilisateur permettant l’interprétation
+des résultats, la démonstration de la solution et la production de rapports interactifs.
+
+                     TABLE 2.6 – Outils de visualisation et de restitution
+
+Outil                  Rôle dans le projet
+
+
+                       Tableaux de bord exécutifs et rapports interactifs connectés à la couche
+                       Gold de l’architecture Medallion, permettant le suivi en quasi-temps
+    Power BI           réel des indicateurs NVH et le benchmarking concurrentiel.
+
+
+                       Application web interactive déployée sur Databricks Apps, exposant le
+                       modèle CatBoost de prédiction vibratoire aux utilisateurs métiers sans
+    Streamlit          nécessiter de compétences techniques.
+
+
+
+  Cette vue d’ensemble met en évidence la cohérence technologique de la solution : l’es-
+sentiel des outils retenus (Azure Data Lake, Databricks, Delta Lake, Power BI, Microsoft
+Entra ID) appartient à l’écosystème Microsoft Azure déjà déployé chez Stellantis, garantis-
+sant une intégration native, une gouvernance unifiée et une réduction des coûts de licence
+conformément aux contraintes organisationnelles définies au chapitre 1.
+
+
+2.4 Migration Process Overview
+
+  Le développement de la plateforme décisionnelle s’est déroulé en deux phases architec-
+turales successives : une phase de prototypage local, permettant de valider rapidement les
+concepts et les traitements, puis une migration vers une architecture cloud native sur Mi-
+crosoft Azure, afin de garantir la scalabilité, la sécurité et la maintenabilité long terme de la
+solution.
+
+2.4.1 Phase 1 : Prototype Local (Local Prototype)
+
+   La première phase du projet a consisté à construire un prototype local, développé sur
+poste de travail avec des outils accessibles sans infrastructure cloud. L’objectif était de valider
+la faisabilité du pipeline ETL, les transformations de données et la logique de visualisation,
+avant tout investissement en infrastructure.
+
+
+
+
+Année : 2024/2025              Faculté des Sciences Dhar El Mahraz                          30 / 59
+Chapitre 2 — État de l’Art                                                   Stellantis — FSDM
+
+
+
+
+                  F IGURE 2.9 – Architecture du prototype local — Phase 1
+
+
+  L’architecture locale se décompose en quatre blocs :
+
+(a) Data Sources : Les données sont collectées depuis OneDrive (fichiers Excel de mesures
+    et PPTX d’analyse modale) et SharePoint (documents partagés de l’équipe NVHI). Cette
+    étape correspond à la phase Extract du pipeline ETL.
+(b) Data Transformation (ET) : Les données extraites sont transformées localement via
+    Apache Spark (PySpark), Python et stockées en format Delta Lake sur le système de
+    fichiers local. Cette étape combine extraction et transformation avant le chargement,
+    conformément à l’approche ETL retenue pour le prototype.
+(c) Data Storage (L) : Les données transformées sont chargées dans SharePoint, qui sert
+    temporairement de couche de stockage centralisée accessible à l’équipe.
+(d) Data Visualisation : Les tableaux de bord Power BI se connectent aux données sto-
+    ckées pour produire les rapports interactifs sur les indicateurs NVH et le benchmarking
+    concurrentiel.
+
+
+  Cette phase a permis de valider les transformations métier, d’identifier les contraintes de
+qualité des données et de définir le schéma cible de la plateforme. Elle a cependant rapide-
+ment révélé ses limites : capacités de traitement limitées pour les grands volumes, absence
+de versionnement et de traçabilité ACID, et impossibilité de partager l’environnement entre
+plusieurs utilisateurs simultanés.
+
+2.4.2 Phase 2 : Architecture Cloud Native
+
+   Face aux limitations du prototype local, la solution a été migrée vers une architecture cloud
+native déployée sur Microsoft Azure, comme l’illustre la figure 2.10. Cette phase constitue
+l’architecture de production retenue pour le projet.
+
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                        31 / 59
+Chapitre 2 — État de l’Art                                                   Stellantis — FSDM
+
+
+
+
+           F IGURE 2.10 – Architecture cloud native : Phase 2 (Microsoft Azure)
+
+
+  L’architecture cloud se structure autour d’un pipeline ETL unifié hébergé sur Azure, dé-
+coupé en trois étapes distinctes :
+
+
+ • Extract (E), Ingestion des données : Les données sont ingérées depuis OneDrive et
+   chargées brutes dans Azure Data Lake Storage Gen2 (ADLS Gen2), qui constitue la
+   couche Bronze de l’architecture Medallion. Cette séparation stricte entre ingestion et
+   transformation garantit l’intégrité de la donnée source.
+
+ • Transform (T), Transformation Databricks : Orchestrée par Databricks, la transfor-
+   mation mobilise Apache Spark pour les traitements distribués et Delta Lake pour le sto-
+   ckage versionné ACID. Les données passent de la couche Bronze (brutes) à la couche
+   Silver (nettoyées) puis Gold (agrégées et prêtes pour l’analyse).
+
+ • Load (L), Stockage Gold : Les données traitées sont chargées dans les tables Gold
+   (SharePoint + Azure Data Lake Storage), accessibles en lecture depuis Power BI avec
+   une gouvernance stricte via Microsoft Entra ID et Row-Level Security.
+
+
+  La Data Visualisation repose sur Power BI, connecté directement à la couche Gold pour
+produire des tableaux de bord en quasi-temps réel.
+
+2.4.3 Comparaison et Justification du Choix Cloud
+
+  Le tableau 2.7 compare les deux architectures selon les critères clés du projet, et justifie la
+migration vers le cloud.
+
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                         32 / 59
+Chapitre 2 — État de l’Art                                                   Stellantis — FSDM
+
+                TABLE 2.7 – Comparaison architecture locale vs. cloud native
+
+Critère                      Phase 1 : Local                   Phase 2 : Cloud (Azure)
+
+Scalabilité                  Limitée à la capacité du poste Élastique : calcul        distribué
+                             local                          Spark sur Databricks
+
+Traçabilité des don-         Absente (pas de versionnement)    ACID complète via Delta Lake
+nées
+
+Collaboration                Un seul utilisateur simultané     Multi-utilisateurs avec contrôle
+                                                               d’accès (RLS, Entra ID)
+
+Sécurité                     Basique (fichiers locaux)         Microsoft Entra ID + Row-
+                                                               Level Security
+
+Volume de données            Limité                            Illimité (ADLS Gen2, calcul
+                                                               distribué)
+
+Automatisation               Exécution manuelle des scripts    Orchestration via Databricks
+                                                               Workflows
+
+Disponibilité                Dépend du poste de travail        24/7, haute disponibilité Azure
+
+Intégration Power BI         Connexion locale, données sta- Connexion directe à la couche
+                             tiques                         Gold, quasi-temps réel
+
+Maintenabilité               Faible (code non versionné, en- Élevée (notebooks Databricks,
+                             vironnement fragile)            Delta)
+
+Retenu en produc-            Non (phase de prototypage uni- Oui
+tion                         quement)
+
+
+
+  Le passage à l’architecture cloud se justifie donc par trois raisons fondamentales :
+
+(a) Volumétrie et performance : le prototype local ne pouvait pas traiter les fichiers GIF
+    de simulation sans risque de saturation mémoire, alors que Databricks distribue ce trai-
+    tement sur plusieurs nœuds de calcul.
+(b) Gouvernance et sécurité : le département NVHI exige un contrôle strict des accès aux
+    données confidentielles (données concurrentes A2MAC1), assuré dans le cloud par Mi-
+
+
+Année : 2024/2025               Faculté des Sciences Dhar El Mahraz                      33 / 59
+Chapitre 2 — État de l’Art                                                  Stellantis — FSDM
+
+   crosoft Entra ID et le Row-Level Security de Power BI, impossibles à garantir locale-
+   ment.
+(c) Maintenabilité et évolutivité : l’architecture Medallion sur Delta Lake permet d’ajouter
+    de nouveaux types de roues ou de nouveaux indicateurs sans refonte de l’infrastructure,
+    tandis que la phase locale nécessitait des modifications manuelles des scripts à chaque
+    changement de format.
+
+
+2.5 Synthèse et Positionnement
+
+   Au terme de cette revue, il apparaît qu’aucune solution existante ne répond simultanément
+à l’ensemble de nos besoins : centralisation de données hétérogènes (Excel, PPTX, GIF),
+intégration native dans l’environnement Stellantis (Azure, Power BI, SharePoint), visualisa-
+tion interactive avec RLS, et prédiction ML. Notre solution se distingue par cette intégration
+complète et contextualisée, en combinant :
+
+ • l’approche ELT pour la conservation et le retraitement des données brutes ;
+
+ • l’architecture Medallion (Bronze → Silver → Gold) pour la structuration progressive de
+   la qualité des données ;
+
+ • Power BI pour la visualisation accessible aux métiers ;
+
+ • une migration en deux phases (local → cloud) pour valider les concepts avant l’industria-
+   lisation.
+
+
+2.6 Conclusion
+
+   Ce chapitre a établi les fondements théoriques et technologiques sur lesquels repose notre
+solution. Le cycle de vie de l’ingénierie des données, les architectures Medallion, Lambda
+et Kappa, les approches ETL et ELT, la gouvernance des données, le positionnement de
+l’intelligence artificielle et l’écosystème technique complet ont été successivement étudiés
+et comparés.
+
+
+  La stratégie de migration en deux phases d’un prototype local vers une architecture cloud
+native sur Azure a été présentée et justifiée par des critères objectifs de scalabilité, de sé-
+curité et de maintenabilité. Cette démarche progressive a permis de valider les traitements
+métier avant de les industrialiser dans un environnement Databricks hautement disponible et
+gouverné.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                        34 / 59
+Chapitre 2 — État de l’Art                                                 Stellantis — FSDM
+
+   L’ensemble de ces choix architecture Medallion, démarche ELT, plateforme Azure Da-
+tabricks, Power BI constitue la combinaison optimale pour répondre à la problématique du
+département NVHI de Stellantis. Le chapitre suivant détaille la conception et la mise en œuvre
+concrète de cette solution dans son architecture de production cloud.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       35 / 59
+Chapitre 3 — Architecture Système et Implémentation                         Stellantis — FSDM
+
+
+
+
+            Chapitre 3 : Architecture Système et
+                      Implémentation
+
+
+
+3.1 Introduction
+
+   Ce chapitre présente l’architecture technique et l’implémentation concrète de la plate-
+forme décisionnelle dédiée à la centralisation et à l’analyse des données de roues automo-
+biles au sein du département NVHI de Stellantis. Fondée sur les concepts théoriques étudiés
+au chapitre 2, la solution s’articule autour d’un pipeline ETL en deux phases locale puis
+cloud s’appuyant sur l’architecture Medallion (Bronze, Silver, Gold) déployée sur Azure
+Databricks.
+
+
+  La présentation suit le flux naturel des données : de leur extraction depuis les sources
+brutes, à leur structuration progressive dans Azure Data Lake Storage, jusqu’à leur restitution
+via des tableaux de bord Power BI. Les données métier sensibles ne sont pas divulguées ;
+seules les structures, les schémas et les mécanismes d’orchestration sont décrits.
+
+
+3.2 Vue d’Ensemble de l’Architecture du Système
+
+  La plateforme repose sur un pipeline ETL structuré en deux niveaux d’exécution complé-
+mentaires, illustrés dans les figures 3.1 et 3.2 : un prototype local de validation, puis une
+architecture cloud native de production.
+
+3.2.1 Pipeline ETL Local
+
+  La figure 3.1 présente l’architecture du pipeline ETL local, développé en première phase
+pour valider les traitements métier avant industrialisation.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                        36 / 59
+Chapitre 3 — Architecture Système et Implémentation                      Stellantis — FSDM
+
+
+
+
+          F IGURE 3.1 – Pipeline ETL local Architecture de prototypage (Phase 1)
+
+
+  Le pipeline local s’organise en quatre blocs :
+
+(a) Data Sources : extraction depuis SharePoint, OneDrive et A2MAC1 (données concur-
+    rentes).
+(b) Pipeline ETL local (Apache Spark) : traitement distribué local avec progression Bronze
+    → Silver → Gold sur le système de fichiers, chaque couche stockée en format Delta Lake.
+(c) Result Publishing : publication des résultats vers Excel, SharePoint et OneDrive pour
+    partage avec l’équipe.
+(d) Data Modeling & Visualisation : modélisation des données et restitution via Power BI.
+
+3.2.2 Pipeline ETL Cloud (High Level)
+
+  La figure 3.2 présente l’architecture cloud native de production, déployée sur Microsoft
+Azure avec Databricks comme plateforme d’orchestration centrale.
+
+
+
+
+                        F IGURE 3.2 – Pipeline ETL cloud (Phase 2)
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                     37 / 59
+Chapitre 3 — Architecture Système et Implémentation                        Stellantis — FSDM
+
+  L’architecture cloud introduit plusieurs améliorations structurelles par rapport au proto-
+type local :
+
+(a) Authentification Microsoft Entra ID : contrôle d’accès centralisé dès l’ingestion des
+    données.
+(b) Databricks comme orchestrateur : remplacement du Spark local par un cluster Data-
+    bricks managé, avec gestion des jobs et versionnement des notebooks.
+(c) ADLS Gen2 par couche : chaque couche Medallion (Bronze, Silver, Gold) dispose de
+    son propre conteneur ADLS Gen2 avec Delta Lake, garantissant l’isolation et la traçabi-
+    lité ACID.
+(d) Double canal de publication : les résultats GIF sont publiés vers Azure Data Lake
+    Storage + SharePoint, tandis que les données Excel et Delta sont publiées séparément
+    pour Power BI.
+(e) Row-Level Security : après modélisation et visualisation dans Power BI, le RLS contrôle
+    les droits d’accès par profil utilisateur.
+
+
+3.3 Sources de Données et Stratégie d’Extraction
+
+3.3.1 Inventaire des Sources de Données
+
+   Le projet mobilise trois catégories de sources de données, toutes de nature hétérogène
+(formats, structures et emplacements différents), ce qui constitue la principale complexité de
+la phase d’extraction.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       38 / 59
+Chapitre 3 — Architecture Système et Implémentation                        Stellantis — FSDM
+
+                 TABLE 3.1 – Inventaire des sources de données du projet
+
+Source           Format            Contenu (sans données sensibles)           Emplacement
+
+SharePoint       Excel (.xlsx)     Caractéristiques physiques et géomé-       SharePoint
+NVHI                               triques des roues Stellantis et des
+                                   concurrentes (dimensions, matériaux,
+                                   identifiants) données propriétaires.
+
+OneDrive      / PPTX (.pptx)       Rapports d’analyse modale : graphiques     SharePoint     /
+SharePoint                         de réponse fréquentielle, commentaires     OneDrive
+                                   ingénieurs — structure de slide norma-
+                                   lisée.
+
+SharePoint       GIF      animé    Simulations vibratoires par fréquence et   SharePoint
+                 (.gif)            par roue nommage structuré permettant
+                                   l’extraction des métadonnées par par-
+                                   sing.
+
+A2MAC1           Excel (.xlsx)     Caractéristiques des roues concurrentes Export manuel
+                                   issues du service de benchmarking
+                                   A2MAC1 structure identique aux don-
+                                   nées Stellantis.
+
+
+
+3.3.2 Structure des Sources et Organisation des Données
+
+   Avant toute extraction, une normalisation de la structure des sources a été nécessaire pour
+garantir la cohérence du pipeline. Les données SharePoint ont été organisées selon une hié-
+rarchie stricte :
+
+
+ • Dossier racine par projet roue : chaque roue (Stellantis ou concurrente) dispose d’un
+   dossier identifié par le nom du roue. (WHEEL_name).
+
+ • Sous-dossiers normalisés : chaque dossier roue contient systématiquement un sous-
+   dossier /Excel/ (données tabulaires), un sous-dossier /GIF/ (simulations animées).
+
+ • Convention de nommage : les fichiers GIF suivent le pattern
+   [FREQUENCY]_[mode_ransformation].gif, permettant l’extraction des méta-
+   données par simple parsing du nom de fichier, sans ouverture du fichier.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       39 / 59
+Chapitre 3 — Architecture Système et Implémentation                     Stellantis — FSDM
+
+
+
+
+            F IGURE 3.3 – Organisation des sources de données dans SharePoint
+
+
+3.3.3 Mécanisme d’Extraction
+
+   L’extraction des données s’appuie sur l’API Microsoft Graph pour accéder à SharePoint
+et OneDrive depuis les notebooks Databricks, via une authentification OAuth2 gérée par
+Microsoft Entra ID. Deux mécanismes d’extraction sont utilisés selon le type de source :
+
+ • Extraction tabulaire (Excel/CSV) : lecture directe des fichiers Excel via PySpark avec
+   inférence automatique du schéma ; les fichiers sont stockés bruts dans la couche Bronze
+   sans transformation.
+
+ • Extraction par métadonnées (GIF) : les fichiers GIF ne sont pas chargés en mémoire ;
+   seuls leurs chemins et noms de fichiers sont indexés dans une table de métadonnées
+   Bronze, permettant de résoudre le problème de volumétrie sans saturation mémoire.
+
+
+3.4 Structuration des Données dans Azure Data Lake Storage
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                    40 / 59
+Chapitre 3 — Architecture Système et Implémentation                       Stellantis — FSDM
+
+3.4.1 Organisation des Conteneurs ADLS Gen2
+
+  Azure Data Lake Storage Gen2 est organisé en trois conteneurs distincts, correspondant
+aux trois couches de l’architecture Medallion. Cette séparation physique garantit l’isolation
+des environnements et permet des politiques de rétention différenciées.
+
+         TABLE 3.2 – Organisation des conteneurs ADLS Gen2 par couche Medallion
+
+Couche            Conteneur ADLS         Contenu et format
+
+Bronze            nvhi-bronze/           Données brutes non transformées : fichiers Excel
+                                         ingérés tels quels, tables de métadonnées GIF, co-
+                                         pies des PPTX. Format Delta Lake pour la traçabi-
+                                         lité. Aucun nettoyage appliqué.
+
+Silver            nvhi-silver/           Données nettoyées et standardisées : schéma uni-
+                                         fié entre Stellantis et A2MAC1, doublons suppri-
+                                         més, types harmonisés, valeurs manquantes traitées.
+                                         Tables Delta partitionnées par WHEEL_ID.
+
+Gold              nvhi-gold/             Données agrégées prêtes pour l’analyse : KPIs cal-
+                                         culés, tables de benchmarking, features ML prépa-
+                                         rées. Optimisées pour la lecture Power BI (format
+                                         Parquet/Delta compressé).
+
+
+
+
+           F IGURE 3.4 – Structure des conteneurs Azure Data Lake Storage Gen2
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                      41 / 59
+Chapitre 3 — Architecture Système et Implémentation                        Stellantis — FSDM
+
+3.4.2 Modèle de Données ETL et Schéma des Tables
+
+  Le modèle de données du pipeline ETL repose sur un schéma en étoile (star schema) centré
+sur la table dim_wheels, dont la clé unifiée wheel_name est construite par la démarche
+de fuzzy matching détaillée à la section suivante. La figure 3.5 illustre ce modèle tel qu’im-
+plémenté dans la couche Silver.
+
+
+
+
+          F IGURE 3.5 – Modèle de données de la couche Silver Schéma en étoile
+
+
+  Le schéma articule quatre tables complémentaires :
+
+ • dim_wheels (table centrale) : Table pivot de toutes les jointures, identifiée par la
+   colonne wheel_name après normalisation. Elle regroupe les attributs physiques et géo-
+   métriques génériques (diamètre, largeur, masse, matériau, offset) communs aux sources
+   Stellantis et A2MAC1, sans exposer de données propriétaires.
+
+ • fact_modal_params : Table de faits contenant les paramètres modaux issus de la
+   base R22 : fréquences propres (ovalisation, basculement, pompage), rigidités discales
+   (ixx_stiff_Nm_K2, vert_stiff_K10) et décalages géométriques. Reliée à dim_wheels
+   via wheel_name.
+
+ • dim_gif_metadata : Table des métadonnées des simulations GIF : chemin URL
+   SharePoint, fréquence, mode de transformation et score de matching. Les fichiers GIF ne
+   sont jamais chargés en mémoire ; seuls leurs chemins sont indexés, résolvant le problème
+   de volumétrie (750+ fichiers).
+
+ • dim_source : Table de référence identifiant l’origine des données (Stellantis ou A2MAC1),
+   avec le chemin du fichier Excel source et le nombre de roues par source.
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       42 / 59
+Chapitre 3 — Architecture Système et Implémentation                      Stellantis — FSDM
+
+3.4.3 Stratégie de Jointure par Fuzzy Matching
+
+  La jointure entre les données Stellantis (source R22) et les données concurrentes A2MAC1
+constitue l’opération la plus délicate de la couche Silver : les deux sources utilisent des
+conventions de nommage hétérogènes pour désigner les mêmes roues (ex. : « Jante Alum
+18" 7J ET40 » côté Stellantis vs « Rim Alloy 18in 7J ET40 » côté A2MAC1). Une jointure
+exacte étant impossible, nous avons développé un pipeline de normalisation + fuzzy matching
+en quatre niveaux, illustré par la figure 3.6.
+
+
+
+
+                F IGURE 3.6 – Pipeline de normalisation et fuzzy matching
+
+
+  Le pipeline se déroule en trois étapes :
+
+
+1. Nettoyage et normalisation : chaque valeur brute de wheel_name est d’abord trans-
+   formée par une séquence de nettoyage : passage en minuscules, suppression des espaces
+   insécables (\u200b), des caractères spéciaux, et remplacement des abréviations cou-
+   rantes (pouces → p, inches → in). Le résultat est stocké dans la colonne wheel_name_norm.
+
+2. Matching en quatre niveaux : La comparaison entre les deux sources s’effectue selon
+   une cascade de quatre algorithmes, du plus précis au plus tolérant :
+   (a) Niveau 1 (Exact match ) : correspondance stricte entre les valeurs normalisées
+       (score = 100).
+   (b) Niveau 2 (Suffix match ) : correspondance sur les suffixes de taille de jante (R18,
+       R19, 18p, 18in), pour les variantes de notation.
+   (c) Niveau 3 (Token set ratio ) : algorithme de la bibliothèque fuzzywuzzy qui com-
+       pare les ensembles de tokens des deux chaînes indépendamment de leur ordre.
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                     43 / 59
+Chapitre 3 — Architecture Système et Implémentation                         Stellantis — FSDM
+
+   (d) Niveau 4 (Partial ratio ) : détection de correspondances sur des sous-chaînes, pour
+       les noms tronqués ou abrégés.
+    Tout score ≥ 80 est accepté comme correspondance valide.
+
+ 3. Décision et traçabilité : Chaque ligne du dataset reçoit trois colonnes de traçabilité :
+    _match_status (MATCHED ou NOT_FOUND), _match_source (valeur exacte
+    retenue dans la source) et _match_score (valeur numérique du score). Les lignes
+    NOT_FOUND (score < 80) sont isolées dans un log dédié pour revue manuelle.
+
+
+  Cette approche a permis d’atteindre un taux de matching supérieur à 90% sur l’en-
+semble des roues traitées, sans divulguer les valeurs réelles du dataset. La colonne wheel_name
+unifiée devient ainsi la clé de jointure stable entre toutes les tables Silver.
+
+3.4.4 Génération Automatique de Rapports PPTX
+
+  L’une des tâches les plus chronophages du département NVHI était la création manuelle de
+rapports PowerPoint pour chaque roue analysée environ 30 minutes par roue, soit plusieurs
+dizaines d’heures pour l’ensemble du portefeuille. Pour éliminer cette charge, un pipeline de
+génération automatique de PPTX a été développé et intégré en fin de pipeline ETL.
+
+
+  Le pipeline se déroule en cinq étapes séquentielles :
+
+(a) Lecture de la couche Gold : Pour chaque wheel_name de la table dim_wheels, les
+    données agrégées (paramètres modaux, KPIs, URLs des GIF) sont extraites depuis les
+    tables Gold de l’ADLS.
+(b) Application du template PPTX : Un template PowerPoint maître (développé avec la bi-
+    bliothèque python-pptx) définit la mise en page, les couleurs et les emplacements des
+    placeholders. Chaque placeholder est identifié par un tag unique ({{wheel_name}},
+    {{diameter}}, etc.) injecté dynamiquement.
+(c) Génération par PySpark : Un job Databricks itère sur la liste des wheel_name et
+    génère un fichier .pptx par roue : injection des données tabulaires, insertion des gra-
+    phiques de réponse fréquentielle (générés via matplotlib) et référencement des GIF
+    par URL SharePoint (les GIF ne sont pas incorporés dans le fichier pour limiter la taille).
+(d) Contrôle qualité automatique : Chaque PPTX généré est vérifié : nombre de slides
+    conforme, présence des données critiques, accessibilité de l’URL GIF. Les échecs sont
+    journalisés dans une table Delta dédiée.
+(e) Publication vers SharePoint : Les fichiers validés sont uploadés via l’API Microsoft
+    Graph dans le sous-dossier /Reports/ de chaque roue sur SharePoint, avec écrase-
+    ment automatique si un rapport précédent existe déjà (versionning natif SharePoint).
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                       44 / 59
+Chapitre 3 — Architecture Système et Implémentation                        Stellantis — FSDM
+
+   Cette automatisation a réduit le temps de génération de 30 minutes à environ 2 secondes par
+roue, rendant l’ensemble du portefeuille regenerable en moins de 10 minutes. Les rapports
+ainsi produits sont immédiatement accessibles à l’équipe NVHI sur SharePoint, sans aucune
+intervention manuelle.
+
+
+3.5 Orchestration avec Databricks Jobs
+
+3.5.1 Architecture des Jobs Databricks
+
+   L’ensemble du pipeline ETL est orchestré via les Databricks Jobs, qui permettent de plani-
+fier, séquencer et monitorer l’exécution des notebooks PySpark. Le pipeline est décomposé
+en cinq jobs principaux, s’exécutant de manière séquentielle ou parallèle selon les dépen-
+dances.
+
+
+
+
+              F IGURE 3.7 – Architecture des jobs Databricks du pipeline ETL
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       45 / 59
+Chapitre 3 — Architecture Système et Implémentation                           Stellantis — FSDM
+
+    TABLE 3.3 – Architecture des tâches Databricks : Pipeline NVH_Wheel_Pipeline
+
+#    Nom de         la   tâche     Couche     Description
+     (Task)
+
+1    Ingestion_into                Bronze     Ingestion des fichiers Excel sources (Stellantis et
+     _bronze                                  A2MAC1) depuis SharePoint via l’API Microsoft
+                                              Graph ; écriture brute des données sans transfor-
+                                              mation dans la couche Delta Lake Bronze.
+                                              (Exécuté en premier déclenche les deux tâches
+                                              suivantes en parallèle)
+
+2                     Silver
+     Preprocessing_Wheel                      Nettoyage et standardisation des données des
+     _DB_Concurents                           roues concurrentes (A2MAC1) : harmonisa-
+                                              tion du schéma, normalisation de wheel_name,
+                                              déduplication et traçabilité via les colonnes
+                                              _match_*.
+                                              (Exécuté en parallèle avec la tâche 3)
+
+3    Preprocessing    Silver                  Nettoyage et standardisation des données des
+     _wheel_db_Stellantis                     roues Stellantis (R22) : injection des paramètres
+                                              modaux, fuzzy matching et unification de la clé
+                                              wheel_name.
+                                              (Exécuté en parallèle avec la tâche 2)
+
+4    Database_Gold                 Gold       Jointure finale des tables Silver Stellantis et
+                                              A2MAC1 par fuzzy matching sur wheel_name ;
+                                              agrégation des KPIs vibratoires, calcul des ratios
+                                              comparatifs.
+                                              (Attend la fin des tâches 2 et 3 avant exécution)
+
+5    Generate_PPTX                 Export     Génération automatique des rapports Po-
+                                              werPoint par roue depuis la couche Gold
+                                              (python-pptx) ; publication des fichiers
+                                              wheel_name.pptx           vers     SharePoint
+                                              (/Reports/) via l’API Microsoft Graph.
+                                              (Dernière tâche — dépend de Database_Gold)
+
+
+
+
+Année : 2024/2025                Faculté des Sciences Dhar El Mahraz                      46 / 59
+Chapitre 3 — Architecture Système et Implémentation                        Stellantis — FSDM
+
+3.5.2 Planification et Monitoring
+
+   Les jobs sont planifiés en exécution hebdomadaire automatique (chaque lundi matin), dé-
+clenchée par un scheduler Databricks. Un mécanisme de relance automatique (retry) est
+configuré sur chaque job en cas d’échec, avec notification par email aux responsables tech-
+niques.
+
+
+
+
+                     F IGURE 3.8 – Tableau de bord des jobs Databrick
+
+
+   Le monitoring s’appuie sur les métriques natives de Databricks : durée d’exécution par
+task, volume de données traitées, nombre de lignes écrites par couche et alertes en cas d’ano-
+malie. Ces métriques permettent de détecter une dérive de la qualité des données entre deux
+exécutions successives.
+
+
+3.6 Modélisation des Données et Visualisation Power BI
+
+3.6.1 Modèle de Données Power BI (Star Schema)
+
+   Le modèle de données Power BI repose sur un schéma en étoile (star schema), centré sur
+la table de faits des vibrations et reliée à plusieurs tables de dimension. Ce modèle optimise
+les performances de requêtage DAX et simplifie la création des mesures pour les utilisateurs
+non techniques.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       47 / 59
+Chapitre 3 — Architecture Système et Implémentation                         Stellantis — FSDM
+
+
+
+
+              F IGURE 3.9 – Modèle de données Power BI, Schéma en étoile
+
+
+3.6.2 Mesures DAX et Indicateurs Clés
+
+  La couche de calcul du tableau de bord repose sur une stratégie hybride combinant deux
+niveaux de traitement complémentaires : des mesures pré-calculées dans Databricks (couche
+Gold) pour les agrégations lourdes nécessitant la puissance du calcul distribué, et des mesures
+DAX dynamiques dans Power BI pour les interactions temps réel avec les filtres utilisateurs.
+
+Mesures Calculées dans Databricks (Couche Gold)
+
+  Afin d’accélérer les temps de réponse du tableau de bord et d’éviter de surcharger Power
+BI par des calculs complexes, les indicateurs suivants sont calculés en amont dans la couche
+Gold par des notebooks PySpark :
+
+
+
+
+                      F IGURE 3.10 – Mesures calculé dans Databricks
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                        48 / 59
+Chapitre 3 — Architecture Système et Implémentation                       Stellantis — FSDM
+
+Mesures DAX dans Power BI
+
+  Les mesures DAX opèrent sur les données Gold déjà agrégées par Databricks, offrant une
+réactivité maximale aux interactions utilisateurs. Les mesures clés développées sont :
+
+
+
+
+                          F IGURE 3.11 – Mesures DAX PowerBI
+
+
+   Le recours à des mesures DAX générant du HTML permet de dépasser les limites des
+visuels natifs Power BI : le scatter plot sigma avec zones de classification et le rapport de
+qualité tabulaire avec code couleur dynamique ne sont pas réalisables nativement en DAX
+standard.
+
+3.6.3 Tableaux de Bord et Résultats
+
+  Le tableau de bord NVH Wheel Database Benchmarking Stellantis vs Competitors est organisé
+en cinq pages thématiques, accessibles depuis une barre de navigation commune. Chaque
+page répond à un besoin métier spécifique du département NVHI.
+
+Page 1 : Home (Accueil)
+
+
+
+
+                     F IGURE 3.12 – Dashboard Power BI : Page Home
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                      49 / 59
+Chapitre 3 — Architecture Système et Implémentation                        Stellantis — FSDM
+
+   La page d’accueil constitue le hub de navigation du tableau de bord. Elle présente une
+interface graphique immersive aux couleurs Stellantis, articulée autour d’un visuel central
+dynamique mettant en évidence les quatre domaines d’analyse disponibles : Wheel Modal
+Behavior, Wheel Forced Response, Wheel Sigma Parameter et Data Quality.
+
+Page 2 : Wheel Modal Behavior
+
+
+
+
+            F IGURE 3.13 – Dashboard Power BI : Page Wheel Modal Behavior
+
+
+   Cette page est dédiée à l’analyse du comportement modal des roues : fréquences propres et
+formes de déformation (Ovalization, Ovalization_45, basculement, pompage). Elle intègre
+des filtres dynamiques (wheel name, matériau, masse, inertie Ixx, largeur, diamètre) et un ta-
+bleau matriciel structuré par mode, affichant pour chaque roue la photo, la simulation GIF et
+la fréquence (Hz). Les données brutes en bas identifient clairement l’origine (STELLANTIS
+en bleu, COMPETITOR en vert).
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       50 / 59
+Chapitre 3 — Architecture Système et Implémentation                      Stellantis — FSDM
+
+Page 3 : Wheel Forced Response
+
+
+
+
+            F IGURE 3.14 – Dashboard Power BI : Page Wheel Forced Response
+
+
+   La page Wheel Forced Response analyse le comportement des roues soumises à des char-
+gements forcés extérieurs (Force_Fz, Moment_Mx), reproduisant les conditions réelles de sol-
+licitation en roulage. La sélection multiple de roues permet de comparer simultanément plu-
+sieurs roues Stellantis et concurrentes (ex. : BMW iX3 RWD Impressive 2021 vs XDrive40i
+2021) sur les mêmes critères de charge.
+
+Page 4 : Wheel Sigma Parameter
+
+
+
+
+           F IGURE 3.15 – Dashboard Power BI : Page Wheel Sigma Parameter
+
+
+   La page Wheel Sigma Parameter constitue la page de benchmarking stratégique. Elle est
+articulée autour du scatter plot interactif généré par HTML_SigmaMap_Pro, positionnant
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                      51 / 59
+Chapitre 3 — Architecture Système et Implémentation                        Stellantis — FSDM
+
+chaque roue dans l’espace K_RX (kN.m/deg) vs Y_CE (mm) :
+
+  • Zones de classement : Entry (rouge-orange), Good (jaune-vert) et Premium (vert-bleu) ;
+    règle « Lower is better » pour le sigma.
+
+  • Marqueurs : losanges bleus () pour Stellantis, cercles verts () pour les concurrents.
+
+  • Exemple : la roue Stellantis _NVH19_Tole style Aluminium_17P (sigma = 11.75, zone
+    Poor) identifie clairement un axe d’amélioration face au concurrent BMW iX3 RWD Im-
+    pressive 2021 (sigma = 5.94, zone Premium).
+
+Page 5 : Data Quality et Gouvernance des Données
+
+
+
+
+                 F IGURE 3.16 – Dashboard Power BI : Page Data Quality
+
+
+  La page Data Quality est la concrétisation opérationnelle de la démarche de gouvernance
+des données présentée au chapitre 2 . Elle implémente directement quatre des dix piliers de
+gouvernance :
+
+(a) Qualité des données (pilier 1) : taux de valeurs manquantes par variable ; les KPIs KPI
+    en haut de page synthétisent les lacunes : Unknown Picture (68.81% : CRITICAL), Unk-
+    nown wheel width (67.43% : CRITICAL), Unknown wheel diameter (30.28% : HIGH),
+(b) Gestion des métadonnées (pilier 4) : le graphe en barres « Data Quality Missing Va-
+    lues » classe les variables par catégorie (Media, Geometry, NVH) et par sévérité (OK < 5%,
+    LOW 5–20%, HIGH 20–50%, CRITICAL > 50%), avec une complétude globale de
+    67% (AVG COMPLETENESS).
+(c) Traçabilité et auditabilité (pilier 6) : la page est segmentée par origine (COMPETITOR
+    / STELLANTIS) via deux onglets distincts, permettant d’auditer séparément la qualité
+    A2MAC1 vs R22.
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                       52 / 59
+Chapitre 3 — Architecture Système et Implémentation                       Stellantis — FSDM
+
+(d) Amélioration continue (pilier 10) : les indicateurs sont recalculés à chaque exécution
+    hebdomadaire du pipeline Databricks, fournissant une mesure objective de l’évolution
+    de la qualité entre deux cycles d’ingestion. Le score de 67% constitue la métrique de
+    référence pour guider les actions correctives de l’équipe NVHI.
+
+3.6.4 Sécurité des Données : Row-Level Security
+
+  Le contrôle des accès aux données dans Power BI est assuré par le Row-Level Security
+(RLS), configuré selon les rôles définis pour le département NVHI :
+
+
+  • Rôle Ingénieur NVHI : accès aux données de toutes les roues Stellantis et aux données
+    concurrentes non confidentielles.
+
+  • Rôle Manager : accès complet, incluant les comparaisons stratégiques et les données
+    A2MAC1 détaillées.
+
+  • Rôle Invité : accès aux seuls indicateurs agrégés et anonymisés, sans données indivi-
+    duelles de roues.
+
+
+   L’authentification est déléguée à Microsoft Entra ID : les utilisateurs se connectent avec
+leurs identifiants Azure AD, et Power BI Service applique automatiquement le filtre RLS
+correspondant à leur rôle, sans intervention manuelle.
+
+
+3.7 Conclusion
+
+  Ce chapitre a présenté l’architecture complète et l’implémentation concrète de la plate-
+forme décisionnelle NVHI. Le pipeline ETL, structuré en deux phases (prototype local puis
+production cloud sur Azure Databricks), assure une progression rigoureuse des données de-
+puis les sources brutes vers des tables Gold analytiques, en garantissant traçabilité ACID,
+gouvernance par Microsoft Entra ID et Row-Level Security.
+
+
+  Les tableaux de bord Power BI, organisés en quatre pages thématiques, répondent directe-
+ment aux besoins métier du département : vue d’ensemble, analyse fréquentielle, benchmar-
+king concurrentiel et visualisation des simulations GIF.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                      53 / 59
+Conclusion Générale                                                         Stellantis — FSDM
+
+
+
+
+                           Conclusion Générale
+
+
+
+Synthèse des réalisations
+
+   Ce projet de fin d’études, réalisé au sein du département NVHI (Noise, Vibration, Harsh-
+ness and Insulation) de Stellantis Africa Technical Center, avait pour objectif de concevoir et
+de développer une plateforme décisionnelle permettant de centraliser, d’automatiser et de va-
+loriser les données relatives aux roues automobiles. La problématique centrale la dispersion
+des données sur de multiples supports hétérogènes (Excel, PPTX, GIF, SharePoint) rendait
+difficile l’analyse comparative systématique et la prise de décision rapide.
+
+
+   Pour y répondre, la solution développée s’articule autour de quatre piliers complémen-
+taires :
+
+(a) Un pipeline ETL cloud sur Azure Databricks, structuré selon l’architecture Medallion
+    (Bronze → Silver → Gold) et déployé en deux phases successives : un prototype local
+    de validation, puis une architecture de production scalable sur Microsoft Azure. Ce pi-
+    peline automatise l’ingestion, le nettoyage, la standardisation et l’agrégation des roues
+    (Stellantis et A2MAC1), avec traçabilité ACID complète via Delta Lake.
+(b) Des tableaux de bord Power BI interactifs, organisés en quatre pages thématiques
+    (vue d’ensemble, analyse fréquentielle, benchmarking concurrentiel, simulations GIF),
+    permettant aux ingénieurs NVH d’explorer et de comparer les performances vibratoires
+    en temps quasi-réel, avec un contrôle d’accès par profil via le Row-Level Security.
+(c) Une gouvernance rigoureuse des données, assurée par Microsoft Entra ID pour l’au-
+    thentification, le Row-Level Security pour les accès différenciés, et des conventions de
+    nommage et de schéma unifiées entre les sources Stellantis et A2MAC1.
+
+
+
+
+Année : 2024/2025            Faculté des Sciences Dhar El Mahraz                        54 / 59
+Conclusion Générale                                                        Stellantis — FSDM
+
+Apports du projet
+
+  Les apports de ce projet se situent à trois niveaux :
+
+
+Apport technique. La plateforme développée démontre la viabilité d’une architecture Me-
+dallion sur Azure Databricks pour le traitement de données automobiles hétérogènes à grande
+échelle. La stratégie d’extraction par métadonnées des fichiers GIF (indexation des chemins
+sans chargement en mémoire) constitue une réponse originale au problème de volumétrie
+(750+ fichiers). L’intégration d’un visuel HTML personnalisé pour l’affichage des GIF dans
+Power BI illustre les capacités d’extension de la plateforme au-delà des outils standards.
+
+
+Apport métier. La réduction du délai de recherche et d’analyse de données de 15–30 mi-
+nutes manuelles par requête à quelques secondes via Power BI libère un temps considérable
+pour les ingénieurs NVH. Le benchmarking concurrentiel automatisé, auparavant réalisé ma-
+nuellement sur Excel, devient désormais un processus systématique et reproductible. Le mo-
+dèle de prédiction CatBoost ouvre la voie à une évaluation NVH dès la phase de conception,
+avant les tests physiques coûteux.
+
+
+Apport académique et méthodologique. Ce projet met en œuvre une démarche rigou-
+reuse combinant Scrum (gestion agile des sprints), DMAIC (structuration globale du projet)
+et PDCA (amélioration continue à chaque itération), dans un contexte industriel réel avec des
+contraintes fortes (délais, sécurité des données, outils imposés). La migration progressive du
+local vers le cloud offre un exemple concret de transition architecturale maîtrisée.
+
+
+Limitations et contraintes rencontrées
+
+  Plusieurs limitations ont été identifiées au cours du projet :
+
+
+ • Power BI Service non-Premium : l’absence de licence Premium a imposé des restric-
+   tions sur le rafraîchissement automatique des données (fréquence limitée à 8 actualisa-
+   tions par jour) et sur certaines fonctionnalités avancées de gouvernance.
+
+ • Volumétrie des GIF : bien que la stratégie d’indexation par métadonnées ait résolu le
+   problème de mémoire, l’affichage des GIF dans Power BI via URL SharePoint reste
+   dépendant des performances réseau de l’utilisateur.
+
+
+
+
+Année : 2024/2025             Faculté des Sciences Dhar El Mahraz                      55 / 59
+Conclusion Générale                                                      Stellantis — FSDM
+
+Perspectives d’évolution
+
+  Ce projet constitue une base solide sur laquelle plusieurs évolutions sont envisageables à
+court et moyen terme :
+
+
+ • Extension à d’autres composants NVH : la plateforme, conçue de manière modulaire,
+   peut être étendue à d’autres composants automobiles (amortisseurs, freins, bras de sus-
+   pension) avec peu de modifications architecturales.
+
+ • Pipeline en quasi-temps réel : l’intégration d’Azure Event Hubs permettrait de passer
+   d’un pipeline batch hebdomadaire à un pipeline de streaming, réduisant la latence de
+   mise à jour des tableaux de bord de 7 jours à quelques heures.
+
+ • Déploiement Power BI Premium : une licence Premium permettrait d’activer le rafraî-
+   chissement automatique incrémental, les flux de données managés et les fonctionnalités
+   avancées de gouvernance IA.
+
+ • Intégration de l’analyse des PPTX : l’extraction automatique des graphiques et com-
+   mentaires des fichiers PPTX, via des modèles de vision par ordinateur, permettrait d’en-
+   richir le corpus de données NVH sans saisie manuelle.
+
+
+  En définitive, ce projet démontre qu’une plateforme décisionnelle moderne, construite sur
+des technologies cloud natives et guidée par des principes de Data Engineering rigoureux,
+peut transformer un patrimoine de données épars en un véritable actif stratégique pour un
+département d’ingénierie automobile comme le NVHI de Stellantis.
+
+
+
+
+Année : 2024/2025           Faculté des Sciences Dhar El Mahraz                       56 / 59
+Bibliographie                                                           Stellantis — FSDM
+
+
+
+
+                                 Bibliographie
+
+
+
+
+Ouvrages et livres
+
+      [1] Reis, J., & Housley, M. (2022). Fundamentals of Data Engineering : Plan and
+          Build Robust Data Systems. O’Reilly Media.
+
+      [2] Kleppmann, M. (2017). Designing Data-Intensive Applications : The Big Ideas
+          Behind Reliable, Scalable, and Maintainable Systems. O’Reilly Media.
+
+      [3] Kimball, R., & Ross, M. (2013). The Data Warehouse Toolkit : The Definitive
+          Guide to Dimensional Modeling (3rd ed.). Wiley.
+
+      [4] Géron, A. (2022). Hands-On Machine Learning with Scikit-Learn, Keras, and
+          TensorFlow (3rd ed.). O’Reilly Media.
+
+      [5] Chambers, B., & Zaharia, M. (2018). Spark : The Definitive Guide — Big Data
+          Processing Made Simple. O’Reilly Media.
+
+
+
+
+Articles et publications scientifiques
+
+      [6] Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A. V., & Gulin, A. (2018).
+          CatBoost : Unbiased Boosting with Categorical Features. Advances in Neural In-
+          formation Processing Systems (NeurIPS), 31, 6638–6648.
+
+      [7] Chen, T., & Guestrin, C. (2016). XGBoost : A Scalable Tree Boosting System.
+          Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge
+          Discovery and Data Mining, 785–794. https://doi.org/10.1145/2939672.
+          2939785
+
+      [8] Zaharia, M., et al. (2016). Apache Spark : A Unified Engine for Big Data Proces-
+          sing. Communications of the ACM, 59(11), 56–65. https://doi.org/10.
+          1145/2934664
+
+      [9] Armbrust, M., et al. (2021). Lakehouse : A New Generation of Open Platforms
+
+
+Année : 2024/2025           Faculté des Sciences Dhar El Mahraz                     57 / 59
+Bibliographie                                                        Stellantis — FSDM
+
+           That Unify Data Warehousing and Advanced Analytics. Proceedings of CIDR
+           2021.
+
+     [10] Akiba, T., Sano, S., Yanase, T., Ohta, T., & Koyama, M. (2019). Optuna : A
+          Next-generation Hyperparameter Optimization Framework. Proceedings of the
+          25th ACM SIGKDD International Conference on Knowledge Discovery and Data
+          Mining, 2623–2631.
+
+
+
+
+Documentation technique et ressources en ligne
+
+     [11] Databricks. (2024). Delta Lake Documentation — ACID Transactions, Time Tra-
+          vel, and Schema Enforcement. https://docs.databricks.com/delta/
+          index.html [Consulté le 15 mai 2026].
+
+     [12] Microsoft. (2024). Azure Data Lake Storage Gen2 Documentation. https://
+          learn.microsoft.com/azure/storage/blobs/data-lake-storage-introd
+          [Consulté le 20 mai 2026].
+
+     [13] Microsoft. (2024). Power BI Documentation — Row-Level Security, DAX Refe-
+          rence, and Data Modeling Best Practices. https://learn.microsoft.
+          com/power-bi/ [Consulté le 10 juin 2026].
+
+     [14] Microsoft. (2024). Microsoft Entra ID (Azure Active Directory) Documentation.
+          https://learn.microsoft.com/azure/active-directory/ [Consulté
+          le 5 avril 2026].
+
+     [15] Databricks. (2024). Medallion Architecture — Best Practices for Delta Lake. https:
+          //www.databricks.com/glossary/medallion-architecture [Consulté
+          le 3 mars 2026].
+
+     [16] Apache Spark. (2024). PySpark Documentation — Structured Streaming and Da-
+          taFrames. https://spark.apache.org/docs/latest/api/python/
+          [Consulté le 1er avril 2026].
+
+     [17] Streamlit. (2024). Streamlit Documentation — Build and Share Data Apps. https:
+          //docs.streamlit.io/ [Consulté le 25 mai 2026].
+
+     [18] MLflow. (2024). MLflow Documentation — Experiment Tracking, Model Registry.
+          https://mlflow.org/docs/latest/ [Consulté le 12 mai 2026].
+
+     [19] A2MAC1. (2024). Automotive Benchmarking Platform. https://www.a2mac1.
+          com/ [Consulté le 15 février 2026].
+
+
+Année : 2024/2025          Faculté des Sciences Dhar El Mahraz                  58 / 59
+Bibliographie                                                          Stellantis — FSDM
+
+     [20] Stellantis. (2026). FaSTLAne 2030 — Strategic Roadmap. https://www.stellantis.
+          com/en/investors/fastlane-2030 [Consulté le 1er juin 2026].
+
+
+
+
+Rapports et normes
+
+     [21] International Organization for Standardization. (2018). ISO 8041-1 : Human res-
+          ponse to vibration — Measuring instrumentation — Part 1 : General purpose
+          vibration meters. ISO.
+
+     [22] SAE International. (2020). SAE J2062 : Vibration Testing of Vehicle Parts and
+          Accessories. SAE International.
+
+     [23] Gartner. (2024). Magic Quadrant for Analytics and Business Intelligence Plat-
+          forms. Gartner Research. https://www.gartner.com/en/documents/
+          analytics-bi-platforms [Consulté le 20 mai 2026].
+
+
+
+
+Année : 2024/2025          Faculté des Sciences Dhar El Mahraz                     59 / 59
+

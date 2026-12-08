@@ -1,0 +1,417 @@
+% Chapitre 2 — État de l'Art
+
+\chapter{État de l'Art}
+\label{ch:etat-art}
+
+\section{Introduction}
+
+Le chapitre précédent a posé le cadre institutionnel, la problématique énergétique du campus de l'UM6P Benguerir et les contraintes qui orientent la conception d'un jumeau numérique réaliste. Le présent chapitre examine de manière critique les approches, architectures et technologies mobilisables pour une plateforme de supervision énergétique intelligente.
+
+La démarche retenue s'organise en six axes complémentaires~: (i)~l'ingestion IoT et le streaming temps réel~; (ii)~les architectures de données modernes, en particulier le lakehouse \kw{Medallion}~; (iii)~les jumeaux numériques énergétiques~; (iv)~le machine learning appliqué à la prévision de charge et à la détection d'anomalies, ainsi que les pratiques \kw{MLOps}~; (v)~la génération augmentée par retrieval (\kw{RAG}) et l'\kw{Orchestration} multi-agents~; (vi)~les approches de visualisation et de restitution (comparaison conceptuelle~; implémentation détaillée au chapitre~\ref{ch:architecture}). L'objectif n'est pas d'établir un inventaire exhaustif des solutions du marché, mais de justifier, sur des bases scientifiques et opérationnelles, les choix qui seront détaillés au chapitre~\ref{ch:architecture}.
+
+\section{Ingestion IoT et Streaming}
+
+\subsection{MQTT et broker EMQX}
+
+L'Internet des objets (IoT) impose des protocoles légers, à faible bande passante et adaptés au modèle publish/subscribe. Le protocole MQTT~\cite{mqtt51}, normalisé par l'OASIS, permet à des capteurs ou simulateurs de publier des mesures (charge électrique, température, humidité) vers des \emph{topics} thématiques, tandis que les consommateurs s'abonnent de manière asynchrone. Ce découplage spatial et temporel convient aux réseaux de capteurs dispersés sur un campus universitaire.
+
+EMQX~\cite{emqx} constitue un broker MQTT open source retenu pour sa robustesse, sa compatibilité avec les simulateurs de télémétrie et sa capacité à relayer des flux en mode rejeu lors des démonstrations. La figure~\ref{fig:mqtt-emqx} illustre le principe publish/subscribe et la position du broker entre producteurs et consommateurs~; la capture du déploiement est présentée figure~\ref{fig:emqx-ch3}.
+
+\begin{figure}[htbp]
+  \centering
+  \vspace{0.5em}
+  \reportfiglogo[1.6cm]{logos/mqtt.png}\hfill
+  \reportfiglogo[1.6cm]{logos/kafka.png}
+  \vspace{0.5em}
+  \caption{Modèle publish/subscribe MQTT~: producteurs IoT, broker EMQX et relais vers le bus événementiel Kafka.}
+  \label{fig:mqtt-emqx}
+\end{figure}
+
+\subsection{Apache Kafka~: ingestion temps réel versus batch}
+
+Apache \kw{Kafka}~\cite{kreps2011kafka} matérialise un journal d'événements distribué en aval de la couche edge. Là où l'ETL batch extrait périodiquement des fichiers complets, \kw{Kafka} conserve un flux continu rejouable~: les producteurs appendent des messages, les consommateurs lisent à leur rythme. Cette distinction est fondamentale pour une supervision énergétique où la fraîcheur des données conditionne la réactivité opérationnelle.
+
+\kw{Kafka} apporte trois garanties essentielles~: la \emph{durabilité} des messages, le \emph{découplage} entre producteurs et consommateurs, et la \emph{capacité de rejeu} pour reconstruire un état passé. Pour un campus dont la charge varie selon l'occupation des bâtiments et la météo, le streaming surpasse un traitement nocturne unique dès lors que l'on vise une simulation continue ou une latence réduite entre ingestion et restitution. La figure~\ref{fig:kafka-ingestion} schématise le rôle du journal d'événements~; la supervision concrète des topics est illustrée figure~\ref{fig:kafka-ch3}.
+
+\begin{figure}[htbp]
+  \centering
+  \vspace{0.5em}
+  \reportfigwide{iot-kafka-ingestion.png}
+  \vspace{0.5em}
+  \caption{Chaîne d'ingestion temps réel~: sources IoT, bus événementiel Kafka et consommateurs batch ou quasi temps réel.}
+  \label{fig:kafka-ingestion}
+\end{figure}
+
+\section{Architectures de Données Modernes}
+
+\subsection{Architecture Medallion Bronze, Silver et Gold}
+
+L'architecture Medallion~\cite{databricks-medallion} organise le raffinement progressif des données en trois zones qualité. La couche \textbf{Bronze} accueille le brut horodaté, sans filtrage destructif. La couche \textbf{Silver} applique nettoyage, typage et règles métier transverses. La couche \textbf{Gold} matérialise les features prêtes pour l'apprentissage automatique et la Business Intelligence. Ce modèle s'inscrit dans la logique ELT~\cite{kleppmann2017ddia}~: on charge d'abord le brut, on transforme \emph{in situ}, en préservant à chaque étape une trace auditable.
+
+La figure~\ref{fig:medallion-ch2} détaille ce raffinement progressif. Seule la couche Gold alimente l'entraînement des modèles et la restitution décisionnelle~; les couches inférieures garantissent reproductibilité et audit en cas de contestation d'un résultat analytique.
+
+\begin{figure}[htbp]
+  \centering
+  \vspace{0.5em}
+  \reportfigtall{medallion_architecture.png}
+  \vspace{0.5em}
+  \caption{Architecture Medallion~: raffinement progressif Bronze $\rightarrow$ Silver $\rightarrow$ Gold.}
+  \label{fig:medallion-ch2}
+\end{figure}
+
+\subsection{Architectures Lambda et Kappa}
+
+Les architectures Lambda et Kappa formalisent deux réponses à la coexistence du batch et du temps réel. Lambda maintient une couche batch et une couche \emph{speed} en parallèle~; Kappa unifie le traitement autour d'un flux unique rejouable. Les figures~\ref{fig:lambda} et~\ref{fig:kappa} illustrent ces deux paradigmes.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \reportfigsub{{Architecture Lambda.png}}
+    \caption{Architecture Lambda}
+    \label{fig:lambda}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \reportfigsub{{Architecture kappa.png}}
+    \caption{Architecture Kappa}
+    \label{fig:kappa}
+  \end{subfigure}
+  \caption{Comparaison conceptuelle des architectures Lambda (batch + speed layer) et Kappa (streaming unifié).}
+  \label{fig:lambda-kappa-ch2}
+\end{figure}
+
+Le tableau~\ref{tab:lambda-kappa} confronte ces modèles selon des critères adaptés au projet de supervision énergétique campus.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Comparaison des architectures Lambda, Kappa et Medallion.}
+  \label{tab:lambda-kappa}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} X X X}
+    \toprule
+    \rowcolor{mainblue}\color{white}\textbf{Critère} &
+    \color{white}\textbf{Lambda} &
+    \color{white}\textbf{Kappa} &
+    \color{white}\textbf{Medallion (retenu)} \\
+    \midrule
+    Type de traitement & Batch + speed layer parallèles & Flux unique rejouable & Raffinement Bronze/Silver/Gold \\
+    Complexité & Élevée (double logique métier) & Modérée & Modérée à élevée (gouvernance) \\
+    Traçabilité & Partielle (deux pipelines) & Bonne (journal unique) & Excellente (couches versionnées) \\
+    Maintenabilité & Faible (synchronisation batch/speed) & Bonne & Bonne avec discipline de gouvernance \\
+    Adapté au projet & Non (duplication inutile) & Partiellement & Oui (qualité + audit jury) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Nous retenons l'architecture Medallion couplée à un bus Kafka/MQTT plutôt qu'une architecture Lambda pure, car l'entraînement des modèles et l'export vers la Business Intelligence exigent un Gold stable, tandis que le streaming assure la fraîcheur opérationnelle sans dupliquer les règles de raffinement.
+
+\section{Jumeaux numériques énergétiques}
+\label{sec:jumeaux-ch2}
+
+Un jumeau numérique relie un objet physique, un modèle numérique et un flux de données~\cite{grieves2017digital,tao2019digital,fuller2020digital}. Dans l'industrie manufacturière, la norme ISO~23247~\cite{iso23247} formalise un cadre d'intégration~; dans le bâtiment, les jumeaux restent souvent des maquettes BIM enrichies, rarement des pipelines \kw{MLOps} fermés~\cite{boje2020towards}.
+
+Dans le présent travail, le jumeau n'est pas un audit de compteurs certifiés du campus. Il s'agit d'un \emph{jumeau de série temporelle} énergétique collecté et assemblé par l'équipe AIDA~: profils horaires de charge campus re-datés et cyclés, fusionnés à la météorologie réelle de Benguerir~\cite{openmeteo}, avec une fenêtre opérationnelle explicite (\code{operational\_start = 2024-05-15}) et un filtrage de l'outage simulé de janvier à mi-mai. Cette construction, détaillée au chapitre~\ref{ch:architecture}, substitue honnêtement des compteurs campus non accessibles pour des raisons de confidentialité, tout en conservant un contrat de features industrialisable.
+
+Nous retenons donc un jumeau de conception plutôt qu'une prétendue mesure certifiée~: l'honnêteté méthodologique renforce la crédibilité scientifique sans affaiblir la chaîne \kw{MLOps} démontrable.
+
+\section{Machine Learning~: Prévision et Anomalies}
+
+\subsection{Gradient Boosting~: comparaison LightGBM, XGBoost et CatBoost}
+
+La prévision de charge électrique horaire relève de l'apprentissage supervisé sur données tabulaires enrichies de variables exogènes (météo, calendrier) et de dérivées temporelles (retards, moyennes mobiles)~\cite{hippert2001neural,amasyali2018review,wang2017review}. Parmi les estimateurs à base d'arbres boostés, trois implémentations dominent la littérature et l'industrie.
+
+Le tableau~\ref{tab:gbm-compare} synthétise leurs forces et faiblesses respectives.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Comparaison des algorithmes de gradient boosting envisagés pour la prévision de charge.}
+  \label{tab:gbm-compare}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm} X X}
+    \toprule
+    \rowcolor{mainblue}\color{white}\textbf{Algorithme} &
+    \color{white}\textbf{Forces} &
+    \color{white}\textbf{Faiblesses} \\
+    \midrule
+    LightGBM~\cite{ke2017lightgbm} &
+    Entraînement rapide (histogrammes), faible empreinte mémoire, excellentes performances sur grands jeux tabulaires &
+    Sensibilité aux hyperparamètres~; moins mature que XGBoost sur certains cas extrêmes \\
+    XGBoost~\cite{chen2016xgboost} &
+    Robustesse éprouvée, régularisation intégrée, écosystème riche &
+    Temps d'entraînement plus long que LightGBM sur volumes équivalents \\
+    CatBoost &
+    Gestion native des variables catégorielles, réduction du surapprentissage sans encodage manuel &
+    Inférence plus lente~; moins répandu dans les pipelines MLOps légers \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+CatBoost a été examiné dans cette comparaison conceptuelle pour sa gestion native des variables catégorielles~; il n'a pas été retenu dans la campagne expérimentale des huit modèles du chapitre~\ref{ch:architecture}, au profit de LightGBM, XGBoost et d'estimateurs scikit-learn déjà intégrés à la chaîne \kw{MLOps}.
+
+La figure~\ref{fig:ia-hierarchie-ch2} situe ces approches dans le spectre IA/ML. Les réseaux de neurones pour la prévision de charge~\cite{hippert2001neural} et les architectures séquentielles (LSTM et apparentées) restent une alternative documentée, au même titre que les compétitions de forecasting énergétique~\cite{hong2014gefcom,hong2016probabilistic}. Pour le volume horaire modéré du jumeau et la contrainte d'emballage \kw{MLOps} (artefact léger, inférence CPU), le gradient boosting tabulaire offre un meilleur compromis précision--latence--reproductibilité que le deep learning séquentiel.
+
+\begin{figure}[htbp]
+  \centering
+  \vspace{0.5em}
+  \reportfig{IA_hierarchie.png}
+  \vspace{0.5em}
+  \caption{Positionnement des approches d'apprentissage automatique retenues dans le spectre IA / ML / Deep Learning.}
+  \label{fig:ia-hierarchie-ch2}
+\end{figure}
+
+\subsection{Isolation Forest~: détection non supervisée}
+
+La détection d'anomalies sur des séries de consommation énergétique se heurte fréquemment à l'absence d'étiquettes terrain~\cite{chandola2009anomaly}. L'Isolation Forest~\cite{liu2008iforest} isole les observations atypiques par partitionnements aléatoires récursifs~: plus une observation est facile à isoler, plus son score d'anomalie est élevé. Cette approche non supervisée produit un signal complémentaire à la prévision ponctuelle~: un écart entre charge prédite et charge observée n'est pas toujours synonyme d'anomalie multivariée, et inversement.
+
+Sur le jumeau numérique du projet, la distribution des scores d'anomalie et le taux de contamination retenu ($\approx$~1~\%) sont illustrés figure~\ref{fig:isolation-ch3} au chapitre~\ref{ch:architecture}.
+
+\subsection{MLOps et MLflow~: registre et monitoring de dérive}
+
+Le \kw{MLOps}~\cite{sculley2015debt,kreuzberger2023mlops} prolonge les pratiques DevOps aux artefacts d'apprentissage automatique~: entraînement reproductible, registre de modèles, \kw{Serving}, monitoring de dérive et réentraînement conditionnel. \kw{MLflow}~\cite{mlflow} centralise expériences, métriques, artefacts et promotion de modèles vers un stage Production.
+
+Le Population Stability Index (PSI)~\cite{yurdakul2018psi,zhao2019psi,siddiqi2019psi} compare la distribution des features servies à une baseline d'entraînement. Les seuils retenus sont~: PSI $<$ 0,10 (stabilité), 0,10--0,25 (dérive modérée), $>$ 0,25 (dérive significative). La figure~\ref{fig:mlflow-ch2} rappelle le cycle MLOps centralisé par MLflow~; le registre d'expériences du déploiement est présenté figure~\ref{fig:mlflow-ch3}.
+
+\begin{figure}[htbp]
+  \centering
+  \vspace{0.5em}
+  \reportfiglogo[2.2cm]{logos/mlflow.pdf}
+  \vspace{0.5em}
+  \caption{Cycle MLOps MLflow~: journalisation des expériences, métriques, artefacts et promotion vers Production.}
+  \label{fig:mlflow-ch2}
+\end{figure}
+
+\section{Génération Augmentée par Retrieval (\kw{RAG})}
+
+\subsection{\kw{RAG} versus LLM seul}
+
+Un grand modèle de langage (LLM) entraîné de manière générale peut produire des réponses fluides, mais présente deux limites majeures dans un contexte technique~: le risque d'\emph{hallucinations} (affirmations plausibles mais incorrectes) et l'absence de connaissance actualisée sur la documentation projet. La génération augmentée par retrieval (\kw{RAG})~\cite{lewis2020rag} combine un index documentaire (embeddings sémantiques, reranking) à la génération~: le modèle s'appuie sur des fragments pertinents extraits du corpus avant de formuler sa réponse.
+
+Pour une plateforme de supervision énergétique, le \kw{RAG} permet d'interroger en langage naturel l'architecture, les métriques de performance ou les procédures de démonstration, sans substituer les tableaux de bord certifiés. La figure~\ref{fig:rag-pipeline} schématise le flux retrieval--génération au niveau conceptuel~; le déploiement de l'assistant est détaillé au chapitre~\ref{ch:architecture}.
+
+\subsection{Pipeline \kw{RAG}~: découpage, indexation et synthèse de contexte}
+
+Un pipeline \kw{RAG} typique se décompose en quatre étapes interdépendantes.
+
+\paragraph{Découpage documentaire (\emph{chunking}).}
+Les sources (README, guides d'architecture, exports de métriques) sont segmentées en fragments de taille homogène (typiquement 512 à 1\,024 tokens), en respectant la structure sémantique~: titres de section, blocs de code et tableaux ne sont pas coupés arbitrairement. Ce découpage limite la dilution du signal lors du retrieval et préserve l'ancrage citationnel.
+
+\paragraph{Génération d'embeddings.}
+Chaque fragment est vectorisé par un modèle d'embedding (\kw{all-MiniLM-L6-v2} en local, \kw{Nemotron Embed} en option cloud). Les vecteurs capturent la proximité sémantique entre requête utilisateur et passages indexés, au-delà de la simple correspondance lexicale.
+
+\paragraph{Indexation et retrieval.}
+Les embeddings alimentent un \code{KnowledgeStore} in-memory indexé au démarrage de l'assistant. À l'interrogation, une recherche hybride combine similarité cosinus et reranking (\kw{FlashRank}) pour classer les $k$ passages les plus pertinents. Un graphe de connaissances léger ($\approx$~28 entités) complète le retrieval en reliant entités nommées (modèles, pipelines, métriques).
+
+\paragraph{Synthèse de contexte et génération.}
+Les fragments retenus sont injectés dans le prompt système du planificateur LLM, avec consignes d'ancrage~: toute affirmation doit citer sa source documentaire. L'agent critique vérifie ensuite la cohérence entre réponse générée et passages fournis.
+
+\begin{figure}[htbp]
+  \centering
+  \vspace{0.5em}
+  \reportfigwide{22_rag_pipeline_eraser.png}
+  \vspace{0.5em}
+  \caption{Pipeline RAG générique~: indexation documentaire, retrieval hybride et génération contextualisée.}
+  \label{fig:rag-pipeline}
+\end{figure}
+
+\subsection{\kw{Orchestration} multi-agents avec LangGraph}
+
+\kw{LangGraph}~\cite{langgraph} étend le paradigme \kw{RAG} en orchestrant un graphe d'agents spécialisés~: planification de la requête, recherche documentaire, synthèse et vérification de cohérence. Contrairement à une chaîne linéaire, le graphe autorise des boucles de correction (retrieval supplémentaire si l'agent critique détecte une incohérence) et un routage conditionnel selon le type de question. La figure~\ref{fig:langgraph-ch2} schématise ce graphe multi-agents au niveau conceptuel~; le déploiement concret est illustré figure~\ref{fig:brain-agents-ch3} au chapitre~\ref{ch:architecture}.
+
+\begin{figure}[htbp]
+  \centering
+  \vspace{0.5em}
+  \reportfigwide{21_agent_brain.png}
+  \vspace{0.5em}
+  \caption{Graphe multi-agents LangGraph (conceptuel)~: planification, retrieval, synthèse et vérification.}
+  \label{fig:langgraph-ch2}
+\end{figure}
+
+\section{Outils Retenus par Catégorie}
+\label{sec:tools-ch2}
+
+\paragraph{}
+Les choix technologiques retenus pour la plateforme de supervision énergétique sont présentés par catégorie fonctionnelle. Chaque outil répond à une exigence identifiée dans les sections précédentes tout en restant déployable localement et documentable devant jury. Les outils de restitution graphique (Power BI, Grafana, Prometheus) sont détaillés au chapitre~\ref{ch:architecture}, où leur intégration concrète est décrite.
+
+\subsection{Ingestion et Streaming}
+\label{subsec:tools-ingestion}
+
+\paragraph{}
+Cette catégorie regroupe les protocoles et bus événementiels assurant la remontée des mesures IoT et leur distribution vers les consommateurs batch ou quasi temps réel.
+
+\begin{table}[htbp]
+  \centering
+  \stacktablesetup
+  \caption{Outils d'ingestion et de streaming.}
+  \label{tab:tools-ingestion-ch2}
+  \begin{tabularx}{\textwidth}{@{} T Y @{}}
+    \toprule
+    \rowcolor{mainblue}\color{white}\textbf{Outil} &
+    \color{white}\textbf{Rôle dans le projet} \\
+    \midrule
+    \toolcell{logos/kafka.png}{Apache Kafka}
+      & Bus événementiel distribué~: journal d'événements durable et rejouable, découplage entre producteurs MQTT et consommateurs Spark ou API. Garantit la traçabilité des flux de télémétrie simulée et la reprise après incident. \\
+    \toolcell{logos/mqtt.png}{MQTT / EMQX}
+      & Protocole IoT léger en publish/subscribe, faible overhead réseau. Le broker EMQX relaie les mesures des simulateurs edge vers Kafka~; le mode rejeu facilite les démonstrations reproductibles. \\
+    \toolcell{logos/pubsub.pdf}{Google Pub/Sub}
+      & Service de messagerie managé retenu pour la trajectoire cloud (phase~2)~: remplace Kafka localement tout en conservant le même modèle producteur--consommateur et la compatibilité avec les pipelines Medallion sur GCP. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Traitement et Stockage (Lakehouse)}
+\label{subsec:tools-lakehouse}
+
+\paragraph{}
+Cette catégorie couvre le moteur de calcul distribué, les formats colonnes versionnés et le stockage objet qui matérialisent l'architecture Medallion Bronze/Silver/Gold.
+
+\begin{table}[htbp]
+  \centering
+  \stacktablesetup
+  \caption{Outils de traitement et de stockage (Lakehouse).}
+  \label{tab:tools-lakehouse-ch2}
+  \begin{tabularx}{\textwidth}{@{} T Y @{}}
+    \toprule
+    \rowcolor{mainblue}\color{white}\textbf{Outil} &
+    \color{white}\textbf{Rôle dans le projet} \\
+    \midrule
+    \toolcell{logos/spark.png}{PySpark}
+      & Moteur de calcul distribué pour les transformations Medallion~: nettoyage Silver, agrégations temporelles, matérialisation des features Gold. Offre scalabilité et parallélisme sur volumes horaires croissants sans réécrire la logique métier. \\
+    \toolcell{logos/parquet.pdf}{Delta / Parquet}
+      & Formats colonnes compressés pour les lectures analytiques~; Delta Lake apporte transactions ACID et versioning des tables. Parquet constitue le format d'échange entre couches et vers MLflow ou Power BI. \\
+    \toolcell{logos/minio.pdf}{MinIO}
+      & Stockage objet S3-compatible en environnement local~: héberge les fichiers Parquet/Delta du lakehouse prototype. Prépare la migration vers Google Cloud Storage sans modifier les chemins logiques du pipeline. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{MLOps et Modélisation}
+\label{subsec:tools-mlops}
+
+\paragraph{}
+Cette catégorie rassemble le registre d'expériences, les estimateurs de prévision et la bibliothèque de référence pour la détection d'anomalies non supervisée.
+
+\begin{table}[htbp]
+  \centering
+  \stacktablesetup
+  \caption{Outils MLOps et de modélisation.}
+  \label{tab:tools-mlops-ch2}
+  \begin{tabularx}{\textwidth}{@{} T Y @{}}
+    \toprule
+    \rowcolor{mainblue}\color{white}\textbf{Outil} &
+    \color{white}\textbf{Rôle dans le projet} \\
+    \midrule
+    \toolcell{logos/mlflow.pdf}{MLflow}
+      & Registre MLOps central~: journalisation des expériences, métriques, artefacts et promotion vers le stage Production. Assure la traçabilité des candidats comparés et du modèle champion servi par l'API. \\
+    \toolcell{logos/lightgbm.pdf}{LightGBM}
+      & Estimateur gradient boosting retenu pour l'entraînement rapide par histogrammes, la faible empreinte mémoire et une inférence compatible avec un serving conteneurisé. \\
+    \toolcell{logos/xgboost.png}{XGBoost}
+      & Concurrent direct de LightGBM dans la campagne de comparaison~: robustesse éprouvue et régularisation intégrée. Sert de référence de performance avant sélection du champion. \\
+    \toolcell{logos/sklearn.png}{scikit-learn}
+      & Bibliothèque de référence pour les baselines statistiques, Isolation Forest (détection d'anomalies) et utilitaires de prétraitement. Écosystème mature et intégration native avec MLflow. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{\kw{Serving} et \kw{Orchestration}}
+\label{subsec:tools-serving}
+
+\paragraph{}
+Cette catégorie regroupe l'exposition des modèles, la conteneurisation reproductible et l'\kw{Orchestration} des workflows qui industrialisent le cycle de vie logiciel et ML.
+
+\paragraph{Architecture de \kw{Serving}.}
+Le \kw{Serving} repose sur une API \kw{FastAPI} stateless~: validation typée des schémas d'entrée, chargement des artefacts \kw{MLflow} au démarrage, exposition de métriques et documentation OpenAPI. Ce choix favorise une itération rapide et un contrat d'inférence lisible devant jury, sans imposer un serveur de modèles lourd.
+
+\paragraph{\kw{Orchestration} des workflows.}
+Plutôt qu'un orchestrateur lourd (Airflow), le projet retient un graphe de tâches léger, des cibles de reproductibilité locale et une intégration continue. L'objectif est de relier entraînement, promotion et démarrage de la stack par des commandes déterministes, tout en réservant le détail opérationnel (cibles, gates de performance, jobs CI) au chapitre~\ref{ch:architecture}.
+
+\begin{table}[htbp]
+  \centering
+  \stacktablesetup
+  \caption{Outils de serving et d'orchestration.}
+  \label{tab:tools-serving-ch2}
+  \begin{tabularx}{\textwidth}{@{} T Y @{}}
+    \toprule
+    \rowcolor{mainblue}\color{white}\textbf{Outil} &
+    \color{white}\textbf{Rôle dans le projet} \\
+    \midrule
+    \toolcell{logos/fastapi.png}{FastAPI}
+      & Framework ASGI retenu pour exposer les modèles~: validation typée, documentation interactive, faible latence d'inférence sur estimateur tabulaire et métriques d'observabilité intégrées. \\
+    \toolcell{logos/docker.png}{Docker}
+      & Conteneurisation de la stack complète (\kw{Kafka}, \kw{MLflow}, API, observabilité)~: reproductibilité des démonstrations et itération locale sans rebuild d'image lourd. \\
+    \toolcell[1.55cm]{logos/gitlab.png}{GitLab CI/CD}
+      & Intégration continue retenue pour garantir lint, tests et construction d'image avant promotion. La chaîne industrialise la qualité logicielle sans remplacer l'orchestrateur local. \\
+    \toolcell{logos/gcp.png}{Google Cloud}
+      & Plateforme cloud retenue pour la phase~2 (Pub/Sub, Cloud Storage, Cloud Run)~: trajectoire d'industrialisation documentée, parité fonctionnelle avec le prototype Docker Compose local. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Intelligence Artificielle (RAG / LLM)}
+\label{subsec:tools-rag}
+
+\paragraph{}
+Cette catégorie couvre l'assistant conversationnel documentaire~: orchestration multi-agents, indexation sémantique et modèles de langage cloud ou locaux.
+
+\begin{table}[htbp]
+  \centering
+  \stacktablesetup
+  \caption{Outils d'intelligence artificielle (RAG / LLM).}
+  \label{tab:tools-rag-ch2}
+  \begin{tabularx}{\textwidth}{@{} T Y @{}}
+    \toprule
+    \rowcolor{mainblue}\color{white}\textbf{Outil} &
+    \color{white}\textbf{Rôle dans le projet} \\
+    \midrule
+    \toolcell[1.6cm]{logos/langgraph.pdf}{LangGraph}
+      & Orchestration d'un graphe multi-agents (planification, retrieval, synthèse, vérification)~: structure le flux RAG au-delà d'une chaîne linéaire unique et améliore la cohérence des réponses techniques. \\
+    \toolcell{logos/huggingface.pdf}{HuggingFace}
+      & Écosystème d'embeddings (\texttt{all-MiniLM-L6-v2}) et de modèles open source~: alimente l'index documentaire du corpus projet et le reranking FlashRank pour le retrieval hybride. \\
+    \toolcelldual[1.15cm]{logos/nvidia.png}{logos/ollama.png}{NVIDIA / Ollama}
+      & Modèles cloud (Nemotron via API NVIDIA) pour le planificateur~; Ollama fournit un mode local sélectionnable, sans bascule automatique en cas d'indisponibilité de l'API. Modération de contenu en amont lorsque configurée, sans substituer les tableaux certifiés. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Visualisation~: État de l'Art}
+\label{sec:viz-etat-art}
+
+\paragraph{}
+La restitution des résultats énergétiques mobilise deux familles d'outils complémentaires dans la littérature et l'industrie~: la Business Intelligence orientée décideurs (\kw{Power BI}, Tableau) et l'observabilité technique orientée équipes DevOps (\kw{Grafana}, \kw{Prometheus}). Le tableau~\ref{tab:powerbi-grafana} confronte ces approches selon leur vocation~; les outils retenus et leurs captures d'écran sont détaillés au chapitre~\ref{ch:architecture} (tableaux~\ref{tab:tools-viz-ch3} et~\ref{tab:tools-portal-ch3}, figures~\ref{fig:powerbi-tables-view-ch3},~\ref{fig:powerbi-dashboards-ch3} et~\ref{fig:command-center-ch3}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Power BI versus Grafana~: restitution métier et monitoring technique.}
+  \label{tab:powerbi-grafana}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3cm} X X}
+    \toprule
+    \rowcolor{mainblue}\color{white}\textbf{Dimension} &
+    \color{white}\textbf{Power BI} &
+    \color{white}\textbf{Grafana / Prometheus} \\
+    \midrule
+    Public cible & Décideurs, gestionnaires énergétiques & Équipes techniques, DevOps \\
+    Type de données & Agrégats Gold, exports CSV & Métriques temps réel, séries Prometheus \\
+    Fréquence de rafraîchissement & Planifiée (batch ou near-line) & Quasi temps réel (secondes) \\
+    Cas d'usage & Reporting exécutif, comparaison modèles & Alerting, latence API, disponibilité \\
+    Intégration projet & Modèle sémantique alimenté par Gold & Scraping métriques API et stack \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Synthèse et Positionnement}
+\label{sec:synthese-ch2}
+
+La littérature offre déjà chacune des briques mobilisées, mais rarement leur assemblage fermé pour un campus universitaire. Plusieurs familles de travaux encadrent le positionnement.
+
+Les compétitions de prévision (GEFCom~\cite{hong2014gefcom,hong2016probabilistic}, ASHRAE Great Energy Predictor~III~\cite{miller2020ashrae}) ont structuré les protocoles d'évaluation de la charge bâtimentaire, sans imposer un cycle \kw{MLOps} de serving. Les revues sur la prévision énergétique des bâtiments~\cite{amasyali2018review,wang2017review} comparent estimateurs statistiques et d'apprentissage, sans couvrir l'ingestion IoT ni la restitution opérationnelle. Les jumeaux numériques du bâtiment~\cite{fuller2020digital,boje2020towards} restent souvent centrés sur la maquette ou le BIM, rarement sur un lakehouse et un registre de modèles. Les plateformes \kw{MLOps}~\cite{kreuzberger2023mlops,mlflow} industrialisent l'apprentissage, indépendamment du domaine énergétique. Enfin, la génération augmentée par retrieval~\cite{lewis2020rag} ancre les LLM dans un corpus, hors de tout jumeau de campus.
+
+La contribution du présent travail n'est donc pas la nouveauté scientifique de chaque brique (MQTT, Medallion, LightGBM, MLflow, FastAPI, RAG). Elle réside dans \emph{l'intégration} reproductible de la chaîne MQTT~$\rightarrow$ Medallion~$\rightarrow$ LightGBM campus~$\rightarrow$ MLflow~$\rightarrow$ FastAPI~$\rightarrow$ Grafana/Power~BI, complétée d'un assistant \kw{RAG} multi-agents, sur un \textbf{jumeau numérique} assemblé par l'équipe AIDA (météo réelle de Benguerir), et non sur des compteurs certifiés du campus.
+
+Les tableaux~\ref{tab:tools-ingestion-ch2} à~\ref{tab:tools-rag-ch2} condensent la stack retenue par catégorie fonctionnelle~; chaque composant répond à une exigence identifiée tout en restant déployable localement et documentable devant jury.
+
+\section{Conclusion}
+
+Ce chapitre a examiné l'état de l'art sur six axes~: ingestion IoT et streaming, architectures de données modernes (\kw{Medallion} retenu face à Lambda/Kappa), jumeaux numériques énergétiques, machine learning prédictif et détection d'anomalies (gradient boosting, Isolation Forest, \kw{MLOps}), génération augmentée par retrieval (\kw{LangGraph} multi-agents), et approches de visualisation (comparaison BI / observabilité). Les outils retenus, regroupés par catégories fonctionnelles, préparent une intégration de bout en bout dont la valeur est l'assemblage, et non l'invention de chaque brique.
+
+Le chapitre suivant traduira ces fondements en une \textbf{conception détaillée} de la plateforme~: architecture système, \kw{Pipeline}s de données, workflows \kw{MLOps}, interfaces de \kw{Serving} et dispositifs de restitution. L'objectif y sera de passer de la justification technologique à la description structurée de l'implémentation, en conservant la transparence méthodologique sur le jumeau numérique simulé.

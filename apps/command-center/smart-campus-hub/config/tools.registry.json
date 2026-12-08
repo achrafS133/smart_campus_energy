@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "project": "Smart Campus Hub",
+    "institution": "UMI / UM6P",
+    "student": "Achraf ER-RAHOUTI",
+    "year": "2025-2026",
+    "chatbotUrl": "http://localhost:8091/"
+  },
+  "profiles": [
+    {
+      "id": "batch",
+      "name": "Smart-Eng",
+      "label": "Batch",
+      "description": "Stack analytique batch pour l'ingénierie énergétique : APIs, monitoring et tracking ML.",
+      "accent": "gold"
+    },
+    {
+      "id": "iot",
+      "name": "smart-campus-iot",
+      "label": "IoT",
+      "description": "Stack temps réel orientée capteurs : ingestion, streaming, inférence et stockage objet.",
+      "accent": "cyan"
+    },
+    {
+      "id": "full",
+      "name": "Full stack",
+      "label": "Full",
+      "description": "Déploiement complet combinant traitement batch et pipeline IoT temps réel.",
+      "accent": "blue"
+    }
+  ],
+  "chatbot": {
+    "id": "campus-energy-advisor",
+    "name": "Campus Energy Advisor",
+    "tagline": "Conseiller énergétique multi-agents",
+    "description": "Assistant conversationnel multi-agents propulsé par une architecture Graph-RAG. Analyse la consommation, détecte les anomalies et recommande des optimisations énergétiques en langage naturel.",
+    "url": "http://localhost:8091/",
+    "port": 8091,
+    "tags": ["Multi-agent", "Graph-RAG", "LLM", "Énergie"],
+    "healthProxy": "/api/health/chatbot",
+    "icon": "bot"
+  },
+  "tools": [
+    {
+      "id": "fastapi",
+      "name": "FastAPI",
+      "description": "Passerelle API principale exposant les endpoints de prédiction et d'agrégation énergétique.",
+      "url": "http://localhost:8000",
+      "port": 8000,
+      "category": "ml-apis",
+      "profiles": ["batch"],
+      "healthProxy": "/api/health/fastapi",
+      "icon": "server"
+    },
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "description": "Tableaux de bord d'observabilité et visualisation des séries temporelles de consommation.",
+      "url": "http://localhost:3000",
+      "port": 3000,
+      "category": "monitoring",
+      "profiles": ["batch", "iot", "full"],
+      "healthProxy": "/api/health/grafana",
+      "icon": "gauge"
+    },
+    {
+      "id": "prometheus",
+      "name": "Prometheus",
+      "description": "Collecte et stockage des métriques systèmes et applicatives en temps réel.",
+      "url": "http://localhost:9090",
+      "port": 9090,
+      "category": "monitoring",
+      "profiles": ["batch", "iot", "full"],
+      "healthProxy": "/api/health/prometheus",
+      "icon": "activity"
+    },
+    {
+      "id": "mlflow",
+      "name": "MLflow",
+      "description": "Suivi des expériences, registre de modèles et gestion du cycle de vie ML.",
+      "url": "http://localhost:5000",
+      "port": 5000,
+      "category": "ml-apis",
+      "profiles": ["batch", "iot", "full"],
+      "healthProxy": "/api/health/mlflow",
+      "icon": "flask-conical"
+    },
+    {
+      "id": "kafka-ui",
+      "name": "Kafka UI",
+      "description": "Console d'administration des topics, partitions et flux de messages Kafka.",
+      "url": "http://localhost:8080",
+      "port": 8080,
+      "category": "iot-stream",
+      "profiles": ["batch"],
+      "healthProxy": "/api/health/kafka",
+      "icon": "layers"
+    },
+    {
+      "id": "horizonx",
+      "name": "HorizonX",
+      "description": "Plateforme de supervision IoT et pilotage des scénarios énergétiques du campus.",
+      "url": "http://localhost:8888",
+      "port": 8888,
+      "category": "iot-stream",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/api/health/horizonx",
+      "icon": "radar"
+    },
+    {
+      "id": "emqx",
+      "name": "EMQX",
+      "description": "Broker MQTT haute performance pour l'ingestion des capteurs connectés du campus.",
+      "url": "http://localhost:18083",
+      "port": 18083,
+      "category": "iot-stream",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/api/health/emqx",
+      "icon": "wifi"
+    },
+    {
+      "id": "inference-api",
+      "name": "Inference API",
+      "description": "Service d'inférence temps réel exposant les modèles de prévision de charge.",
+      "url": "http://localhost:8000",
+      "port": 8000,
+      "category": "ml-apis",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/api/health/inference",
+      "icon": "cpu"
+    },
+    {
+      "id": "spark",
+      "name": "Spark",
+      "description": "Moteur de traitement distribué pour l'agrégation et le calcul des flux capteurs.",
+      "url": "http://localhost:8080",
+      "port": 8080,
+      "category": "iot-stream",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/api/health/spark",
+      "icon": "zap"
+    },
+    {
+      "id": "minio",
+      "name": "MinIO",
+      "description": "Stockage objet compatible S3 pour les artefacts, datasets et checkpoints.",
+      "url": "http://localhost:9001",
+      "port": 9001,
+      "category": "iot-stream",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/api/health/minio",
+      "icon": "database"
+    },
+    {
+      "id": "feast",
+      "name": "Feast",
+      "description": "Feature store centralisé pour servir les caractéristiques aux modèles ML.",
+      "url": "http://localhost:6566",
+      "port": 6566,
+      "category": "ml-apis",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/api/health/feast",
+      "icon": "boxes"
+    }
+  ],
+  "docs": [
+    {
+      "id": "architecture-docs",
+      "name": "Architecture & Docs",
+      "description": "Documentation technique, diagrammes d'architecture et guides de déploiement du projet.",
+      "url": "http://localhost:8000/docs",
+      "port": 8000,
+      "category": "docs",
+      "profiles": ["batch", "iot", "full"],
+      "healthProxy": "/api/health/docs",
+      "icon": "book-open"
+    }
+  ]
+}

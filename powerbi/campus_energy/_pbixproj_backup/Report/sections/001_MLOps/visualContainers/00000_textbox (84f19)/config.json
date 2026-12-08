@@ -1,0 +1,41 @@
+{
+  "name": "84f194774fe48cc7e170",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 11,
+        "y": 0,
+        "z": 0,
+        "width": 1258,
+        "height": 52,
+        "tabOrder": 0
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Pr\u00e9vision & MLOps \u2014 LightGBM Campus",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "20pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

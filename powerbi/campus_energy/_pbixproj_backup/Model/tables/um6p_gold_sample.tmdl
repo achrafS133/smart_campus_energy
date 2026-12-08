@@ -1,0 +1,238 @@
+﻿table um6p_gold_sample
+
+	column event_ts
+		dataType: dateTime
+		formatString: General Date
+		summarizeBy: none
+		sourceColumn: event_ts
+
+		variation Variation
+			isDefault
+			relationship: 842ea195-8975-4e1b-9e7e-2591924eeda6
+			defaultHierarchy: LocalDateTable_f3f46f08-97da-42cf-8e1c-895720941a5d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column campus_load_kw
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: campus_load_kw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column hour_sin
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: hour_sin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column hour_cos
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: hour_cos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dow_sin
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: dow_sin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dow_cos
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: dow_cos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column month_sin
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: month_sin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column month_cos
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: month_cos
+
+		annotation SummarizationSetBy = Automatic
+
+	column doy_sin
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: doy_sin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column doy_cos
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: doy_cos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_weekend
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_break
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: is_break
+
+		annotation SummarizationSetBy = Automatic
+
+	column load_lag_1h
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: load_lag_1h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column load_lag_24h
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: load_lag_24h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column load_lag_168h
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: load_lag_168h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rolling_mean_24h
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: rolling_mean_24h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rolling_std_24h
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: rolling_std_24h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rolling_mean_168h
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: rolling_mean_168h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temperature_c
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: temperature_c
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column relative_humidity_pct
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: relative_humidity_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column temp_x_hour
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: temp_x_hour
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HDD
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: HDD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CDD
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: CDD
+
+		annotation SummarizationSetBy = Automatic
+
+	column temp_x_humidity
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: temp_x_humidity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column wind_speed
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: wind_speed
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition um6p_gold_sample = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\MSI\Desktop\PFE_IDEA\data\powerbi_exports\um6p_gold_sample.csv"), [Delimiter = ",", Columns = 25, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"event_ts", type datetime}, {"campus_load_kw", type number}, {"hour_sin", type number}, {"hour_cos", type number}, {"dow_sin", type number}, {"dow_cos", type number}, {"month_sin", type number}, {"month_cos", Int64.Type}, {"doy_sin", type number}, {"doy_cos", type number}, {"is_weekend", Int64.Type}, {"is_break", Int64.Type}, {"load_lag_1h", type number}, {"load_lag_24h", type number}, {"load_lag_168h", type number}, {"rolling_mean_24h", type number}, {"rolling_std_24h", type number}, {"rolling_mean_168h", type number}, {"temperature_c", type number}, {"relative_humidity_pct", Int64.Type}, {"temp_x_hour", type number}, {"HDD", type number}, {"CDD", Int64.Type}, {"temp_x_humidity", type number}, {"wind_speed", type number}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

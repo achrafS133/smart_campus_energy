@@ -1,0 +1,24 @@
+{
+  "name": "mqtt-source-connector",
+  "config": {
+    "connector.class": "com.tencent.mqtt.connector.MqttSourceConnector",
+    "mqtt.broker.uri": "tcp://emqx:1883",
+    "mqtt.topic.pattern": "campus/+/+/+/+",
+    "kafka.topic": "campus.sensors.raw",
+    "kafka.bootstrap.servers": "kafka:9092",
+    "kafka.key.serializer": "org.apache.kafka.common.serialization.StringSerializer",
+    "kafka.value.serializer": "org.apache.kafka.common.serialization.ByteArraySerializer",
+    "mqtt.qos": 1,
+    "mqtt.clean.session": false,
+    "mqtt.client.id": "kafka-mqtt-connector",
+    "transforms": "routeBySensorType",
+    "transforms.routeBySensorType.type": "org.apache.kafka.connect.transforms.RegexRouter",
+    "transforms.routeBySensorType.regex": "campus/([^/]+)/([^/]+)/([^/]+)/([^/]+)",
+    "transforms.routeBySensorType.replacement": "campus.sensors.raw",
+    "errors.tolerance": "all",
+    "errors.deadletterqueue.topic.name": "campus.sensors.quarantine",
+    "errors.deadletterqueue.topic.replication.factor": 1,
+    "exactly.once.support": "enabled",
+    "transaction.boundary.interval.ms": 10000
+  }
+}

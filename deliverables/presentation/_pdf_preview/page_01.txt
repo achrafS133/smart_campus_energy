@@ -1,0 +1,36 @@
+Université Moulay Ismaïl · UM6P Benguerir
+Master Data Science & Intelligence Artificielle
+·
+2025–2026
+PFE
+·
+Jumeau numérique énergétique
+CAMPUS Ω
+Fiche jury
+Features · Métriques · Modèles · Matrices
+ﺍﻝﻡﻥﺍﻕﺵﺓﻝﺝﻥﺓﺏﻁﺍﻕﺓ
+ﺍﻝﻡﺹﻑﻭﻑﺍﺕ ·ﺍﻝﻥﻡﺍﺫﺝ ·ﺍﻝﻡﻕﺍﻱﻱﺱ ·ﺍﻝﻡﻱﺯﺍﺕ
+Achraf ER‐RAHOUTI
+Encadrants : Pr. Ali Oubelkacem ﴾UMI﴿
+·
+M. Khalid Baba ﴾UM6P﴿
+Document bilingue FR / AR
+·
+chiffres du dépôt uniquement
+WAPE 2,066 %
+·
+RMSE 6,529 kW
+·
+MAE 4,848 kW
+·
+R2 0,9603
+23 Um6pFeatures
+·
+8 modèles
+·
+LightGBM Production
+·
+IF non supervisé
+Source : FEATURES_METRICS_MODELS.md
+·
+ne pas mélanger Um6pFeatures / AshraeFeatures

@@ -1,0 +1,92 @@
+% Architecture globale CAMPUS Ω — pipeline bout-en-bout (2 rangées)
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  aband/.style={
+    rectangle, rounded corners=5pt, draw=black!25, line width=0.7pt, inner sep=7pt
+  },
+  abtitle/.style={
+    rectangle, rounded corners=3pt, text=white, font=\scriptsize\bfseries,
+    inner sep=3pt, align=center
+  },
+  acomp/.style={
+    rectangle, rounded corners=3pt, draw=umiblue!70, line width=0.6pt,
+    fill=umilight, minimum width=3.2cm, minimum height=1.0cm,
+    align=center, font=\scriptsize, text=umiblue!70!black
+  },
+  agreen/.style={acomp, draw=umigreen!70, fill=umigreen!12, text=umigreen!50!black},
+  agold/.style={acomp, draw=accent!80, fill=accent!14, text=black!70},
+  aflow/.style={-{Stealth[length=3mm]}, umiblue!75, line width=1.1pt}
+]
+
+  % ================= RANGÉE 1 ===============================================
+  \node[acomp] (iot)   at (0, 6.0) {Capteurs \& compteurs\\\tiny jumeau numérique};
+  \node[acomp] (meteo) at (0, 4.8) {Météo Benguerir\\\tiny température, humidité};
+  \node[acomp] (hist)  at (0, 3.6) {Historiques campus\\\tiny profils horaires};
+  \begin{scope}[on background layer]
+    \node[aband, fit=(iot)(hist)] (bSrc) {};
+  \end{scope}
+  \node[abtitle, fill=black!55, anchor=south] at (bSrc.north) {1. Sources};
+
+  \node[acomp] (emqx)  at (5.2, 5.4) {EMQX\\\tiny MQTT :1883};
+  \node[acomp] (kafka) at (5.2, 4.2) {Kafka\\\tiny topics :9092};
+  \begin{scope}[on background layer]
+    \node[aband, fit=(emqx)(kafka)] (bIng) {};
+  \end{scope}
+  \node[abtitle, fill=umiblue, anchor=south] at (bIng.north) {2. Ingestion};
+
+  \node[acomp] (bronze) at (10.4, 6.0) {\textbf{Bronze} — brut horodaté};
+  \node[acomp] (silver) at (10.4, 4.8) {\textbf{Silver} — nettoyé, filtré};
+  \node[agold] (gold)   at (10.4, 3.6) {\textbf{Gold} — features \& agrégats};
+  \draw[aflow, line width=0.8pt] (bronze) -- (silver);
+  \draw[aflow, line width=0.8pt] (silver) -- (gold);
+  \begin{scope}[on background layer]
+    \node[aband, fit=(bronze)(gold)] (bMed) {};
+  \end{scope}
+  \node[abtitle, fill=umiblue!80!black, anchor=south] at (bMed.north)
+    {3. Medallion — MinIO · Parquet};
+
+  % ================= RANGÉE 2 ===============================================
+  \node[agreen] (lgbm)    at (0, 0.6) {LightGBM\\\tiny WAPE 2,07 \%};
+  \node[agreen] (iforest) at (0, -0.6) {Isolation Forest\\\tiny $\sim$140 anomalies};
+  \node[agreen] (mlflow)  at (0, -1.8) {MLflow\\\tiny registre :5000};
+  \begin{scope}[on background layer]
+    \node[aband, fit=(lgbm)(mlflow)] (bMl) {};
+  \end{scope}
+  \node[abtitle, fill=umigreen, anchor=south] at (bMl.north) {4. ML / MLOps};
+
+  \node[acomp] (api) at (5.2, 0.0)
+    {FastAPI :8000\\[1pt]\tiny \texttt{/predict}\\\tiny \texttt{/anomaly} · \texttt{/drift}};
+  \node[acomp] (drift) at (5.2, -1.8) {Monitoring drift\\\tiny PSI vs baseline};
+  \begin{scope}[on background layer]
+    \node[aband, fit=(api)(drift)] (bSrv) {};
+  \end{scope}
+  \node[abtitle, fill=umiblue, anchor=south] at (bSrv.north) {5. Serving};
+
+  \node[agold] (pbi)   at (10.4, 0.6) {Power BI\\\tiny 4 pages jury};
+  \node[agold] (graf)  at (10.4, -0.6) {Grafana · Prometheus\\\tiny observabilité};
+  \node[agold] (brain) at (10.4, -1.8) {Brain · Command Center\\\tiny copilote \& portail};
+  \begin{scope}[on background layer]
+    \node[aband, fit=(pbi)(brain)] (bCons) {};
+  \end{scope}
+  \node[abtitle, fill=accent!85!black, anchor=south] at (bCons.north)
+    {6. Consommation};
+
+  % ================= FLUX ===================================================
+  \draw[aflow] (bSrc.east) -- (bIng.west);
+  \draw[aflow] (bIng.east) -- (bMed.west);
+  \draw[aflow] (bMl.east) -- (bSrv.west);
+  \draw[aflow] (bSrv.east) -- (bCons.west);
+
+  % Enroulement Medallion -> ML/MLOps
+  \draw[aflow, rounded corners=8pt]
+    (bMed.south) -- (10.4, 1.95) -- (-3.1, 1.95) -- (-3.1, -0.6) -- (bMl.west);
+  \node[font=\tiny, text=umiblue!70!black, anchor=south, fill=white, inner sep=2pt]
+    at (5.2, 2.05) {contrat de features \texttt{Um6pFeatures}};
+
+  % ================= Socle transverse =======================================
+  \node[rectangle, rounded corners=4pt, fill=umiblue!12, draw=umiblue!45,
+        minimum width=14.4cm, minimum height=0.85cm, font=\scriptsize\bfseries,
+        text=umiblue!70!black, align=center] at (5.2, -3.5)
+    {Socle transverse : GitLab CI/CD · Docker Compose · pytest \& gate WAPE $<$ 3~\% · traçabilité Bronze/Silver/Gold};
+
+\end{tikzpicture}}

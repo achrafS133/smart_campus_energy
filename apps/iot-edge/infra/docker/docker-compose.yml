@@ -1,0 +1,250 @@
+services:
+  emqx:
+    image: emqx/emqx:5.7
+    ports:
+      - "1883:1883"
+      - "8083:8083"
+      - "18083:18083"
+    environment:
+      EMQX_LOADED_PLUGINS: "emqx_rule_engine,emqx_schema_registry"
+    healthcheck:
+      test: ["CMD", "emqx", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - emqx-data:/opt/emqx/data
+
+  zookeeper:
+    image: bitnamilegacy/zookeeper:3.9
+    ports:
+      - "2181:2181"
+    environment:
+      ALLOW_ANONYMOUS_LOGIN: "yes"
+    volumes:
+      - zookeeper-data:/bitnami/zookeeper
+
+  kafka:
+    image: bitnamilegacy/kafka:3.7
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_KRAFT_MODE: "false"
+      KAFKA_CFG_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_CFG_BROKER_ID: 1
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_CFG_LOG_RETENTION_HOURS: 72
+      KAFKA_CFG_NUM_PARTITIONS: 12
+    depends_on:
+      zookeeper:
+        condition: service_started
+    volumes:
+      - kafka-data:/bitnami/kafka
+
+  kafka-init:
+    image: bitnamilegacy/kafka:3.7
+    depends_on:
+      - kafka
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        sleep 15
+        kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic campus.sensors.raw --partitions 24 --replication-factor 1
+        kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic campus.occupancy.raw --partitions 12 --replication-factor 1
+        kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic campus.sensors.quarantine --partitions 6 --replication-factor 1
+        kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic campus.model.predictions --partitions 6 --replication-factor 1 --config cleanup.policy=compact
+        kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic campus.commands.output --partitions 12 --replication-factor 1 --config cleanup.policy=compact
+        kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic campus.commands.ack --partitions 6 --replication-factor 1
+
+  spark-master:
+    image: bitnamilegacy/spark:3.5
+    ports:
+      # 8085 avoids clash with Smart-Eng Kafka UI on host :8080
+      - "8085:8080"
+      - "7077:7077"
+    environment:
+      SPARK_MODE: master
+      SPARK_RPC_AUTHENTICATION_ENABLED: "no"
+      SPARK_RPC_ENCRYPTION_ENABLED: "no"
+    volumes:
+      - ../../src/processing:/opt/spark-apps
+      - ../../config:/opt/spark-config
+
+  spark-worker:
+    image: bitnamilegacy/spark:3.5
+    depends_on:
+      - spark-master
+    environment:
+      SPARK_MODE: worker
+      SPARK_MASTER_URL: spark://spark-master:7077
+      SPARK_WORKER_MEMORY: 4g
+      SPARK_WORKER_CORES: 4
+    volumes:
+      - ../../src/processing:/opt/spark-apps
+
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis/redis-stack:7.4.0-v3
+    ports:
+      - "6379:6379"
+      - "8002:8001"
+    command: redis-stack-server --maxmemory 2gb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: mlflow
+      POSTGRES_PASSWORD: mlflow
+      POSTGRES_DB: mlflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.11.0
+    ports:
+      - "5000:5000"
+    environment:
+      MLFLOW_BACKEND_STORE_URI: "postgresql://mlflow:mlflow@postgres:5432/mlflow"
+      MLFLOW_DEFAULT_ARTIFACT_ROOT: "s3://mlflow-artifacts/"
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+      MLFLOW_S3_ENDPOINT_URL: "http://minio:9000"
+    depends_on:
+      postgres:
+        condition: service_started
+      minio:
+        condition: service_healthy
+    command: mlflow server --host 0.0.0.0 --port 5000
+
+  feast-online:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.feast
+    working_dir: /opt/feast/feature_repo
+    command: ["feast", "serve", "-h", "0.0.0.0", "-p", "6566"]
+    ports:
+      - "6566:6566"
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../../config/feast/feature_repo:/opt/feast/feature_repo
+
+  inference-server:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.ml-serving
+    ports:
+      - "8000:8000"
+    environment:
+      MLFLOW_TRACKING_URI: "http://mlflow:5000"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+    depends_on:
+      - mlflow
+      - redis
+      - feast-online
+
+  actuator-gateway:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.actuator
+    ports:
+      - "8001:8001"
+    environment:
+      MQTT_BROKER: emqx
+      MQTT_PORT: "1883"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+    depends_on:
+      - emqx
+      - redis
+      - kafka
+
+  cv-edge:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.cv-edge
+    environment:
+      RTSP_URL: "rtsp://host.docker.internal:8554/stream"
+      MQTT_BROKER: emqx
+      MQTT_PORT: "1883"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+    depends_on:
+      - emqx
+      - kafka
+
+  ingestion:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.ingestion
+    environment:
+      MQTT_BROKER: emqx
+      MQTT_PORT: "1883"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    depends_on:
+      - emqx
+      - kafka
+      - redis
+
+  prometheus:
+    image: prom/prometheus:v2.50.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../../config/prometheus:/etc/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=30d"
+
+  grafana:
+    image: grafana/grafana:10.3.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD: ""
+    depends_on:
+      - prometheus
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  emqx-data:
+  zookeeper-data:
+  kafka-data:
+  minio-data:
+  redis-data:
+  postgres-data:
+  grafana-data:

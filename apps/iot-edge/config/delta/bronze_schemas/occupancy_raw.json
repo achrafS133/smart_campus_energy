@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["camera_id", "event_ts", "building_id", "room_id", "person_count", "hmac_signature"],
+  "properties": {
+    "camera_id": {
+      "type": "string",
+      "pattern": "^cam-[a-z]{2,4}-[0-9]{3}$"
+    },
+    "event_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "building_id": {
+      "type": "string",
+      "pattern": "^BLD-[A-Z]{2,4}$"
+    },
+    "floor_id": {
+      "type": "string",
+      "pattern": "^F[0-9]{1,2}$"
+    },
+    "room_id": {
+      "type": "string",
+      "pattern": "^R[0-9]{3,4}$"
+    },
+    "person_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500,
+      "description": "Aggregated person count per room (no individual tracking)"
+    },
+    "detection_confidence_avg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Average YOLOv8 detection confidence across tracked persons"
+    },
+    "tracker_id": {
+      "type": "string",
+      "enum": ["bytetrack", "deepsort"],
+      "description": "MOT algorithm used at edge"
+    },
+    "frame_dropped_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Percentage of dropped frames (quality indicator)"
+    },
+    "hmac_signature": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,40 @@
+# Configuration outils qualité — Smart-Eng (jumeau numérique UM6P).
+# Utilisée par la CI (job `lint`) et en local (`make lint` / `make format`).
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+extend-exclude = '''
+/(
+  | \.venv
+  | mlflow_local
+  | delta
+  | checkpoints
+  | streaming_landing
+  | logs
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [
+    "mlflow_local",
+    "delta",
+    "checkpoints",
+    "streaming_landing",
+    "logs",
+    "*.ipynb",
+]
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, UP pyupgrade, B bugbear
+select = ["E", "W", "F", "I", "UP", "B"]
+ignore = [
+    "E501",  # longueur de ligne gérée par black
+    "B008",  # appels dans les valeurs par défaut (FastAPI Depends/Field)
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["pipeline_2_ai/serving/tests"]

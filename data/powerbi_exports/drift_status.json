@@ -1,0 +1,35 @@
+{
+  "enabled": true,
+  "window": 500,
+  "min_samples": 50,
+  "monitored_features": [
+    "temperature_c",
+    "relative_humidity_pct",
+    "load_lag_1h",
+    "rolling_mean_24h"
+  ],
+  "max_psi": 6.9696,
+  "overall_status": "significant",
+  "features": {
+    "temperature_c": {
+      "psi": 1.7219,
+      "status": "significant",
+      "n_samples": 500
+    },
+    "relative_humidity_pct": {
+      "psi": 0.2626,
+      "status": "significant",
+      "n_samples": 500
+    },
+    "load_lag_1h": {
+      "psi": 2.8583,
+      "status": "significant",
+      "n_samples": 500
+    },
+    "rolling_mean_24h": {
+      "psi": 6.9696,
+      "status": "significant",
+      "n_samples": 500
+    }
+  }
+}

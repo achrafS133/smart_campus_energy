@@ -1,0 +1,87 @@
+name: CD - Application Deployment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "infra/docker/**"
+      - "config/**"
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - name: ingestion
+            dockerfile: Dockerfile.ingestion
+          - name: actuator-gateway
+            dockerfile: Dockerfile.actuator
+          - name: inference-server
+            dockerfile: Dockerfile.ml-serving
+          - name: cv-edge
+            dockerfile: Dockerfile.cv-edge
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to ACR
+        uses: azure/docker-login@v1
+        with:
+          login-server: ${{ secrets.ACR_LOGIN_SERVER }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build and push
+        run: |
+          IMAGE=${{ secrets.ACR_LOGIN_SERVER }}/smart-campus-${{ matrix.service.name }}:${{ github.sha }}
+          docker build -f infra/docker/${{ matrix.service.dockerfile }} -t $IMAGE .
+          docker push $IMAGE
+          echo "image=$IMAGE" >> $GITHUB_ENV
+
+  deploy-staging:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to staging
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_STAGING }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
+          kubectl set image deployment/inference-server inference-server=${{ secrets.ACR_LOGIN_SERVER }}/smart-campus-inference-server:${{ github.sha }} -n smart-campus
+          kubectl set image deployment/actuator-gateway actuator-gateway=${{ secrets.ACR_LOGIN_SERVER }}/smart-campus-actuator-gateway:${{ github.sha }} -n smart-campus
+          kubectl rollout status deployment/inference-server -n smart-campus --timeout=300s
+          kubectl rollout status deployment/actuator-gateway -n smart-campus --timeout=300s
+
+  smoke-tests:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run smoke tests
+        run: |
+          sleep 30
+          curl -f http://staging.smart-campus.local/health || exit 1
+          curl -f http://staging.smart-campus.local/health/actuators || exit 1
+          echo "Smoke tests passed"
+
+  deploy-production:
+    needs: smoke-tests
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to production
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_PROD }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
+          kubectl set image deployment/inference-server inference-server=${{ secrets.ACR_LOGIN_SERVER }}/smart-campus-inference-server:${{ github.sha }} -n smart-campus
+          kubectl set image deployment/actuator-gateway actuator-gateway=${{ secrets.ACR_LOGIN_SERVER }}/smart-campus-actuator-gateway:${{ github.sha }} -n smart-campus
+          kubectl rollout status deployment/inference-server -n smart-campus --timeout=300s
+          kubectl rollout status deployment/actuator-gateway -n smart-campus --timeout=300s

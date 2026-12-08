@@ -1,0 +1,46 @@
+%==============================================================
+% chapters/00_cover.tex — PAGE DE COUVERTURE
+% Rapport PFE — BAKKOURI Ayoub — Stellantis × FSDM 2024/2025
+%
+% UTILISATION :
+%   Placez votre image de couverture dans :
+%   images/cover_page.png   ← image A4 complète (2480 × 3508 px)
+%
+% MÉTHODE ACTIVE : Image PNG en pleine page sans marges
+%==============================================================
+
+\thispagestyle{empty}
+
+% ── Image pleine page (TikZ overlay) ──────────────────────
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=south west, inner sep=0pt]
+    at (current page.south west) {
+      \includegraphics[
+        width=\paperwidth,
+        height=\paperheight,
+        keepaspectratio=false
+      ]{images/cover_page.jpg}
+    };
+\end{tikzpicture}
+
+\newpage
+
+%==============================================================
+% ALTERNATIVES (décommenter selon votre besoin)
+%==============================================================
+
+% ── Méthode 2 : Image centrée avec marges blanches ─────────
+% \begin{center}
+%   \vspace*{\fill}
+%   \includegraphics[width=\textwidth]{images/cover_page.png}
+%   \vspace*{\fill}
+% \end{center}
+% \newpage
+
+% ── Méthode 3 : Insertion d'un PDF séparé ──────────────────
+% (nécessite \usepackage{pdfpages} dans packages.tex)
+% \includepdf{images/cover_page.pdf}
+
+%==============================================================
+% FIN DE LA PAGE DE COUVERTURE
+%==============================================================

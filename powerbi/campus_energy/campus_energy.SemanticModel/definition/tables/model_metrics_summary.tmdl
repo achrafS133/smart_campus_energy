@@ -1,0 +1,141 @@
+table model_metrics_summary
+	lineageTag: 28199be4-98bd-42a7-a79e-18920f74e174
+
+	column exported_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c2ab9936-e53d-4331-aede-cbeb9f6905e3
+		summarizeBy: none
+		sourceColumn: exported_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_name
+		dataType: string
+		lineageTag: 30673660-8ad2-4160-9c36-ba7a08be5377
+		summarizeBy: none
+		sourceColumn: model_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_stage
+		dataType: string
+		lineageTag: a5bd498c-a102-456b-beac-c1fffeffd3e3
+		summarizeBy: none
+		sourceColumn: model_stage
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_version
+		dataType: string
+		lineageTag: 6357c811-dae8-429d-8c3d-d04de58b6d15
+		summarizeBy: none
+		sourceColumn: model_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_kind
+		dataType: string
+		lineageTag: efd5b541-6bbb-427e-994d-e4cf0180f3e2
+		summarizeBy: none
+		sourceColumn: model_kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_features
+		dataType: int64
+		formatString: 0
+		lineageTag: 3af9cdab-e225-4a24-beac-4b9cde5231ba
+		summarizeBy: sum
+		sourceColumn: n_features
+
+		annotation SummarizationSetBy = Automatic
+
+	column wape_pct
+		dataType: double
+		lineageTag: d1af3fdb-0dee-4160-a5f3-4556f43a2841
+		summarizeBy: sum
+		sourceColumn: wape_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rmse
+		dataType: double
+		lineageTag: ace161bd-8181-4050-af86-afa0b6fd18e6
+		summarizeBy: none
+		sourceColumn: rmse
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mae
+		dataType: double
+		lineageTag: 8da2c712-fbfd-4f53-a88c-be5011fae49d
+		summarizeBy: sum
+		sourceColumn: mae
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column r2
+		dataType: double
+		lineageTag: 081dde12-8933-45b3-902f-bee81bac61dc
+		summarizeBy: sum
+		sourceColumn: r2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column api_status
+		dataType: string
+		lineageTag: ca91cfaa-fe98-42e0-83b9-6aee346aead5
+		summarizeBy: none
+		sourceColumn: api_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_loaded
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bd8eb770-2f98-4813-ba12-08006a2bc364
+		summarizeBy: none
+		sourceColumn: model_loaded
+
+		annotation SummarizationSetBy = Automatic
+
+	column anomaly_loaded
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d364f9a8-0beb-4645-a2f8-ea69149f0259
+		summarizeBy: none
+		sourceColumn: anomaly_loaded
+
+		annotation SummarizationSetBy = Automatic
+
+	column telemetry_loop
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 14e34265-0d07-42a0-9201-30d90cae19e3
+		summarizeBy: none
+		sourceColumn: telemetry_loop
+
+		annotation SummarizationSetBy = Automatic
+
+	partition model_metrics_summary = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\MSI\Desktop\PFE_IDEA\data\powerbi_exports\model_metrics_summary.csv"), [Delimiter = ",", Columns = 14, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"exported_at", type datetimezone}, {"model_name", type text}, {"model_stage", type text}, {"model_version", type text}, {"model_kind", type text}, {"n_features", Int64.Type}, {"wape_pct", type number}, {"rmse", type number}, {"mae", type number}, {"r2", type number}, {"api_status", type text}, {"model_loaded", type logical}, {"anomaly_loaded", type logical}, {"telemetry_loop", type logical}}),
+				  #"Removed time zone" = Table.TransformColumns(#"Changed column type", {{"exported_at", DateTimeZone.RemoveZone, type datetime}})
+				in
+				  #"Removed time zone"
+
+	annotation PBI_ResultType = Table
+

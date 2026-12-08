@@ -1,0 +1,38 @@
+% Cycle Scrum adapté au PFE CAMPUS Ω
+\resizebox{0.85\textwidth}{!}{%
+\begin{tikzpicture}[
+  scbox/.style={
+    rectangle, rounded corners=4pt, draw=umiblue, line width=0.8pt,
+    fill=umilight, minimum width=2.6cm, minimum height=1.1cm,
+    align=center, font=\scriptsize\bfseries, text=umiblue!70!black
+  },
+  scarr/.style={-{Stealth[length=2.4mm]}, umiblue, line width=0.9pt},
+  scnote/.style={font=\tiny, text=black!60, align=center}
+]
+
+  \node[scbox, fill=umiblue!85, text=white] (backlog) at (-6.2, 0)
+    {Product\\Backlog};
+
+  \node[scbox] (plan)  at (-2.2, 1.9) {Sprint Planning};
+  \node[scbox] (dev)   at ( 1.4, 1.9) {Développement\\\tiny\mdseries 2--3 semaines};
+  \node[scbox] (review)at ( 1.4, -1.9) {Revue encadrants};
+  \node[scbox] (retro) at (-2.2, -1.9) {Rétrospective};
+
+  \node[circle, draw=umigreen, fill=umigreen!15, line width=1pt,
+        minimum size=2.3cm, align=center, font=\scriptsize\bfseries,
+        text=umigreen!55!black] (sprint) at (-0.4, 0) {Sprint\\CAMPUS $\Omega$};
+
+  \draw[scarr] (backlog) -- (plan);
+  \draw[scarr] (plan) -- (dev);
+  \draw[scarr] (dev) -- (review);
+  \draw[scarr] (review) -- (retro);
+  \draw[scarr] (retro) to[out=180, in=250] (backlog);
+
+  \node[scbox, fill=umigreen!85, text=white, minimum width=3.2cm]
+    (inc) at (5.6, 0) {Incrément livré\\\tiny\mdseries Pipeline · Modèle · Dashboard};
+  \draw[scarr, umigreen] (dev.east) to[out=0, in=110] (inc.north);
+
+  \node[scnote] at (-0.4, -3.0)
+    {Definition of Done : lint + tests verts · CI GitLab OK · documentation à jour · aucun secret versionné};
+
+\end{tikzpicture}}

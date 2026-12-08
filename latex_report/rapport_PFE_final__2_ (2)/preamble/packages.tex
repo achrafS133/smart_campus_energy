@@ -1,0 +1,223 @@
+% ═══════════════════════════════════════════════════════════
+%  PREAMBLE — packages, couleurs, styles globaux
+%  Rapport PFE — BAKKOURI Ayoub — Stellantis × FSDM 2024/2025
+% ═══════════════════════════════════════════════════════════
+
+% ── Encodage & langue ──────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% ── Police Times New Roman ─────────────────────────────────
+\usepackage{times}
+
+% ── Mise en page ───────────────────────────────────────────
+\usepackage{geometry}
+\geometry{
+  left=3cm, right=2.5cm,
+  top=2.5cm, bottom=2.5cm,
+  headheight=15pt,
+  headsep=10pt,
+  footskip=1.2cm
+}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+% ── Graphiques & figures ───────────────────────────────────
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+% ── Couleurs ───────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{stellantisblue}{RGB}{0, 48, 135}
+\definecolor{stellantislight}{RGB}{0, 94, 184}
+\definecolor{stellantisfaint}{RGB}{230, 236, 248}
+\definecolor{teal}{RGB}{0, 128, 128}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+
+% ── Tableaux ───────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{longtable}
+\usepackage{siunitx}
+\renewcommand{\arraystretch}{1.5}
+
+% ── Listes ─────────────────────────────────────────────────
+\usepackage{enumitem}
+\newlist{bolditem}{itemize}{1}
+\setlist[bolditem]{label=\textbf{\textbullet}, leftmargin=1.5em, itemsep=0.3em, topsep=0.4em}
+% Dans packages.tex — après \usepackage{enumitem}
+\newlist{abclist}{enumerate}{1}
+\setlist[abclist]{label=\textbf{(\alph*)}, leftmargin=1.5em}
+\setlist[itemize]{leftmargin=1.5em, itemsep=0.3em, topsep=0.4em}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=0.3em, topsep=0.4em}
+
+\setlist[itemize]{leftmargin=1.5em, itemsep=0.3em, topsep=0.4em}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=0.3em, topsep=0.4em}
+
+% ── Hyperliens ─────────────────────────────────────────────
+\usepackage[hidelinks]{hyperref}
+\usepackage{pdfpages}
+\usepackage{lastpage}
+
+% ── Encadrés colorés ───────────────────────────────────────
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+% ── Justification ──────────────────────────────────────────
+\usepackage{ragged2e}
+
+% ── Troncature en-tête ─────────────────────────────────────
+\usepackage[fit]{truncate}
+
+% ── En-têtes & pieds de page ───────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+
+% FIX : en-tête propre sans MAJUSCULES
+\renewcommand{\chaptermark}[1]{%
+  \markboth{Chapitre \thechapter~—~#1}{}}
+
+\fancyhead[L]{\small\textcolor{stellantisblue}%
+  {\truncate{0.55\textwidth}{\leftmark}}}
+\fancyhead[R]{\small\textcolor{stellantisblue}{Stellantis — FSDM}}
+\fancyfoot[L]{\small\textcolor{stellantisblue}{Année : 2025/2026}}
+\fancyfoot[C]{\small\textcolor{stellantisblue}{Faculté des Sciences Dhar El Mahraz}}
+\fancyfoot[R]{\small\textcolor{stellantisblue}{\thepage\,/\,\pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+\renewcommand{\headrule}{\color{stellantisblue}\hrule}
+\renewcommand{\footrule}{\color{stellantisblue}\hrule}
+
+% Style plain : pages liminaires
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[R]{\small\textcolor{stellantisblue}{\thepage}}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.5pt}
+  \renewcommand{\footrule}{\color{stellantisblue}\hrule}
+}
+
+% ── Titres chapitres ───────────────────────────────────────
+\usepackage{titlesec}
+
+% Chapitre : bleu, une seule ligne, règle sous le titre
+\titleformat{\chapter}[block]
+  {\centering\LARGE\bfseries\color{stellantisblue}}
+  {Chapitre \thechapter\ :\ }
+  {0pt}{}
+  [{\vspace{0.3em}\color{stellantisblue}\rule{\textwidth}{1.5pt}}]
+\titlespacing{\chapter}{0pt}{10pt}{20pt}
+
+% Section : bleu + règle fine dessous
+\titleformat{\section}
+  {\large\bfseries\color{stellantisblue}}
+  {\thesection}{0.8em}{}
+  [\vspace{0.1em}{\color{stellantisblue}\titlerule[0.6pt]}]
+\titlespacing{\section}{0pt}{1.2em}{0.6em}
+
+% Sous-section : NOIR (modification demandée)
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{black}}
+  {\thesubsection}{0.7em}{}
+\titlespacing{\subsection}{0pt}{0.8em}{0.4em}
+
+% Sous-sous-section : noir italic
+\titleformat{\subsubsection}
+  {\normalsize\itshape\color{black}}
+  {\thesubsubsection}{0.7em}{}
+\titlespacing{\subsubsection}{0pt}{0.6em}{0.3em}
+
+% ── Table des matières ─────────────────────────────────────
+\usepackage{tocloft}
+
+\renewcommand{\cfttoctitlefont}{\Huge\bfseries\color{stellantisblue}}
+\renewcommand{\cftaftertoctitle}{%
+  \par\nobreak\vspace{0.4em}%
+  {\color{stellantisblue}\rule{\textwidth}{1.5pt}}\vspace{0.8em}}
+
+\renewcommand{\cftloftitlefont}{\Huge\bfseries\color{stellantisblue}}
+\renewcommand{\cftafterloftitle}{%
+  \par\nobreak\vspace{0.4em}%
+  {\color{stellantisblue}\rule{\textwidth}{1.5pt}}\vspace{0.8em}}
+
+\renewcommand{\cftlottitlefont}{\Huge\bfseries\color{stellantisblue}}
+\renewcommand{\cftafterlottitle}{%
+  \par\nobreak\vspace{0.4em}%
+  {\color{stellantisblue}\rule{\textwidth}{1.5pt}}\vspace{0.8em}}
+
+\renewcommand{\contentsname}{Table des Matières}
+\renewcommand{\listfigurename}{Liste des Figures}
+\renewcommand{\listtablename}{Liste des Tableaux}
+
+\renewcommand{\cftchapfont}{\bfseries\color{stellantisblue}}
+\renewcommand{\cftchappagefont}{\bfseries\color{stellantisblue}}
+\renewcommand{\cftchapdotsep}{\cftdotsep}
+\renewcommand{\cftfigfont}{\color{stellantisblue}}
+\renewcommand{\cftfigpagefont}{\color{stellantisblue}}
+\renewcommand{\cfttabfont}{\color{stellantisblue}}
+\renewcommand{\cfttabpagefont}{\color{stellantisblue}}
+
+\renewcommand{\cftfigpresnum}{Figure }
+\renewcommand{\cftfigaftersnum}{ :}
+\setlength{\cftfignumwidth}{2.4cm}
+\renewcommand{\cfttabpresnum}{Tableau }
+\renewcommand{\cfttabaftersnum}{ :}
+\setlength{\cfttabnumwidth}{2.8cm}
+
+\AtBeginDocument{
+  \addtocontents{toc}{\protect\thispagestyle{fancy}}
+  \addtocontents{lof}{\protect\thispagestyle{fancy}}
+  \addtocontents{lot}{\protect\thispagestyle{fancy}}
+}
+
+% ── Code source ────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  basicstyle      = \ttfamily\small,
+  breaklines      = true,
+  frame           = single,
+  numbers         = left,
+  numberstyle     = \tiny\color{gray},
+  keywordstyle    = \color{stellantisblue}\bfseries,
+  commentstyle    = \color{gray}\itshape,
+  stringstyle     = \color{teal},
+  backgroundcolor = \color{lightgray},
+  captionpos      = b,
+  showstringspaces= false,
+  rulecolor       = \color{stellantisblue!40}
+}
+
+% ── Commandes utilitaires ──────────────────────────────────
+\newcommand{\infobox}[2]{%
+  \begin{tcolorbox}[
+    colback=stellantisfaint, colframe=stellantisblue,
+    title={\textbf{#1}}, coltitle=white, boxrule=1pt
+  ]#2\end{tcolorbox}}
+
+\newcommand{\problematique}[1]{%
+  \vspace{0.4em}
+  \begin{tcolorbox}[
+    colback=stellantisfaint, colframe=stellantisblue,
+    boxrule=1.5pt, left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+  \fontsize{12pt}{18pt}\selectfont\justify
+  \color{stellantisblue}\bfseries #1
+  \end{tcolorbox}
+  \vspace{0.4em}}
+
+\newcommand{\imageplaceholder}[4]{%
+  \begin{figure}[H]\centering
+    \fcolorbox{stellantisblue}{stellantisfaint}{%
+      \parbox[c][#2][c]{#1}{%
+        \centering\color{stellantisblue}\small[#3]\\[4pt]#4}}
+  \end{figure}}

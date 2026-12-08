@@ -1,0 +1,802 @@
+% ═══════════════════════════════════════════════════════════
+%  CHAPITRE 3 — Architecture Système et Implémentation
+% ═══════════════════════════════════════════════════════════
+\chapter{Architecture Système et Implémentation}
+\thispagestyle{fancy}
+
+% ──────────────────────────────────────────────────────────
+\section{Introduction}
+
+\paragraph{}
+Ce chapitre présente l'architecture technique et l'implémentation concrète
+de la plateforme décisionnelle dédiée à la centralisation et à l'analyse des
+données de roues automobiles au sein du département NVHI de Stellantis. Fondée
+sur les concepts théoriques étudiés au chapitre~2, la solution s'articule
+autour d'un pipeline ETL en deux phases locale puis cloud s'appuyant
+sur l'architecture Medallion déployée sur Azure
+Databricks.
+
+\paragraph{}
+La présentation suit le flux naturel des données~: de leur extraction depuis
+les sources brutes, à leur structuration progressive dans Azure Data Lake
+Storage, jusqu'à leur restitution via des tableaux de bord Power BI. Les données métier sensibles ne sont pas
+divulguées~; seules les structures, les schémas et les mécanismes
+d'orchestration sont décrits.
+
+% ──────────────────────────────────────────────────────────
+\section{Vue d'Ensemble de l'Architecture du Système}
+
+\paragraph{}
+La plateforme repose sur un pipeline ETL structuré en deux niveaux d'exécution
+complémentaires, illustrés dans les figures~\ref{fig:etl_local} et
+\ref{fig:etl_cloud}~: un prototype local de validation, puis une architecture
+cloud native de production.
+
+% ────────────────────────────────
+\subsection{Pipeline ETL Local}
+
+\paragraph{}
+La figure~\ref{fig:etl_local} présente l'architecture du pipeline ETL local,
+développé en première phase pour valider les traitements métier avant
+industrialisation.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/etl_local_pipeline.png}
+  \caption{Pipeline ETL local Architecture de prototypage (Phase 1)}
+  \label{fig:etl_local}
+\end{figure}
+
+\paragraph{}
+Le pipeline local s'organise en quatre blocs~:
+
+\begin{abclist}
+  \item \textbf{Data Sources~:} extraction depuis SharePoint, OneDrive et
+        A2MAC1 (données concurrentes).
+  \item \textbf{Pipeline ETL local (Apache Spark)~:} traitement distribué
+        local avec progression Bronze → Silver → Gold sur le système de
+        fichiers, chaque couche stockée en format Delta Lake.
+  \item \textbf{Result Publishing~:} publication des résultats vers Excel,
+        SharePoint et OneDrive pour partage avec l'équipe.
+  \item \textbf{Data Modeling \& Visualisation~:} modélisation des données
+        et restitution via Power BI.
+\end{abclist}
+
+% ────────────────────────────────
+\subsection{Pipeline ETL Cloud (High Level)}
+
+\paragraph{}
+La figure~\ref{fig:etl_cloud} présente l'architecture cloud native de
+production, déployée sur Microsoft Azure avec Databricks comme plateforme
+d'orchestration centrale.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/etl_cloud_pipeline.png}
+  \caption{Pipeline ETL cloud (Phase 2)}
+  \label{fig:etl_cloud}
+\end{figure}
+
+\paragraph{}
+L'architecture cloud introduit plusieurs améliorations structurelles par
+rapport au prototype local~:
+
+\begin{abclist}
+  \item \textbf{Authentification Microsoft Entra ID~:} contrôle d'accès
+        centralisé dès l'ingestion des données.
+  \item \textbf{Databricks comme orchestrateur~:} remplacement du Spark local
+        par un cluster Databricks managé, avec gestion des jobs et versionnement
+        des notebooks.
+  \item \textbf{ADLS Gen2 par couche~:} chaque couche Medallion (Bronze,
+        Silver, Gold) dispose de son propre conteneur ADLS Gen2 avec Delta
+        Lake, garantissant l'isolation et la traçabilité ACID.
+  \item \textbf{Double canal de publication~:} les résultats GIF sont publiés
+        vers Azure Data Lake Storage + SharePoint, tandis que les données
+        Excel et Delta sont publiées séparément pour Power BI.
+  \item \textbf{Row-Level Security~:} après modélisation et visualisation dans
+        Power BI, le RLS contrôle les droits d'accès par profil utilisateur.
+\end{abclist}
+
+% ──────────────────────────────────────────────────────────
+\section{Sources de Données et Stratégie d'Extraction}
+
+% ────────────────────────────────
+\subsection{Inventaire des Sources de Données}
+
+\paragraph{}
+Le projet mobilise trois catégories de sources de données, toutes de nature
+\textbf{hétérogène} (formats, structures et emplacements différents), ce qui
+constitue la principale complexité de la phase d'extraction.
+
+\begin{table}[H]
+  \centering
+  \caption{Inventaire des sources de données du projet}
+  \label{tab:data_sources}
+  \begin{tabularx}{\textwidth}{@{} p{2.5cm} p{2.5cm} X p{2.5cm} @{}}
+    \toprule
+    \rowcolor{stellantisblue}
+    \textcolor{white}{\textbf{Source}} &
+    \textcolor{white}{\textbf{Format}} &
+    \textcolor{white}{\textbf{Contenu (sans données sensibles)}} &
+    \textcolor{white}{\textbf{Emplacement}} \\
+    \midrule
+    SharePoint NVHI
+      & Excel (.xlsx)
+      & Caractéristiques physiques et géométriques des roues Stellantis et des concurrentes
+        (dimensions, matériaux, identifiants) données propriétaires.
+      & SharePoint \\
+    \addlinespace
+    OneDrive / SharePoint
+      & PPTX (.pptx)
+      & Rapports d'analyse modale~: graphiques de réponse fréquentielle,
+        commentaires ingénieurs --- structure de slide normalisée.
+      & SharePoint / OneDrive \\
+    \addlinespace
+    SharePoint
+      & GIF animé (.gif)
+      & Simulations vibratoires par fréquence et par roue nommage
+        structuré permettant l'extraction des métadonnées par parsing.
+      & SharePoint \\
+    \addlinespace
+    A2MAC1
+      & Excel (.xlsx)
+      & Caractéristiques des roues concurrentes issues du service de
+        benchmarking A2MAC1 structure identique aux données Stellantis.
+      & Export manuel \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ────────────────────────────────
+\subsection{Structure des Sources et Organisation des Données}
+
+\paragraph{}
+Avant toute extraction, une \textbf{\small normalisation de la structure des sources}
+a été nécessaire pour garantir la cohérence du pipeline. Les données SharePoint
+ont été organisées selon une hiérarchie stricte~:
+
+\begin{bolditem}
+  \item \textbf{Dossier racine par projet roue~:} chaque roue (Stellantis ou
+        concurrente) dispose d'un dossier identifié par le nom du roue.
+        (\texttt{WHEEL\_name}).
+  \item \textbf{Sous-dossiers normalisés~:} chaque dossier roue contient
+        systématiquement un sous-dossier \texttt{/Excel/} (données tabulaires),
+        un sous-dossier \texttt{/GIF/} (simulations animées).
+  \item \textbf{Convention de nommage~:} les fichiers GIF suivent le pattern \newline 
+\texttt{[FREQUENCY]\_[mode\_ransformation].gif}, permettant
+        l'extraction des métadonnées par simple parsing du nom de fichier,
+        sans ouverture du fichier.
+\end{bolditem}
+
+\begin{figure}[H]
+  \centering
+  % ── Emplacement réservé : screenshot de la structure SharePoint (DS) ──
+  \includegraphics[width=0.95\textwidth]{images/ds_structure.png}
+  \caption{Organisation des sources de données dans SharePoint}
+  \label{fig:ds_structure}
+\end{figure}
+
+% ────────────────────────────────
+\subsection{Mécanisme d'Extraction}
+
+\paragraph{}
+L'extraction des données s'appuie sur l'\textbf{\small API Microsoft Graph} pour
+accéder à SharePoint et OneDrive depuis les notebooks Databricks, via une
+authentification OAuth2 gérée par Microsoft Entra ID. Deux mécanismes
+d'extraction sont utilisés selon le type de source~:
+
+\begin{bolditem}
+  \item \textbf{Extraction tabulaire (Excel/CSV)~:} lecture directe des
+        fichiers Excel via PySpark avec inférence automatique du schéma~;
+        les fichiers sont stockés bruts dans la couche Bronze sans
+        transformation.
+
+  \item \textbf{Extraction par métadonnées (GIF)~:} les fichiers GIF ne
+        sont pas chargés en mémoire~; seuls leurs \textbf{chemins et noms
+        de fichiers} sont indexés dans une table de métadonnées Bronze,
+        permettant de résoudre le problème de volumétrie
+        sans saturation mémoire.
+\end{bolditem}
+
+% ──────────────────────────────────────────────────────────
+\newpage
+\section{Structuration des Données dans Azure Data Lake Storage}
+
+% ────────────────────────────────
+\subsection{Organisation des Conteneurs ADLS Gen2}
+
+\paragraph{}
+Azure Data Lake Storage Gen2 est organisé en \textbf{\small trois conteneurs
+distincts}, correspondant aux trois couches de l'architecture Medallion.
+Cette séparation physique garantit l'isolation des environnements et permet
+des politiques de rétention différenciées.
+
+\begin{table}[H]
+  \centering
+  \caption{Organisation des conteneurs ADLS Gen2 par couche Medallion}
+  \label{tab:adls_structure}
+  \begin{tabularx}{\textwidth}{@{} p{2.5cm} p{3.5cm} X @{}}
+    \toprule
+    \rowcolor{stellantisblue}
+    \textcolor{white}{\textbf{Couche}} &
+    \textcolor{white}{\textbf{Conteneur ADLS}} &
+    \textcolor{white}{\textbf{Contenu et format}} \\
+    \midrule
+    \textbf{Bronze}
+      & \texttt{nvhi-bronze/}
+      & Données brutes non transformées~: fichiers Excel ingérés tels quels,
+        tables de métadonnées GIF, copies des PPTX. Format Delta Lake pour
+        la traçabilité. Aucun nettoyage appliqué. \\
+    \addlinespace
+    \textbf{Silver}
+      & \texttt{nvhi-silver/}
+      & Données nettoyées et standardisées~: schéma unifié entre Stellantis
+        et A2MAC1, doublons supprimés, types harmonisés, valeurs manquantes
+        traitées. Tables Delta partitionnées par \texttt{WHEEL\_ID}. \\
+    \addlinespace
+    \textbf{Gold}
+      & \texttt{nvhi-gold/}
+      & Données agrégées prêtes pour l'analyse~: KPIs calculés, tables de
+        benchmarking, features ML préparées. Optimisées pour la lecture
+        Power BI (format Parquet/Delta compressé). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/adls_structure.png}
+  \caption{Structure des conteneurs Azure Data Lake Storage Gen2}
+  \label{fig:adls_structure}
+\end{figure}
+
+% ────────────────────────────────
+% ────────────────────────────────
+\subsection{Modèle de Données ETL et Schéma des Tables}
+
+\paragraph{}
+Le modèle de données du pipeline ETL repose sur un \textbf{\small schéma en étoile}
+(\textit{star schema}) centré sur la table \texttt{dim\_wheels}, dont la clé
+unifiée \texttt{wheel\_name} est construite par la démarche de fuzzy matching
+détaillée à la section suivante. La figure~\ref{fig:data_model_etl} illustre
+ce modèle tel qu'implémenté dans la couche Silver.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/model_silver_schema.png}
+  \caption{Modèle de données de la couche Silver Schéma en étoile}
+  \label{fig:data_model_etl}
+\end{figure}
+
+\paragraph{}
+Le schéma articule quatre tables complémentaires~:
+
+\begin{bolditem}
+  \item \textbf{\texttt{dim\_wheels} (table centrale)~:}
+        Table pivot de toutes les jointures, identifiée par la colonne
+        \texttt{wheel\_name} après normalisation. Elle regroupe les attributs
+        physiques et géométriques génériques (diamètre, largeur, masse, matériau,
+        offset) communs aux sources Stellantis et A2MAC1, sans exposer de
+        données propriétaires.
+
+  \item \textbf{\texttt{fact\_modal\_params}~:}
+        Table de faits contenant les paramètres modaux issus de la base R22~:
+        fréquences propres (ovalisation, basculement, pompage), rigidités
+        discales (\textit{ixx\_stiff\_Nm\_K2}, \textit{vert\_stiff\_K10}) et
+        décalages géométriques. Reliée à \texttt{dim\_wheels} via
+        \texttt{wheel\_name}.
+
+  \item \textbf{\texttt{dim\_gif\_metadata}~:}
+        Table des métadonnées des simulations GIF~: chemin URL SharePoint,
+        fréquence, mode de transformation et score de matching. Les fichiers
+        GIF ne sont jamais chargés en mémoire~; seuls leurs chemins sont
+        indexés, résolvant le problème de volumétrie (750+~fichiers).
+
+  \item \textbf{\texttt{dim\_source}~:}
+        Table de référence identifiant l'origine des données
+        (\textit{Stellantis} ou \textit{A2MAC1}), avec le chemin du fichier
+        Excel source et le nombre de roues par source.
+\end{bolditem}
+
+% ────────────────────────────────
+\subsection{Stratégie de Jointure par Fuzzy Matching}
+\label{subsec:fuzzy}
+
+\paragraph{}
+La jointure entre les données Stellantis (source R22) et les données
+concurrentes A2MAC1 constitue l'opération la plus délicate de la couche
+Silver~: les deux sources utilisent des \textbf{\small conventions de nommage
+hétérogènes} pour désigner les mêmes roues (ex.~: \textit{«~Jante Alum
+18" 7J ET40~»} côté Stellantis vs \textit{«~Rim Alloy 18in 7J ET40~»}
+côté A2MAC1). Une jointure exacte étant impossible, nous avons développé
+un pipeline de \textbf{\small normalisation + fuzzy matching} en quatre niveaux,
+illustré par la figure~\ref{fig:fuzzy}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/fuzzy_matching_pipeline.png}
+  \caption{Pipeline de normalisation et fuzzy matching}
+  \label{fig:fuzzy}
+\end{figure}
+
+\paragraph{}
+Le pipeline se déroule en trois étapes~:
+
+\begin{enumerate}
+  \item \textbf{Nettoyage et normalisation~:}
+        chaque valeur brute de \texttt{wheel\_name} est d'abord transformée
+        par une séquence de nettoyage~: passage en minuscules, suppression des
+        espaces insécables (\texttt{\textbackslash u200b}), des caractères
+        spéciaux, et remplacement des abréviations courantes (pouces~→~p,
+        inches~→~in). Le résultat est stocké dans la colonne
+        \texttt{wheel\_name\_norm}.
+
+  \item \textbf{Matching en quatre niveaux~:}
+        La comparaison entre les deux sources s'effectue selon une cascade de
+        quatre algorithmes, du plus précis au plus tolérant~:
+        \begin{abclist}
+          \item \textbf{Niveau~1 (Exact match~):} correspondance stricte
+                entre les valeurs normalisées (score~=~100).
+          \item \textbf{Niveau~2 (Suffix match~):} correspondance sur les
+                suffixes de taille de jante (R18, R19, 18p, 18in), pour les
+                variantes de notation.
+          \item \textbf{Niveau~3 (Token set ratio~):} algorithme de la
+                bibliothèque \texttt{fuzzywuzzy} qui compare les ensembles de
+                tokens des deux chaînes indépendamment de leur ordre.
+          \item \textbf{Niveau~4 (Partial ratio~):} détection de
+                correspondances sur des sous-chaînes, pour les noms tronqués
+                ou abrégés.
+        \end{abclist}
+        Tout score~$\geq$~80 est accepté comme correspondance valide.
+
+  \item \textbf{Décision et traçabilité~:}
+        Chaque ligne du dataset reçoit trois colonnes de traçabilité~:
+        \texttt{\_match\_status} (\textit{MATCHED} ou \textit{NOT\_FOUND}),
+        \texttt{\_match\_source} (valeur exacte retenue dans la source) et
+        \texttt{\_match\_score} (valeur numérique du score). Les lignes
+        \textit{NOT\_FOUND} (score~$<$~80) sont isolées dans un log dédié
+        pour revue manuelle.
+\end{enumerate}
+
+\paragraph{}
+Cette approche a permis d'atteindre un \textbf{taux de matching supérieur
+à 90\%} sur l'ensemble des roues traitées, sans divulguer les valeurs
+réelles du dataset. La colonne \texttt{wheel\_name} unifiée devient ainsi
+la clé de jointure stable entre toutes les tables Silver.
+
+% ────────────────────────────────
+\subsection{Génération Automatique de Rapports PPTX}
+\label{subsec:pptx_gen}
+
+\paragraph{}
+L'une des tâches les plus chronophages du département NVHI était la création
+manuelle de rapports PowerPoint pour chaque roue analysée environ 30
+minutes par roue, soit plusieurs dizaines d'heures pour l'ensemble du
+portefeuille. Pour éliminer cette charge, un \textbf{\small pipeline de génération
+automatique de PPTX} a été développé et intégré en fin de pipeline ETL.
+
+
+\paragraph{}
+Le pipeline se déroule en cinq étapes séquentielles~:
+
+\begin{abclist}
+  \item \textbf{Lecture de la couche Gold~:}
+        Pour chaque \texttt{wheel\_name} de la table \texttt{dim\_wheels},
+        les données agrégées (paramètres modaux, KPIs, URLs des GIF) sont
+        extraites depuis les tables Gold de l'ADLS.
+
+  \item \textbf{Application du template PPTX~:}
+        Un template PowerPoint maître (développé avec la bibliothèque
+        \texttt{python-pptx}) définit la mise en page, les couleurs et les
+        emplacements des placeholders. Chaque placeholder est identifié par
+        un tag unique (\texttt{\{\{wheel\_name\}\}}, \texttt{\{\{diameter\}\}},
+        etc.) injecté dynamiquement.
+
+  \item \textbf{Génération par PySpark~:}
+        Un job Databricks itère sur la liste des \texttt{wheel\_name} et génère
+        un fichier \texttt{.pptx} par roue~: injection des données tabulaires,
+        insertion des graphiques de réponse fréquentielle (générés via
+        \texttt{matplotlib}) et référencement des GIF par URL SharePoint
+        (les GIF ne sont pas incorporés dans le fichier pour limiter la taille).
+
+  \item \textbf{Contrôle qualité automatique~:}
+        Chaque PPTX généré est vérifié~: nombre de slides conforme, présence
+        des données critiques, accessibilité de l'URL GIF. Les échecs sont
+        journalisés dans une table Delta dédiée.
+
+  \item \textbf{Publication vers SharePoint~:}
+        Les fichiers validés sont uploadés via l'\textbf{\small API Microsoft Graph}
+        dans le sous-dossier \texttt{/Reports/} de chaque roue sur SharePoint,
+        avec écrasement automatique si un rapport précédent existe déjà
+        (versionning natif SharePoint).
+\end{abclist}
+
+\paragraph{}
+Cette automatisation a réduit le temps de génération de \textbf{\small 30 minutes
+à environ 2 secondes par roue}, rendant l'ensemble du portefeuille regenerable en moins de 10~minutes. Les rapports ainsi produits
+sont immédiatement accessibles à l'équipe NVHI sur SharePoint, sans aucune
+intervention manuelle.
+
+% ──────────────────────────────────────────────────────────
+\section{Orchestration avec Databricks Jobs}
+
+% ────────────────────────────────
+\subsection{Architecture des Jobs Databricks}
+
+\paragraph{}
+L'ensemble du pipeline ETL est orchestré via les \textbf{\small Databricks Jobs},
+qui permettent de planifier, séquencer et monitorer l'exécution des notebooks
+PySpark. Le pipeline est décomposé en \textbf{cinq jobs principaux},
+s'exécutant de manière séquentielle ou parallèle selon les dépendances.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/jobs_databricks_pipeline.png}
+  \caption{Architecture des jobs Databricks du pipeline ETL}
+  \label{fig:jobs}
+\end{figure}
+
+
+%==============================================================
+% TABLEAU DATABRICKS JOBS — basé sur le pipeline réel
+% NVH_Wheel_Pipeline capturé depuis Databricks
+%
+% Pipeline réel (screenshot) :
+%   Ingestion_into_bronze
+%       ├──► Preprocessing_Wheel_DB_Concurents  ──►┐
+%       └──► Preprocessing_wheel_db_STEllantis  ──►│
+%                                                   ▼
+%                                            Database_Gold ──► Generate_PPTX
+%==============================================================
+
+\begin{table}[H]
+  \centering
+  \caption{Architecture des tâches Databricks : Pipeline \texttt{NVH\_Wheel\_Pipeline}}
+  \label{tab:databricks_jobs}
+
+  % ── Légende des couches ──────────────────────────────────
+  \begin{tabularx}{\textwidth}{@{} p{0.4cm} p{4cm} p{1.5cm} X @{}}
+    \toprule
+    \rowcolor{stellantisblue}
+    \textcolor{white}{\textbf{\#}} &
+    \textcolor{white}{\textbf{Nom de la tâche (Task)}} &
+    \textcolor{white}{\textbf{Couche}} &
+    \textcolor{white}{\textbf{Description}} \\
+    \midrule
+
+    % ── TÂCHE 1 ─────────────────────────────────────────────
+    1
+    & \texttt{Ingestion\_into\newline \_bronze}
+    & \cellcolor{stellantisblue!15}\textbf{\textcolor{stellantisblue!70!black}{Bronze}}
+    & Ingestion des fichiers Excel sources (Stellantis et A2MAC1) depuis
+      SharePoint via l'API Microsoft Graph~; écriture brute des données
+      sans transformation dans la couche Delta Lake Bronze.
+      \newline\textit{(Exécuté en premier déclenche les deux tâches suivantes en parallèle)} \\
+
+    \midrule
+
+    % ── TÂCHE 2 ─────────────────────────────────────────────
+    2
+    & \texttt{Preprocessing\_Wheel\newline \_DB\_Concurents}
+    & \cellcolor{gray!12}\textbf{\textcolor{gray!60!black}{Silver}}
+    & Nettoyage et standardisation des données des roues
+      \textbf{concurrentes (A2MAC1)}~: harmonisation du schéma,
+      normalisation de \texttt{wheel\_name}, déduplication et
+      traçabilité via les colonnes \texttt{\_match\_*}.
+      \newline\textit{(Exécuté en parallèle avec la tâche 3)} \\
+
+    \addlinespace
+
+    % ── TÂCHE 3 ─────────────────────────────────────────────
+    3
+    & \texttt{Preprocessing\newline\_wheel\_db\_Stellantis}
+    & \cellcolor{gray!12}\textbf{\textcolor{gray!60!black}{Silver}}
+    & Nettoyage et standardisation des données des roues
+      \textbf{Stellantis (R22)}~: injection des paramètres modaux,
+      fuzzy matching et unification de la clé \texttt{wheel\_name}.
+      \newline\textit{(Exécuté en parallèle avec la tâche 2)} \\
+
+    \midrule
+
+    % ── TÂCHE 4 ─────────────────────────────────────────────
+    4
+    & \texttt{Database\_Gold}
+    & \cellcolor{stellantisblue!25}\textbf{\textcolor{stellantisblue!80!black}{Gold}}
+    & Jointure finale des tables Silver Stellantis et A2MAC1 par
+      fuzzy matching sur \texttt{wheel\_name}~; agrégation des KPIs
+      vibratoires, calcul des ratios comparatifs.
+      \newline\textit{(Attend la fin des tâches 2 et 3 avant exécution)} \\
+
+    \midrule
+
+    % ── TÂCHE 5 ─────────────────────────────────────────────
+    5
+    & \texttt{Generate\_PPTX}
+    & \cellcolor{orange!10}\textbf{\textcolor{orange!70!black}{Export}}
+    & Génération automatique des rapports PowerPoint par roue
+      depuis la couche Gold (\texttt{python-pptx})~; publication
+      des fichiers \texttt{wheel\_name.pptx} vers SharePoint
+      (\texttt{/Reports/}) via l'API Microsoft Graph.
+      \newline\textit{(Dernière tâche --- dépend de Database\_Gold)} \\
+
+    \bottomrule
+  \end{tabularx}
+
+  % ── Note sur le graphe de dépendances ───────────────────
+  \vspace{0.5em}
+  \begin{minipage}{\textwidth}
+
+  \end{minipage}
+
+\end{table}
+
+% ────────────────────────────────
+\subsection{Planification et Monitoring}
+
+\paragraph{}
+Les jobs sont planifiés en exécution \textbf{\small hebdomadaire automatique}
+(chaque lundi matin), déclenchée par un scheduler Databricks. Un mécanisme
+de \textbf{\small relance automatique} (\textit{retry}) est configuré sur chaque
+job en cas d'échec, avec notification par email aux responsables techniques.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/databricks_jobs.png}
+  \caption{Tableau de bord des jobs Databrick}
+  \label{fig:databricks_jobs}
+\end{figure}
+
+\paragraph{}
+Le monitoring s'appuie sur les métriques natives de Databricks~:
+durée d'exécution par task, volume de données traitées, nombre de lignes
+écrites par couche et alertes en cas d'anomalie. Ces métriques permettent
+de détecter une dérive de la qualité des données entre deux exécutions
+successives.
+
+% ──────────────────────────────────────────────────────────
+\section{Modélisation des Données et Visualisation Power BI}
+
+% ────────────────────────────────
+\subsection{Modèle de Données Power BI (Star Schema)}
+
+\paragraph{}
+Le modèle de données Power BI repose sur un \textbf{\small schéma en étoile}
+(\textit{star schema}), centré sur la table de faits des vibrations et
+reliée à plusieurs tables de dimension. Ce modèle optimise les performances
+de requêtage DAX et simplifie la création des mesures pour les utilisateurs
+non techniques.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/modele_powerbi.png}
+  \caption{ Modèle de données Power BI, Schéma en étoile}
+  \label{fig:schema_etoile}
+\end{figure}
+
+
+
+% ────────────────────────────────
+\subsection{Mesures DAX et Indicateurs Clés}
+\label{subsec:dax}
+
+\paragraph{}
+La couche de calcul du tableau de bord repose sur une \textbf{\small stratégie
+hybride} combinant deux niveaux de traitement complémentaires~: des mesures
+\textbf{\small pré-calculées dans Databricks} (couche Gold) pour les agrégations
+lourdes nécessitant la puissance du calcul distribué, et des mesures
+\textbf{\small DAX dynamiques dans Power BI} pour les interactions temps réel
+avec les filtres utilisateurs.
+
+\subsubsection{Mesures Calculées dans Databricks (Couche Gold)}
+
+\paragraph{}
+Afin d'accélérer les temps de réponse du tableau de bord et d'éviter de
+surcharger Power BI par des calculs complexes, les indicateurs suivants
+sont calculés en amont dans la couche Gold par des notebooks PySpark~:
+
+
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\textwidth]{images/mesure_databricks.png}
+  \caption{Mesures calculé dans Databricks}
+  \label{fig:mesures_dqtqbricks}
+\end{figure}
+
+\subsubsection{Mesures DAX dans Power BI}
+
+\paragraph{}
+Les mesures DAX opèrent sur les données Gold déjà agrégées par Databricks,
+offrant une réactivité maximale aux interactions utilisateurs. Les mesures
+clés développées sont~:
+
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\textwidth]{images/mesures_DAX.png}
+  \caption{Mesures DAX PowerBI}
+  \label{fig:mesures_dax}
+\end{figure}
+
+\paragraph{}
+Le recours à des \textbf{\small mesures DAX générant du HTML} permet de dépasser
+les limites des visuels natifs Power BI~: le scatter plot sigma avec zones
+de classification et le rapport de qualité tabulaire avec code couleur
+dynamique ne sont pas réalisables nativement en DAX standard.
+
+% ────────────────────────────────
+\subsection{Tableaux de Bord et Résultats}
+\label{subsec:dashboards}
+
+\paragraph{}
+Le tableau de bord \textbf{\small \textit{NVH Wheel Database Benchmarking
+Stellantis vs Competitors}} est organisé en \textbf{\small cinq pages thématiques},
+accessibles depuis une barre de navigation commune. Chaque page répond
+à un besoin métier spécifique du département NVHI.
+
+\subsubsection{Page 1 : Home (Accueil)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{images/dsh_home.png}
+  \caption{Dashboard Power BI : Page \textit{Home}}
+  \label{fig:dash_home}
+\end{figure}
+
+\paragraph{}
+La page d'accueil constitue le \textbf{\small hub de navigation} du tableau de bord.
+Elle présente une interface graphique immersive aux couleurs Stellantis,
+articulée autour d'un visuel central dynamique mettant en évidence les
+quatre domaines d'analyse disponibles~: \textit{Wheel Modal Behavior},
+\textit{Wheel Forced Response}, \textit{Wheel Sigma Parameter} et
+\textit{Data Quality}.
+
+\subsubsection{Page 2 : Wheel Modal Behavior}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{images/dash_modal_behavior.png}
+  \caption{Dashboard Power BI : Page \textit{Wheel Modal Behavior}}
+  \label{fig:dash_modal}
+\end{figure}
+
+\paragraph{}
+Cette page est dédiée à l'\textbf{\small analyse du comportement modal des roues}~:
+fréquences propres et formes de déformation (Ovalization, Ovalization\_45,
+basculement, pompage). Elle intègre des filtres dynamiques (wheel name,
+matériau, masse, inertie Ixx, largeur, diamètre) et un tableau matriciel
+structuré par mode, affichant pour chaque roue la photo, la simulation GIF
+et la fréquence (Hz). Les données brutes en bas identifient clairement
+l'origine (STELLANTIS en bleu, COMPETITOR en vert).
+
+\subsubsection{Page 3 : Wheel Forced Response}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{images/dash_forced_response.png}
+  \caption{Dashboard Power BI : Page \textit{Wheel Forced Response}}
+  \label{fig:dash_forced}
+\end{figure}
+
+\paragraph{}
+La page \textit{Wheel Forced Response} analyse le comportement des roues
+soumises à des \textbf{\small chargements forcés extérieurs} (\textit{Force\_Fz},
+\textit{Moment\_Mx}), reproduisant les conditions réelles de sollicitation
+en roulage. La sélection multiple de roues permet de comparer
+simultanément plusieurs roues Stellantis et concurrentes (ex.~: BMW iX3
+RWD Impressive 2021 vs XDrive40i 2021) sur les mêmes critères de charge.
+
+\subsubsection{Page 4 : Wheel Sigma Parameter}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{images/dash_sigma.png}
+  \caption{Dashboard Power BI : Page \textit{Wheel Sigma Parameter}}
+  \label{fig:dash_sigma}
+\end{figure}
+
+\paragraph{}
+La page \textit{Wheel Sigma Parameter} constitue la page de
+\textbf{\small benchmarking stratégique}. Elle est articulée autour du
+scatter plot interactif généré par \texttt{HTML\_SigmaMap\_Pro},
+positionnant chaque roue dans l'espace \textit{K\_RX} (kN.m/deg)
+vs \textit{Y\_CE} (mm)~:
+
+\begin{bolditem}
+  \item \textbf{Zones de classement~:} \textit{Entry} (rouge-orange),
+        \textit{Good} (jaune-vert) et \textit{Premium} (vert-bleu)~;
+        règle «~Lower is better~» pour le sigma.
+  \item \textbf{Marqueurs~:} losanges bleus (◆) pour Stellantis,
+        cercles verts (●) pour les concurrents.
+  \item \textbf{Exemple~:} la roue Stellantis \textit{\_NVH19\_Tole
+        style Aluminium\_17P} (sigma~=~11.75, zone \textit{Poor})
+        identifie clairement un axe d'amélioration face au concurrent
+        \textit{BMW iX3 RWD Impressive 2021} (sigma~=~5.94,
+        zone \textit{Premium}).
+\end{bolditem}
+
+\subsubsection{Page 5 : Data Quality et Gouvernance des Données}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{images/dash_data_quality.png}
+  \caption{Dashboard Power BI : Page \textit{Data Quality}}
+  \label{fig:dash_dq}
+\end{figure}
+
+\paragraph{}
+La page \textit{Data Quality} est la \textbf{\small concrétisation opérationnelle
+de la démarche de gouvernance des données} présentée au
+chapitre~2 . Elle implémente directement
+quatre des dix piliers de gouvernance~:
+
+\begin{abclist}
+  \item \textbf{Qualité des données (pilier~1)~:}
+        taux de valeurs manquantes par variable ~;
+        les KPIs KPI en haut de page synthétisent les lacunes~:
+        \textit{Unknown Picture} (68.81\% : CRITICAL),
+        \textit{Unknown wheel width} (67.43\% : CRITICAL),
+        \textit{Unknown wheel diameter} (30.28\% : HIGH),
+
+
+  \item \textbf{Gestion des métadonnées (pilier~4)~:}
+        le graphe en barres «~\textit{Data Quality  Missing Values}~»
+        classe les variables par catégorie (\textit{Media},
+        \textit{Geometry}, \textit{NVH}) et par sévérité
+        (OK~$<$~5\%, LOW~5--20\%, HIGH~20--50\%, CRITICAL~$>$~50\%),
+        avec une complétude globale de \textbf{67\%} (AVG COMPLETENESS).
+
+  \item \textbf{Traçabilité et auditabilité (pilier~6)~:}
+        la page est segmentée par origine (\textb{\small COMPETITOR} /
+        \textbf{STELLANTIS}) via deux onglets distincts, permettant
+        d'auditer séparément la qualité A2MAC1 vs R22.
+
+  \item \textbf{Amélioration continue (pilier~10)~:}
+        les indicateurs sont recalculés à chaque exécution hebdomadaire
+        du pipeline Databricks, fournissant une mesure objective de
+        l'évolution de la qualité entre deux cycles d'ingestion.
+        Le score de 67\% constitue la métrique de référence pour
+        guider les actions correctives de l'équipe NVHI.
+\end{abclist}
+
+% ────────────────────────────────
+\subsection{Sécurité des Données~: Row-Level Security}
+
+\paragraph{}
+Le contrôle des accès aux données dans Power BI est assuré par le
+\textbf{\small Row-Level Security} (RLS), configuré selon les rôles définis
+pour le département NVHI~:
+
+\begin{bolditem}
+  \item \textbf{Rôle Ingénieur NVHI~:} accès aux données de toutes
+        les roues Stellantis et aux données concurrentes non confidentielles.
+  \item \textbf{Rôle Manager~:} accès complet, incluant les comparaisons
+        stratégiques et les données A2MAC1 détaillées.
+  \item \textbf{Rôle Invité~:} accès aux seuls indicateurs agrégés et
+        anonymisés, sans données individuelles de roues.
+\end{bolditem}
+
+\paragraph{}
+L'authentification est déléguée à \textbf{\small Microsoft Entra ID}~: les
+utilisateurs se connectent avec leurs identifiants Azure AD, et Power BI
+Service applique automatiquement le filtre RLS correspondant à leur rôle,
+sans intervention manuelle.
+
+% ────────────────────────────────────────────────
+\section{Conclusion}
+
+\paragraph{}
+Ce chapitre a présenté l'architecture complète et l'implémentation concrète
+de la plateforme décisionnelle NVHI. Le pipeline ETL, structuré en deux
+phases (prototype local puis production cloud sur Azure Databricks), assure
+une progression rigoureuse des données depuis les sources brutes vers des
+tables Gold analytiques, en garantissant traçabilité ACID, gouvernance par
+Microsoft Entra ID et Row-Level Security.
+
+\paragraph{}
+Les tableaux de bord Power BI, organisés en quatre pages thématiques,
+répondent directement aux besoins métier du département~: vue d'ensemble,
+analyse fréquentielle, benchmarking concurrentiel et visualisation des simulations GIF.
+

@@ -1,0 +1,35 @@
+stage_transitions:
+  none_to_staging:
+    gate_criteria:
+      wape_threshold: 0.08
+      anomaly_f1_no_regression: true
+      latency_p99_ms: 200
+    auto_approve: false
+    required_reviewer_roles:
+      - "ml_engineer"
+
+  staging_to_production:
+    gate_criteria:
+      shadow_wape_delta_pct: 2.0
+      latency_p99_ms: 50
+      shadow_duration_hours: 168
+      shadow_traffic_pct: 20
+    auto_approve: false
+    required_reviewer_roles:
+      - "ml_engineer"
+      - "sre"
+
+  production_to_archived:
+    gate_criteria:
+      drift_consecutive_days: 3
+      drift_score_threshold: 0.15
+    auto_approve: true
+    archive_retention_days: 90
+
+model_naming_convention: "{model_type}:{version}"
+max_staging_duration_days: 14
+alert_on_staging_expiry: true
+
+rollback:
+  auto_rollback_on_failure: false
+  max_rollback_versions: 3

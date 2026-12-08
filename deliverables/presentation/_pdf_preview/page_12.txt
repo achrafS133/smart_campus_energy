@@ -1,0 +1,28 @@
+RandomForest
+ﺷﺠ250ﻣﺘﻮﺳﻂ
+(.% 2,21)
+ExtraTrees
+ﻛﻐﺎﺑﺔﻟﻜﻦﻋﺘﺒﺎﺕ
+ﻣﻮﺟﻮﺩﻓﻲﺍﻟﺼﻮﺭ
+HistGBM
+ostingRegressor
+60 R2 ،% 2,077
+XGBoost
+400)ﺗﻌﺰﻳﺰﻣﻨﻈﱠﻢ
+ﻭﺣﺰWAPEﻷﺟﻞ
+)ﺍﻹﻧﺘﺎLightGBM
+ﺗﻌﺰﻳﺰﻣﺪﺭّﺝﺑﻨﻤﻮ
+×ﺍﻟﺸCDDﻳﻠﺘﻘﻂ
+CatBoost
+ﻟﻴﺲﺿﻤﻦﺍﻟﺜﻤ
+MLOpsﻭﺍﻟﺘﻌﺒﺌﺔ
+Forest Isolation
+→RobustScaler
+NXﻋﻼﻣﺔ.ﺗﺼﺪﻳﺮ
+ﺍﻷﻗﻄﺎﺏ )ﺧﺎﺭﺝﺍﻟ
+ﻣﻨﻔﺼﻞXGBoost
+BMﻟﻤﺎﺫﺍ11.3
+77ﻋﻨﺪExtraTrees
+ms. ∼2ﻭDocker،
+»ﺍﻟﻤﺼﻔ.12
+ﻟﻴﺴﺖﻫﻨﺎﻙﻣﺼﻔﻮﻓ

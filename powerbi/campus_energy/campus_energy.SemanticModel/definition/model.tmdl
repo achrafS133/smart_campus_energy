@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["mlflow_experiments","mlflow_runs","mlflow_run_metrics","model_metrics_summary","um6p_model_comparison","drift_features","um6p_gold_sample","api_prometheus_metrics"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table mlflow_experiments
+ref table mlflow_runs
+ref table mlflow_run_metrics
+ref table model_metrics_summary
+ref table um6p_model_comparison
+ref table drift_features
+ref table um6p_gold_sample
+ref table api_prometheus_metrics
+ref table KPIs
+
+ref cultureInfo en-US
+

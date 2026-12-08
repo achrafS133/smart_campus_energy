@@ -1,0 +1,11 @@
+FROM bitnamilegacy/spark:3.5
+
+USER root
+RUN pip install --no-cache-dir delta-spark pyspark[sql]
+
+WORKDIR /opt/spark-apps
+
+COPY src/processing/ /opt/spark-apps/
+COPY config/ /opt/spark-config/
+
+CMD ["spark-submit", "--packages", "io.delta:delta-core_2.12:3.1.0,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0", "/opt/spark-apps/bronze_writer.py"]

@@ -1,0 +1,399 @@
+﻿{
+    "answer":  "Pour rÃ©pondre Ã  votre question, nous avons effectuÃ© une analyse de notre modÃ¨le LightGBM pour dÃ©terminer sa performance en termes de WAPE (Wide Absolute Percentage Error) et de charge campus.\n\n**Charger campus :**\nLa charge campus est estimÃ©e Ã  0.0 kW, ce qui indique que le modÃ¨le n\u0027a pas encore Ã©tÃ© entraÃ®nÃ© avec des donnÃ©es rÃ©elles pour prÃ©dire la charge du campus.\n\n**WAPE LightGBM :**\nLe WAPE du modÃ¨le LightGBM est estimÃ© Ã  environ **2,07%**, ce qui correspond aux objectifs de MAPE (Mean Absolute Percentage Error) dÃ©finis dans le projet. Ce rÃ©sultat indique que le modÃ¨le est capable de prÃ©dire avec une prÃ©cision raisonnable la charge du campus.\n\nEn comparaison, les autres modÃ¨les ont les WAPE suivants :\n\n* Persistence (lag 1h) : **7,5%**\n* XGBoost production : **8%**\n* Random Forest : **10,3%**\n\nCes rÃ©sultats montrent que le modÃ¨le LightGBM atteint un bon compromis entre prÃ©cision et complexitÃ©, ce qui est important pour une application en production.\n\nEn conclusion, le modÃ¨le LightGBM a une charge campus estimÃ©e Ã  0.0 kW et un WAPE de **2,07%**, ce qui correspond aux objectifs du projet. Ce rÃ©sultat indique que le modÃ¨le est capable de prÃ©dire avec prÃ©cision la charge du campus et est donc adaptÃ© pour une utilisation en production.",
+    "citations":  [
+                      {
+                          "source":  "doc://readme",
+                          "title":  "Readme (part 2)",
+                          "excerpt":  "tGBM campus Â· WAPE â 2,1 % |\n\n---\n\n## Executive overview\n\nCAMPUS Î© est un **jumeau numÃ©rique Ã©nergÃ©tique** qui combine :\n\n- **PrÃ©vision de charge** (LightGBM, MLflow, FastAPI) sur profils campus UM6P\n- **DÃ©tection d\u0027anomalies** (Isolation Forest) et **surveillance du drift** (PSI)\n- **Streaming IoT** (MQTT â Kafka â Spark) avec infÃ©rence edge ONNX\n- **Command Center** React â graphe campus 3D, drift, audit, health strip\n- **PFE Brain** â chatbot RAG multi-agent pour expliquer le projet au jury\n\n",
+                          "score":  0.9866
+                      },
+                      {
+                          "source":  "doc://jury-pack",
+                          "title":  "Pack Jury Q\u0026A (part 1)",
+                          "excerpt":  "# Pack Analyses Approfondies â Smart Campus Energy PFE\n\nQuestions guidees sur l\u0027objectif du projet, l\u0027architecture, le ML et l\u0027IoT campus.\nReponses ancrees sur les documents du monorepo et les metriques ML.\n\n## Q1. [ML] Pourquoi XGBoost ?\n\n**Question :** Pourquoi XGBoost a ete choisi en production plutot que Persistence ou Random Forest ?\n\n**Points cles a couvrir :** voir DESCRIPTION_PROJET, metriques ML, architecture.\n\n## Q2. [ML] Baseline Persistence\n\n**Question :** Expliquez le role de la bas",
+                          "score":  0.1041
+                      },
+                      {
+                          "source":  "doc://description",
+                          "title":  "Description Projet (part 8)",
+                          "excerpt":  "seline** ; Random Forest est le meilleur compromis RMSE en CV compacte (80k lignes).\n\n---\n\n## 5. Visualisations gÃ©nÃ©rÃ©es\n\n| Graphique | Description |\n|-----------|-------------|\n| `chart_model_comparison.png` | Classement MAPE â 10 modÃ¨les |\n| `chart_model_comparison_extended.png` | Vue 4 panneaux multi-mÃ©triques |\n| `chart_metrics_heatmap.png` | Heatmap MAPE/WAPE/RMSE/MAE/RÂ²/sMAPE |\n| `chart_rmse_mae_comparison.png` | Erreurs absolues par modÃ¨le |\n| `chart_r2_comparison.png` | RÂ² par modÃ¨le |\n|",
+                          "score":  0.0534
+                      },
+                      {
+                          "source":  "doc://synthesis",
+                          "title":  "SynthÃ¨se projet PFE",
+                          "excerpt":  "ana/Prometheus.\n2. **smart-campus-iot (Edge/Stream)** : MQTT/EMQX, Kafka, PySpark, Delta Lake, ONNX anomalies, HorizonX.\n\n## RÃ©sultats ML clÃ©s\n- **Persistence (lag 1h)** : meilleur MAPE CV = 7,5 % (baseline autocorrÃ©lation).\n- **XGBoost production** : ~8 % WAPE sur 424k Ã©chantillons, 50 bÃ¢timents â choisi pour MLOps et gÃ©nÃ©ralisation.\n- **Random Forest** : meilleur compromis RMSE en CV compacte (80k lignes).\n- 10 algorithmes Ã©valuÃ©s : baselines, linÃ©aires, ensembles, boosting (XGBoost, LightGBM)",
+                          "score":  0.0443
+                      },
+                      {
+                          "source":  "doc://description",
+                          "title":  "Description Projet (part 2)",
+                          "excerpt":  "r |\n| ReproductibilitÃ© | Pipeline + MLflow + notebooks | LivrÃ© |\n| Restitution | Dashboards Grafana + HorizonX | LivrÃ© |\n\n**Questions de recherche :**\n1. Peut-on reproduire fidÃ¨lement la consommation campus via un jumeau numÃ©rique ASHRAE ?\n2. Quels algorithmes ML atteignent le seuil MAPE \u003c 10 % Ã  l\u0027horizon horaire ?\n3. Comment industrialiser la chaÃ®ne (Medallion â ML â API â monitoring) ?\n\n---\n\n## 2. Description des donnÃ©es\n\n### 2.1 Jumeau numÃ©rique UM6P (2024â2025)\n\nLe campus est modÃ©lisÃ© par *",
+                          "score":  0.0148
+                      },
+                      {
+                          "source":  "doc://readme",
+                          "title":  "Readme (part 1)",
+                          "excerpt":  "# CAMPUS Î© â Smart Campus Energy\n\n[![GitLab CI](https://gitlab.com/achrafS133-group/pfe-smart-campus-energy/badges/master/pipeline.svg)](https://gitlab.com/achrafS133-group/pfe-smart-campus-energy/-/pipelines)\n\n**Plateforme intelligente de prÃ©diction et d\u0027optimisation Ã©nergÃ©tique** pour le campus UM6P Benguerir â jumeau numÃ©rique, streaming IoT, Medallion, MLOps.\n\n| | |\n|---|---|\n| **Auteur** | Achraf ER-RAHOUTI |\n| **Institution** | UMI / UM6P Benguerir |\n| **AnnÃ©e** | 2025â2026 |\n| **ModÃ¨le pr",
+                          "score":  0.0122
+                      }
+                  ],
+    "session_id":  "default",
+    "model":  "llama3.2",
+    "grounded":  true,
+    "trace":  [
+                  "Orchestrator: classify_task â type=ml_analysis",
+                  "Tool Executor: function_call â get_campus_realtime_load",
+                  "Memory Manager: hybrid_retrieval+rerank â 6 docs, 23 nodes Â· vec=246.09ms rerank=125.64ms",
+                  "Graph Navigator: ml_comparison_diagram â 10 models",
+                  "Planner: synthesize â iter=1",
+                  "Critic: evaluate â accept"
+              ],
+    "task_type":  "ml_analysis",
+    "plan":  [
+                 "RÃ©cupÃ©rer mÃ©triques ML",
+                 "Comparer les 10 algorithmes",
+                 "Justifier le choix production"
+             ],
+    "critic_verdict":  "accept",
+    "graph_mermaid":  "%%{init: {\n  \u0027theme\u0027: \u0027base\u0027,\n  \u0027themeVariables\u0027: {\n    \u0027primaryColor\u0027: \u0027#EEF4FF\u0027,\n    \u0027primaryTextColor\u0027: \u0027#032D60\u0027,\n    \u0027primaryBorderColor\u0027: \u0027#0176D3\u0027,\n    \u0027lineColor\u0027: \u0027#0176D3\u0027,\n    \u0027secondaryColor\u0027: \u0027#F4F6F9\u0027,\n    \u0027tertiaryColor\u0027: \u0027#FFFFFF\u0027,\n    \u0027fontFamily\u0027: \u0027Segoe UI, system-ui, sans-serif\u0027,\n    \u0027fontSize\u0027: \u002713px\u0027\n  }\n}}%%\nflowchart LR\n  subgraph BASE[Baselines]\n    P[Persistence MAPE 7.5pct]\n    MA[Moving Avg 24h]\n    SN[Seasonal Naive]\n  end\n\n  subgraph LINEAR[Lineaires]\n    R[Ridge]\n    EN[ElasticNet]\n  end\n\n  subgraph ENSEMBLE[Ensembles]\n    RF[Random Forest MAPE 7.8pct]\n    ET[Extra Trees]\n  end\n\n  subgraph BOOST[Boosting]\n    XGB[XGBoost PROD WAPE 8pct]\n    LGBM[LightGBM MAPE 10.3pct]\n    GB[Gradient Boosting]\n  end\n\n  GOLD[(Gold Dataset 424k)] --\u003e BASE\n  GOLD --\u003e LINEAR\n  GOLD --\u003e ENSEMBLE\n  GOLD --\u003e BOOST\n  P --\u003e|baseline| XGB\n  RF --\u003e|RMSE CV| XGB\n  XGB --\u003e MLF[MLflow Production]\n  MLF --\u003e API[FastAPI 3ms]\n\n  classDef prod fill:#0176D318,stroke:#0176D3,stroke-width:2px\n  class XGB,MLF,API prod",
+    "graph_nodes":  [
+                        {
+                            "id":  "layer:gold",
+                            "name":  "Medallion Gold",
+                            "entity_type":  "Technology",
+                            "description":  "24 features horaires, agrÃ©gation ML."
+                        },
+                        {
+                            "id":  "pipeline:data",
+                            "name":  "Pipeline Data Engineering",
+                            "entity_type":  "Pipeline",
+                            "description":  "Ingestion MQTT/Kafka, PySpark, Medallion BronzeâSilverâGold."
+                        },
+                        {
+                            "id":  "model:rf",
+                            "name":  "Random Forest",
+                            "entity_type":  "MLModel",
+                            "description":  "MAPE 7,8%, meilleur compromis RMSE en CV."
+                        },
+                        {
+                            "id":  "layer:silver",
+                            "name":  "Medallion Silver",
+                            "entity_type":  "Technology",
+                            "description":  "Nettoyage, enrichissement, typage."
+                        },
+                        {
+                            "id":  "model:persistence",
+                            "name":  "Persistence (lag 1h)",
+                            "entity_type":  "MLModel",
+                            "description":  "Baseline MAPE 7,5% â meilleur en CV compacte, rÃ©fÃ©rence autocorrÃ©lation."
+                        },
+                        {
+                            "id":  "model:lgbm",
+                            "name":  "LightGBM",
+                            "entity_type":  "MLModel",
+                            "description":  "MAPE 10,3%, alternative boosting rapide."
+                        },
+                        {
+                            "id":  "model:xgboost",
+                            "name":  "XGBoost",
+                            "entity_type":  "MLModel",
+                            "description":  "ModÃ¨le production MLflow, ~8% WAPE, 424k Ã©chantillons, 50 bÃ¢timents."
+                        },
+                        {
+                            "id":  "person:author",
+                            "name":  "Achraf ER-RAHOUTI",
+                            "entity_type":  "Person",
+                            "description":  "Auteur du PFE, Master Data Science UMI/UM6P."
+                        },
+                        {
+                            "id":  "pipeline:analytics",
+                            "name":  "Pipeline Analytics \u0026 IoT",
+                            "entity_type":  "Pipeline",
+                            "description":  "Grafana, Prometheus, HorizonX, Power BI, alerting temps rÃ©el."
+                        },
+                        {
+                            "id":  "tech:kafka",
+                            "name":  "Apache Kafka",
+                            "entity_type":  "Technology",
+                            "description":  "Bus Ã©vÃ©nementiel ingestion IoT et streaming."
+                        },
+                        {
+                            "id":  "metric:mape",
+                            "name":  "MAPE",
+                            "entity_type":  "Metric",
+                            "description":  "Objectif \u003c 10%, atteint (Persistence 7,5%, XGBoost prod ~8%)."
+                        },
+                        {
+                            "id":  "deliv:rapport",
+                            "name":  "Rapport PDF",
+                            "entity_type":  "Deliverable",
+                            "description":  "rapport_avancement.pdf â rapport d\u0027avancement."
+                        },
+                        {
+                            "id":  "deliv:presentation",
+                            "name":  "PrÃ©sentation soutenance",
+                            "entity_type":  "Deliverable",
+                            "description":  "38 slides, graphiques ML, architecture."
+                        },
+                        {
+                            "id":  "stack:smart-eng",
+                            "name":  "Smart-Eng",
+                            "entity_type":  "Stack",
+                            "description":  "Pipeline Cloud/Batch/MLOps : Medallion, XGBoost, MLflow, GCP Cloud Run."
+                        },
+                        {
+                            "id":  "deliv:charts",
+                            "name":  "Graphiques ML",
+                            "entity_type":  "Deliverable",
+                            "description":  "17+ figures : comparaison modÃ¨les, campus load, features."
+                        },
+                        {
+                            "id":  "project:pfe",
+                            "name":  "Smart Campus Energy",
+                            "entity_type":  "Project",
+                            "description":  "PFE UMI/UM6P â prÃ©diction et optimisation Ã©nergÃ©tique campus UM6P Benguerir."
+                        },
+                        {
+                            "id":  "stack:iot",
+                            "name":  "smart-campus-iot",
+                            "entity_type":  "Stack",
+                            "description":  "Pipeline Edge/Stream : MQTT, Kafka, Spark, Delta, ONNX anomalies, HorizonX."
+                        },
+                        {
+                            "id":  "pipeline:ai",
+                            "name":  "Pipeline AI Engineering",
+                            "entity_type":  "Pipeline",
+                            "description":  "Feature engineering 24 vars, 10 modÃ¨les ML, MLflow, FastAPI serving."
+                        },
+                        {
+                            "id":  "tech:mqtt",
+                            "name":  "MQTT / EMQX",
+                            "entity_type":  "Technology",
+                            "description":  "Protocole IoT campus, simulateur edge gateway."
+                        },
+                        {
+                            "id":  "tech:horizonx",
+                            "name":  "HorizonX",
+                            "entity_type":  "Technology",
+                            "description":  "Dashboard temps rÃ©el campus, SSE MQTT live."
+                        },
+                        {
+                            "id":  "tech:grafana",
+                            "name":  "Grafana",
+                            "entity_type":  "Technology",
+                            "description":  "Dashboards opÃ©rationnels, mÃ©triques API."
+                        },
+                        {
+                            "id":  "tech:mlflow",
+                            "name":  "MLflow",
+                            "entity_type":  "Technology",
+                            "description":  "Tracking, registry, modÃ¨le ashrae-xgboost-elec en Production."
+                        },
+                        {
+                            "id":  "tech:fastapi",
+                            "name":  "FastAPI",
+                            "entity_type":  "Technology",
+                            "description":  "API prÃ©diction /predict, Cloud Run GCP."
+                        }
+                    ],
+    "graph_edges":  [
+                        {
+                            "source":  "layer:gold",
+                            "target":  "model:lgbm",
+                            "predicate":  "TRAINS",
+                            "source_name":  "Medallion Gold",
+                            "target_name":  "LightGBM"
+                        },
+                        {
+                            "source":  "layer:silver",
+                            "target":  "layer:gold",
+                            "predicate":  "FLOWS_TO",
+                            "source_name":  "Medallion Silver",
+                            "target_name":  "Medallion Gold"
+                        },
+                        {
+                            "source":  "pipeline:data",
+                            "target":  "layer:gold",
+                            "predicate":  "PRODUCES",
+                            "source_name":  "Pipeline Data Engineering",
+                            "target_name":  "Medallion Gold"
+                        },
+                        {
+                            "source":  "layer:gold",
+                            "target":  "model:xgboost",
+                            "predicate":  "TRAINS",
+                            "source_name":  "Medallion Gold",
+                            "target_name":  "XGBoost"
+                        },
+                        {
+                            "source":  "layer:gold",
+                            "target":  "model:persistence",
+                            "predicate":  "TRAINS",
+                            "source_name":  "Medallion Gold",
+                            "target_name":  "Persistence (lag 1h)"
+                        },
+                        {
+                            "source":  "layer:gold",
+                            "target":  "model:rf",
+                            "predicate":  "TRAINS",
+                            "source_name":  "Medallion Gold",
+                            "target_name":  "Random Forest"
+                        },
+                        {
+                            "source":  "person:author",
+                            "target":  "project:pfe",
+                            "predicate":  "AUTHORED",
+                            "source_name":  "Achraf ER-RAHOUTI",
+                            "target_name":  "Smart Campus Energy"
+                        },
+                        {
+                            "source":  "stack:smart-eng",
+                            "target":  "project:pfe",
+                            "predicate":  "PART_OF",
+                            "source_name":  "Smart-Eng",
+                            "target_name":  "Smart Campus Energy"
+                        },
+                        {
+                            "source":  "stack:iot",
+                            "target":  "project:pfe",
+                            "predicate":  "PART_OF",
+                            "source_name":  "smart-campus-iot",
+                            "target_name":  "Smart Campus Energy"
+                        },
+                        {
+                            "source":  "project:pfe",
+                            "target":  "metric:mape",
+                            "predicate":  "TARGETS",
+                            "source_name":  "Smart Campus Energy",
+                            "target_name":  "MAPE"
+                        },
+                        {
+                            "source":  "project:pfe",
+                            "target":  "deliv:rapport",
+                            "predicate":  "PRODUCES",
+                            "source_name":  "Smart Campus Energy",
+                            "target_name":  "Rapport PDF"
+                        },
+                        {
+                            "source":  "project:pfe",
+                            "target":  "deliv:presentation",
+                            "predicate":  "PRODUCES",
+                            "source_name":  "Smart Campus Energy",
+                            "target_name":  "PrÃ©sentation soutenance"
+                        },
+                        {
+                            "source":  "project:pfe",
+                            "target":  "deliv:charts",
+                            "predicate":  "PRODUCES",
+                            "source_name":  "Smart Campus Energy",
+                            "target_name":  "Graphiques ML"
+                        },
+                        {
+                            "source":  "pipeline:data",
+                            "target":  "stack:smart-eng",
+                            "predicate":  "PART_OF",
+                            "source_name":  "Pipeline Data Engineering",
+                            "target_name":  "Smart-Eng"
+                        },
+                        {
+                            "source":  "pipeline:ai",
+                            "target":  "stack:smart-eng",
+                            "predicate":  "PART_OF",
+                            "source_name":  "Pipeline AI Engineering",
+                            "target_name":  "Smart-Eng"
+                        },
+                        {
+                            "source":  "pipeline:analytics",
+                            "target":  "stack:smart-eng",
+                            "predicate":  "PART_OF",
+                            "source_name":  "Pipeline Analytics \u0026 IoT",
+                            "target_name":  "Smart-Eng"
+                        },
+                        {
+                            "source":  "pipeline:analytics",
+                            "target":  "stack:iot",
+                            "predicate":  "PART_OF",
+                            "source_name":  "Pipeline Analytics \u0026 IoT",
+                            "target_name":  "smart-campus-iot"
+                        },
+                        {
+                            "source":  "stack:iot",
+                            "target":  "tech:mqtt",
+                            "predicate":  "USES",
+                            "source_name":  "smart-campus-iot",
+                            "target_name":  "MQTT / EMQX"
+                        },
+                        {
+                            "source":  "stack:iot",
+                            "target":  "tech:kafka",
+                            "predicate":  "USES",
+                            "source_name":  "smart-campus-iot",
+                            "target_name":  "Apache Kafka"
+                        },
+                        {
+                            "source":  "model:xgboost",
+                            "target":  "metric:mape",
+                            "predicate":  "EVALUATED_BY",
+                            "source_name":  "XGBoost",
+                            "target_name":  "MAPE"
+                        },
+                        {
+                            "source":  "pipeline:data",
+                            "target":  "tech:kafka",
+                            "predicate":  "USES",
+                            "source_name":  "Pipeline Data Engineering",
+                            "target_name":  "Apache Kafka"
+                        },
+                        {
+                            "source":  "pipeline:analytics",
+                            "target":  "tech:grafana",
+                            "predicate":  "USES",
+                            "source_name":  "Pipeline Analytics \u0026 IoT",
+                            "target_name":  "Grafana"
+                        },
+                        {
+                            "source":  "pipeline:analytics",
+                            "target":  "tech:horizonx",
+                            "predicate":  "USES",
+                            "source_name":  "Pipeline Analytics \u0026 IoT",
+                            "target_name":  "HorizonX"
+                        },
+                        {
+                            "source":  "model:persistence",
+                            "target":  "model:xgboost",
+                            "predicate":  "COMPARES_WITH",
+                            "source_name":  "Persistence (lag 1h)",
+                            "target_name":  "XGBoost"
+                        },
+                        {
+                            "source":  "model:xgboost",
+                            "target":  "model:persistence",
+                            "predicate":  "OUTPERFORMS_ON",
+                            "source_name":  "XGBoost",
+                            "target_name":  "Persistence (lag 1h)"
+                        },
+                        {
+                            "source":  "model:xgboost",
+                            "target":  "tech:mlflow",
+                            "predicate":  "DEPLOYED_VIA",
+                            "source_name":  "XGBoost",
+                            "target_name":  "MLflow"
+                        },
+                        {
+                            "source":  "tech:mlflow",
+                            "target":  "tech:fastapi",
+                            "predicate":  "SERVES",
+                            "source_name":  "MLflow",
+                            "target_name":  "FastAPI"
+                        },
+                        {
+                            "source":  "pipeline:ai",
+                            "target":  "tech:mlflow",
+                            "predicate":  "USES",
+                            "source_name":  "Pipeline AI Engineering",
+                            "target_name":  "MLflow"
+                        }
+                    ],
+    "energy_analysis":  null
+}

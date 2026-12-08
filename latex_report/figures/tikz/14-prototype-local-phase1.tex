@@ -1,0 +1,76 @@
+% FIGURE 2.9 style — Architecture prototype local Phase 1 (CAMPUS Ω)
+% Sources → ETL → Visualisation (honnête : pas SharePoint/Azure)
+
+\def\phlogo#1#2{%
+  \IfFileExists{figures/logos/#1}%
+    {\includegraphics[height=0.55cm, keepaspectratio]{figures/logos/#1}}%
+    {\fcolorbox{umiblue!35}{umilight}{\scriptsize\strut #2}}%
+}
+
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+  vbox/.style={
+    rectangle, draw=black!55, line width=0.9pt, inner sep=6pt,
+    minimum width=2.6cm, align=center
+  },
+  vtitle/.style={font=\small\bfseries, anchor=north},
+  etl/.style={
+    rectangle, draw=black!55, line width=1.2pt, double, double distance=2pt,
+    inner sep=8pt
+  },
+  sub/.style={
+    rectangle, draw=umiblue!60, fill=umilight, rounded corners=2pt,
+    minimum width=3.4cm, minimum height=2.6cm, align=center
+  },
+  sublbl/.style={font=\scriptsize\bfseries, umiblue},
+  arr/.style={-{Stealth[length=3.5mm]}, umiblue!85, line width=1.4pt},
+  badge/.style={
+    rectangle, rounded corners=2pt, draw=umigreen!50, fill=umigreen!10,
+    font=\scriptsize, align=center, inner sep=3pt, minimum width=2.1cm
+  }
+]
+
+  % --- Data Sources -----------------------------------------------------------
+  \node[vbox, minimum height=5.2cm] (srcbox) at (0, 0) {};
+  \node[vtitle] at (srcbox.north) {Data Sources};
+  \node[badge] at (0, 1.0) {ASHRAE GEPIII\\jumeau campus};
+  \node at (0, 0.1) {\phlogo{python.png}{Python}};
+  \node[badge] at (0, -0.9) {Open-Meteo\\Benguerir};
+  \node at (0, -2.0) {\phlogo{mqtt.png}{MQTT}};
+
+  % --- ETL --------------------------------------------------------------------
+  \node[etl] (etlbox) at (5.8, 0) {};
+  \node[vtitle, umiblue] at ([yshift=4pt]etlbox.north) {ETL};
+  \node[font=\tiny, anchor=north east] at ([xshift=-4pt,yshift=4pt]etlbox.north east)
+    {Phase~1 · local};
+
+  \node[sub] (et) at (4.5, 0.2) {};
+  \node[sublbl] at ([yshift=8pt]et.north) {ET};
+  \node[font=\scriptsize\bfseries] at (4.5, 0.55) {Data Transformation};
+  \node at (4.5, -0.05) {\phlogo{spark.png}{Spark}};
+  \node at (3.85, -0.55) {\phlogo{kafka.png}{Kafka}};
+  \node at (5.15, -0.55) {\phlogo{python.png}{Py}};
+  \node[font=\tiny, text=black!65] at (4.5, -1.05) {\kw{workflow.py}};
+
+  \node[sub] (load) at (7.1, 0.2) {};
+  \node[sublbl] at ([yshift=8pt]load.north) {L};
+  \node[font=\scriptsize\bfseries] at (7.1, 0.55) {Data Storage};
+  \node at (7.1, -0.15) {\phlogo{minio.pdf}{MinIO}};
+  \node at (7.1, -0.75) {\phlogo{parquet.pdf}{Parquet}};
+  \node[font=\tiny, text=black!65] at (7.1, -1.15) {Gold · MLflow};
+
+  \draw[arr, line width=0.9pt] (et.east) -- (load.west);
+
+  % --- Data Visualisation -----------------------------------------------------
+  \node[vbox, minimum height=5.2cm] (vizbox) at (11.2, 0) {};
+  \node[vtitle] at (vizbox.north) {Data Visualisation};
+  \node at (11.2, 0.5) {\phlogo{powerbi.png}{Power BI}};
+  \node at (11.2, -0.6) {\phlogo{grafana.png}{Grafana}};
+  \node[badge, minimum width=2.3cm] at (11.2, -1.8)
+    {FastAPI\\serving :8000};
+
+  % --- Flux principal ---------------------------------------------------------
+  \draw[arr] (srcbox.east) -- (etlbox.west);
+  \draw[arr] (etlbox.east) -- (vizbox.west);
+
+\end{tikzpicture}}

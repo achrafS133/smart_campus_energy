@@ -1,0 +1,12 @@
+project: smart_campus_iot
+registry:
+  registry_type: file
+  # Relative to feature_repo cwd (Docker workdir /opt/feast/feature_repo).
+  path: data/registry.db
+provider: local
+online_store:
+  type: redis
+  connection_string: "redis:6379"
+offline_store:
+  type: file
+entity_key_serialization_version: 3

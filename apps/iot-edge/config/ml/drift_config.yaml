@@ -1,0 +1,70 @@
+drift_detection:
+  schedule_cron: "0 */6 * * *"
+  reference_dataset_path: "s3://smart-campus-delta/ml/training_datasets/reference_week.parquet"
+  comparison_window_hours: 168
+
+  methods:
+    - name: "kolmogorov_smirnov"
+      enabled: true
+      threshold_statistic: 0.15
+      features:
+        - "power_kw"
+        - "temperature_c"
+        - "occupancy_count"
+        - "co2_ppm"
+      description: "KS test for continuous feature distribution shift"
+
+    - name: "population_stability_index"
+      enabled: true
+      threshold_psi: 0.2
+      features:
+        - "power_kw"
+        - "temperature_c"
+        - "occupancy_count"
+      bins: 10
+      description: "PSI for gradual distribution drift over time"
+
+    - name: "concept_drift_ddm"
+      enabled: true
+      warning_level: 2.0
+      drift_level: 3.0
+      min_samples: 300
+      target_metric: "regression_error"
+      description: "DDM (Drift Detection Method) on prediction residuals"
+
+    - name: "missing_value_ratio"
+      enabled: true
+      threshold_ratio: 0.15
+      features:
+        - "all"
+      description: "Detect increased missing sensor data"
+
+  actions:
+    on_warning:
+      - log_event
+      - send_slack_notification
+      - increase_monitoring_frequency
+    on_drift:
+      - log_event
+      - send_pagerduty_alert
+      - trigger_retraining_pipeline
+      - fallback_to_schedule_mode
+    on_critical:
+      - log_event
+      - send_pagerduty_alert
+      - force_model_archive
+      - enable_safe_mode_all_actuators
+
+retraining:
+  trigger_automated: true
+  min_hours_between_retrains: 24
+  max_retrain_attempts_per_day: 2
+  data_lookback_days: 90
+  notification_channels:
+    - "slack:#ml-ops-alerts"
+    - "pagerduty:campus-iot-oncall"
+
+reporting:
+  generate_html_report: true
+  report_storage_path: "s3://smart-campus-delta/ml/drift_reports/"
+  keep_reports_days: 90

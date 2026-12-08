@@ -1,0 +1,79 @@
+% =============================================================================
+% RÉSUMÉ / ABSTRACT — pages iii–iv (numérotation romaine, front matter)
+% Page A : Résumé (français) · Page B : Abstract (anglais)
+% Style : titre centré um6pblue + trait bleu + corps 12pt justifié (comme 01/02)
+% =============================================================================
+
+% --- Page A : Résumé ---------------------------------------------------------
+\thispagestyle{plain}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[black!18, line width=0.4pt]
+    ([yshift=-8mm]current page.north west) -- ([yshift=-8mm]current page.north east);
+  \draw[black!18, line width=0.4pt]
+    ([yshift=12mm]current page.south west) -- ([yshift=12mm]current page.south east);
+\end{tikzpicture}
+
+\vspace*{0.8cm}
+
+\begin{center}
+  {\fontsize{18}{22}\selectfont\bfseries\color{um6pblue} Résumé\par}
+  \vspace{0.35em}%
+  {\color{um6pblue}\rule{5cm}{1.2pt}}%
+\end{center}
+
+\addcontentsline{toc}{chapter}{Résumé}
+\markboth{Résumé}{Résumé}
+
+\setlength{\parskip}{0.2em}
+
+Dans un contexte où les campus universitaires s'imposent comme laboratoires de la transition énergétique, la capacité à collecter, structurer, prédire et superviser la charge électrique constitue un levier opérationnel et scientifique majeur. À l'Université Mohammed~VI Polytechnique (UM6P) de Benguerir, la densification des usages numériques, les régimes d'occupation hétérogènes et la demande HVAC saisonnière engendrent une charge fortement dynamique.
+
+Cependant, les approches isolées~---~données fragmentées, absence de boucle MLOps fermée et restitution peu lisible pour les décideurs~---~peinent à convertir ce potentiel en action concrète.
+
+Afin de répondre à ces enjeux, ce projet de fin d'études --- réalisé au sein de l'équipe AIDA du Digital Ecosystem Office (DEO) de l'UM6P --- propose une plateforme d'analyse énergétique dynamique pour smart campus, basée sur un jumeau numérique et une chaîne MLOps de bout en bout. Les séries horaires de charge ont été collectées et assemblées par l'équipe AIDA (timeline campus \texttt{um6p\_hourly\_timeline.csv}, météorologie réelle de Benguerir)~; il ne s'agit pas de compteurs certifiés en direct. La solution développée enchaîne l'ingestion de données IoT en temps réel, un pipeline de traitement structuré en couches (architecture Medallion), l'entraînement comparatif de plusieurs familles de modèles de prédiction, ainsi qu'un système de détection d'anomalies et de suivi de la dérive des modèles. La plateforme intègre également un assistant conversationnel intelligent, basé sur une architecture multi-agents, permettant aux utilisateurs d'interroger les données énergétiques en langage naturel et d'obtenir des recommandations d'optimisation contextualisées.
+
+Le modèle retenu (LightGBM) atteint des performances élevées sur ce jumeau numérique, avec un taux d'erreur (WAPE) de 2,07\,\%, un RMSE de 6,53~kW et un coefficient de détermination ($R^{2}$) de 0,96. Le système de détection d'anomalies identifie environ 1\,\% des événements comme atypiques, garantissant une supervision fiable de la charge électrique simulée du campus.
+
+La plateforme démontre ainsi qu'un cycle MLOps reproductible et transparent peut soutenir la supervision énergétique d'un campus universitaire et ouvrir des perspectives concrètes d'optimisation opérationnelle.
+
+\Needspace{4\baselineskip}
+\noindent\textbf{Mots-clés~:} Jumeau numérique, MLOps, prévision énergétique, architecture Medallion, LightGBM, détection d'anomalies, Intelligence artificielle conversationnelle, Smart Campus.
+
+\newpage
+
+% --- Page B : Abstract -------------------------------------------------------
+\thispagestyle{plain}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[black!18, line width=0.4pt]
+    ([yshift=-8mm]current page.north west) -- ([yshift=-8mm]current page.north east);
+  \draw[black!18, line width=0.4pt]
+    ([yshift=12mm]current page.south west) -- ([yshift=12mm]current page.south east);
+\end{tikzpicture}
+
+\vspace*{0.8cm}
+
+\begin{center}
+  {\fontsize{18}{22}\selectfont\bfseries\color{um6pblue} Abstract\par}
+  \vspace{0.35em}%
+  {\color{um6pblue}\rule{5cm}{1.2pt}}%
+\end{center}
+
+\addcontentsline{toc}{chapter}{Abstract}
+\markboth{Abstract}{Abstract}
+
+In a context where university campuses act as living laboratories for the energy transition, the ability to collect, structure, forecast and supervise electrical load constitutes a major operational and scientific lever. At Mohammed~VI Polytechnic University (UM6P) in Benguerir, the densification of digital uses, heterogeneous occupancy regimes and seasonal HVAC demand produce a highly dynamic load.
+
+Yet isolated approaches~---~fragmented data, the absence of a closed MLOps loop and limited readability for decision-makers~---~fail to convert this potential into concrete action.
+
+To address these challenges, this final-year project --- carried out within the AIDA team of UM6P's Digital Ecosystem Office (DEO) --- introduces a dynamic energy analysis platform for the smart campus, built on a digital twin and an end-to-end MLOps chain. Hourly load time series were collected and assembled by the AIDA team (campus timeline \texttt{um6p\_hourly\_timeline.csv}, real Benguerir weather data); these are not live certified campus meters. The proposed solution combines real-time IoT data ingestion, a layered processing pipeline (Medallion architecture), comparative training of several predictive model families, along with an anomaly detection and model drift monitoring system. The platform also integrates an intelligent conversational assistant, based on a multi-agent architecture, allowing users to query energy data in natural language and obtain contextualized optimisation recommendations.
+
+The selected model (LightGBM) achieves strong performance on this digital twin, with a Weighted Absolute Percentage Error (WAPE) of 2.07\%, an RMSE of 6.53~kW and a coefficient of determination ($R^{2}$) of 0.96. The anomaly detection system flags approximately 1\% of events as atypical, ensuring reliable supervision of the simulated campus electrical load.
+
+The platform thus demonstrates that a reproducible, transparent MLOps cycle can support energy supervision for a university campus and open concrete perspectives for operational optimisation.
+
+\Needspace{4\baselineskip}
+\noindent\textbf{Keywords:} Digital twin, MLOps, energy forecasting, Medallion architecture, LightGBM, anomaly detection, Conversational AI, Smart Campus.
+
+\cleardoublepage

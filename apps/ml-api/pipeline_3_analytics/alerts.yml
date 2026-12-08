@@ -1,0 +1,41 @@
+groups:
+  - name: smart-eng-api
+    rules:
+      # ── Data drift (PSI of live inputs vs training baseline) ──────────────────
+      - alert: FeatureDriftModerate
+        expr: feature_drift_psi >= 0.10 and feature_drift_psi < 0.25
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Moderate data drift on {{ $labels.feature }}"
+          description: "PSI={{ $value | printf \"%.3f\" }} (>=0.10) for 5m. Watch model quality."
+
+      - alert: FeatureDriftSignificant
+        expr: feature_drift_psi >= 0.25
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Significant data drift on {{ $labels.feature }}"
+          description: "PSI={{ $value | printf \"%.3f\" }} (>=0.25) for 5m. Retrain candidate."
+
+      # ── Serving health ────────────────────────────────────────────────────────
+      - alert: PredictionErrorsHigh
+        expr: rate(prediction_errors_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prediction errors detected"
+          description: "The forecast API is returning errors over the last 5m."
+
+      - alert: AnomalyRateHigh
+        expr: >-
+          rate(anomalies_detected_total[15m]) / clamp_min(rate(anomaly_checks_total[15m]), 0.0001) > 0.20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High campus anomaly rate"
+          description: "More than 20% of checked hours flagged as anomalies over 15m."

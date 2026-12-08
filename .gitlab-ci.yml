@@ -1,0 +1,297 @@
+# ==============================================================================
+# Smart-Eng — Jumeau numérique énergétique UM6P Benguerir
+# GitLab CI/CD — cycle de vie professionnel du projet (MLOps)
+#
+#   validate ─► test ─► monitor ─► train ─► build ─► deploy
+#
+# - validate : qualité de code (ruff + black) — non bloquant au départ
+# - test     : tests unitaires de l'API de service (rapides, sans dépendances)
+# - monitor  : surveillance du drift (PSI) via pipeline planifié (Schedule)
+# - train    : ré-entraîne le modèle de prévision UM6P + smoke test avec gates
+# - build    : construit et pousse l'image Docker de l'API (registre GitLab)
+# - deploy   : déploiement manuel sur Google Cloud Run
+#
+# Variables CI/CD à définir dans Settings > CI/CD > Variables :
+#   GCP_PROJECT_ID, GCP_REGION, GCP_SA_KEY (clé de compte de service, masquée)
+#   MLFLOW_TRACKING_URI (pour le job drift-retrain planifié)
+#
+# Pipelines planifiés (Settings > CI/CD > Schedules) :
+#   SCHEDULE_TASK = drift-check    → détection seule (léger, alerte si drift)
+#   SCHEDULE_TASK = drift-retrain  → boucle complète (retrain si drift)
+# ==============================================================================
+
+stages:
+  - validate
+  - test
+  - monitor
+  - train
+  - build
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PROJECT_DIR: "apps/ml-api"
+  SERVING_DIR: "apps/ml-api/pipeline_2_ai/serving"
+  IMAGE_SHA: "$CI_REGISTRY_IMAGE/smart-eng-api:$CI_COMMIT_SHORT_SHA"
+  IMAGE_LATEST: "$CI_REGISTRY_IMAGE/smart-eng-api:latest"
+  # ── Monitoring de drift (pipeline planifié) ──────────────────────────────────
+  # URL de l'API de service interrogée pour /drift (défaut = Cloud Run prod).
+  DRIFT_API_URL: "https://smart-eng-api-dsutlwsmiq-ew.a.run.app"
+  # Seuil PSI max au-delà duquel on considère un drift significatif.
+  PSI_THRESHOLD: "0.25"
+
+# Ne lancer le pipeline que sur les MR, la branche par défaut, les tags et
+# les pipelines planifiés (Schedules) — nécessaire pour le monitoring de drift.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .cache/pip
+
+# ── Bases réutilisables ────────────────────────────────────────────────────────
+.python:
+  image: python:3.11-slim
+  before_script:
+    - python --version
+    - pip install --upgrade pip
+
+# ── 1) VALIDATE : qualité de code ──────────────────────────────────────────────
+lint:
+  extends: .python
+  stage: validate
+  allow_failure: true
+  script:
+    - pip install ruff==0.5.7 black==24.8.0
+    - cd "$PROJECT_DIR"
+    - echo "▶ ruff (workflow scope)"
+    - >-
+      ruff check
+      pipeline_2_ai/serving
+      pipeline_2_ai/features/um6p_preprocessing.py
+      pipeline_2_ai/features/feature_contract.py
+      pipeline_2_ai/training/train_um6p_forecast.py
+      pipeline_2_ai/training/train_um6p_anomaly.py
+      pipeline_2_ai/scripts
+      pipeline_2_ai/pipeline_v2
+      workflow.py
+    - echo "▶ black (workflow scope)"
+    - >-
+      black --check
+      pipeline_2_ai/serving
+      pipeline_2_ai/features/um6p_preprocessing.py
+      pipeline_2_ai/features/feature_contract.py
+      pipeline_2_ai/training/train_um6p_forecast.py
+      pipeline_2_ai/training/train_um6p_anomaly.py
+      pipeline_2_ai/scripts
+      pipeline_2_ai/pipeline_v2
+      workflow.py
+
+# ── 1b) VALIDATE : Pipeline V2 (bloquant sur le scope V2) ──────────────────────
+pipeline-v2-check:
+  extends: .python
+  stage: validate
+  timeout: 20m
+  variables:
+    MODEL_KIND: "um6p"
+    MODEL_URI: "/tmp/nonexistent-model"
+    TELEMETRY_LOOP_ENABLED: "0"
+    UM6P_MODEL_PATH: "/tmp/nonexistent-um6p-model.pkl"
+    UM6P_DRIFT_BASELINE_PATH: "/tmp/nonexistent-drift.json"
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+    - pip install ruff==0.5.7 black==24.8.0
+    - pip install -r "$SERVING_DIR/requirements-test.txt"
+    - pip install pytest==8.3.2 pyarrow==15.0.2 loguru==0.7.2
+    - cd "$PROJECT_DIR"
+    - echo "▶ Pipeline V2 lint (blocking)"
+    - >-
+      ruff check
+      pipeline_2_ai/features/feature_contract.py
+      pipeline_2_ai/pipeline_v2
+      pipeline_2_ai/scripts/build_um6p_gold.py
+      pipeline_2_ai/serving/online_features.py
+    - >-
+      black --check
+      pipeline_2_ai/features/feature_contract.py
+      pipeline_2_ai/pipeline_v2
+      pipeline_2_ai/scripts/build_um6p_gold.py
+      pipeline_2_ai/serving/online_features.py
+    - echo "▶ Pipeline V2 unit tests"
+    - >-
+      python -m pytest
+      pipeline_2_ai/pipeline_v2/tests
+      pipeline_2_ai/serving/tests/test_pipeline_v2.py
+      -v --junitxml=pipeline_v2_report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: "$PROJECT_DIR/pipeline_v2_report.xml"
+    expire_in: 1 week
+
+# ── 2) TEST : tests unitaires de l'API ─────────────────────────────────────────
+unit-tests:
+  extends: .python
+  stage: test
+  timeout: 20m
+  variables:
+    MODEL_KIND: "ashrae"
+    MODEL_URI: "/tmp/nonexistent-model"
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+    - pip install -r "$SERVING_DIR/requirements-test.txt"
+    - pip install pytest==8.3.2
+    - cd "$SERVING_DIR"
+    - python -m pytest tests/ -v --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: "$SERVING_DIR/report.xml"
+    expire_in: 1 week
+
+# ── 3) MONITOR : surveillance du drift (pipeline planifié) ─────────────────────
+# Interroge /drift de l'API de service en mode --dry-run.
+#   exit 0 = pas de drift (vert) · exit 2 = drift significatif (rouge = alerte)
+#   exit 3 = API injoignable (toléré, orange)
+# Planifier dans Settings > CI/CD > Schedules avec la variable :
+#   SCHEDULE_TASK = drift-check   (ex. tous les jours à 06:00)
+# Alerte Slack/Teams/Discord : définir la variable CI/CD SLACK_WEBHOOK_URL
+# (incoming webhook) — le script postera un message en cas de drift.
+drift-check:
+  extends: .python
+  stage: monitor
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TASK == "drift-check"
+  allow_failure:
+    exit_codes:
+      - 3
+  script:
+    - pip install loguru==0.7.2
+    - cd "$PROJECT_DIR"
+    - echo "▶ Vérification du drift sur $DRIFT_API_URL (seuil PSI=$PSI_THRESHOLD)"
+    - >-
+      python pipeline_2_ai/scripts/drift_retrain_loop.py
+      --api-url "$DRIFT_API_URL"
+      --threshold "$PSI_THRESHOLD"
+      --dry-run
+    - echo "✓ Pas de drift significatif — aucun ré-entraînement nécessaire."
+
+# ── 4) TRAIN : ré-entraînement + validation du modèle UM6P ──────────────────────
+# Manuel (lourd + nécessite les données). Déclenchable depuis l'UI GitLab,
+# ou automatiquement via un schedule SCHEDULE_TASK=drift-retrain.
+train-um6p:
+  extends: .python
+  stage: train
+  when: manual
+  timeout: 45m
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+    - pip install -r "$PROJECT_DIR/requirements.txt"
+    - cd "$PROJECT_DIR"
+    - |
+      if [ ! -f data/um6p_hourly_timeline.csv ]; then
+        echo "✗ data/um6p_hourly_timeline.csv manquant — committez le dataset ou récupérez-le avant l'entraînement.";
+        exit 1;
+      fi
+    - echo "▶ Entraînement multi-modèles UM6P (sans pôles pour la CI)"
+    - python pipeline_2_ai/training/train_um6p_forecast.py --skip-poles
+    - echo "▶ Smoke test end-to-end avec gates (WAPE, prédiction)"
+    - python pipeline_2_ai/scripts/test_um6p_pipeline.py
+  artifacts:
+    name: "um6p-model-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - "$PROJECT_DIR/pipeline_2_ai/artifacts/um6p/"
+    expire_in: 4 weeks
+
+# Ré-entraînement automatique déclenché par le drift (pipeline planifié).
+# Le script vérifie d'abord /drift : s'il n'y a pas de drift, il sort en ~5 s
+# sans rien ré-entraîner. En cas de drift significatif, il exécute la chaîne
+# complète : forecast → anomaly → baseline → register (garde Champion/Challenger).
+# Prérequis : variable CI/CD MLFLOW_TRACKING_URI pointant vers un serveur MLflow
+# joignable + dataset committé. Planifier avec SCHEDULE_TASK=drift-retrain.
+drift-retrain:
+  extends: .python
+  stage: train
+  timeout: 60m
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TASK == "drift-retrain"
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+    - pip install -r "$PROJECT_DIR/requirements.txt"
+    - cd "$PROJECT_DIR"
+    - echo "▶ Boucle drift→retrain (seuil PSI=$PSI_THRESHOLD, API=$DRIFT_API_URL)"
+    - >-
+      python pipeline_2_ai/scripts/drift_retrain_loop.py
+      --api-url "$DRIFT_API_URL"
+      --threshold "$PSI_THRESHOLD"
+  artifacts:
+    name: "um6p-retrain-$CI_COMMIT_SHORT_SHA"
+    when: always
+    paths:
+      - "$PROJECT_DIR/pipeline_2_ai/artifacts/um6p/"
+    expire_in: 4 weeks
+
+# ── 5) BUILD : image Docker de l'API (registre GitLab) ─────────────────────────
+build-image:
+  stage: build
+  image: docker:27
+  needs:
+    - job: pipeline-v2-check
+    - job: unit-tests
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - cd "$SERVING_DIR"
+    # Bake le modèle de prévision UM6P dans l'image s'il a été produit par le
+    # job train-um6p (artefacts). Sinon, l'image conserve le placeholder.
+    - |
+      ART="$CI_PROJECT_DIR/$PROJECT_DIR/pipeline_2_ai/artifacts/um6p"
+      mkdir -p um6p_artifacts
+      for f in um6p_lightgbm_campus.pkl um6p_if_campus.pkl um6p_drift_baseline.json; do
+        if [ -f "$ART/$f" ]; then
+          cp "$ART/$f" um6p_artifacts/
+          echo "✓ $f baké dans l'image."
+        fi
+      done
+      if [ ! -f um6p_artifacts/um6p_lightgbm_campus.pkl ]; then
+        echo "ℹ Pas d'artefact LightGBM — relancez train-um6p pour un modèle frais.";
+      fi
+    - docker build -t "$IMAGE_SHA" -t "$IMAGE_LATEST" .
+    - docker push "$IMAGE_SHA"
+    - docker push "$IMAGE_LATEST"
+
+# ── 6) DEPLOY : Google Cloud Run (manuel) ──────────────────────────────────────
+deploy-cloud-run:
+  stage: deploy
+  image: google/cloud-sdk:slim
+  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+  environment:
+    name: production
+    url: "https://smart-eng-api-$GCP_REGION.run.app"
+  script:
+    - echo "$GCP_SA_KEY" | gcloud auth activate-service-account --key-file=-
+    - gcloud config set project "$GCP_PROJECT_ID"
+    - |
+      gcloud run deploy smart-eng-api \
+        --image "$IMAGE_SHA" \
+        --region "$GCP_REGION" \
+        --platform managed \
+        --allow-unauthenticated \
+        --port 8000 \
+        --memory 1Gi \
+        --set-env-vars "MODEL_KIND=um6p,MODEL_NAME=um6p-lightgbm-campus,MODEL_STAGE=Production,UM6P_MODEL_PATH=/app/um6p_artifacts/um6p_lightgbm_campus.pkl,UM6P_ANOMALY_PATH=/app/um6p_artifacts/um6p_if_campus.pkl,ANOMALY_MODEL_NAME=um6p-anomaly-if,UM6P_DRIFT_BASELINE_PATH=/app/um6p_artifacts/um6p_drift_baseline.json"

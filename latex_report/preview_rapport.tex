@@ -1,0 +1,132 @@
+% Preview incrémental du rapport — toutes les sections front matter complétées, dans l'ordre.
+% Ajouter chaque nouvelle section ici ET dans main.tex (voir RAPPORT_BUILD.md).
+%
+%   cd latex_report
+%   pdflatex -interaction=nonstopmode preview_rapport.tex
+%   powershell -File ../scripts/preview_pdf.ps1 -Rapport
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage{geometry}
+\geometry{a4paper, left=25mm, right=25mm, top=25mm, bottom=25mm, headheight=15pt}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\setlength{\parskip}{1em}
+\setlength{\parindent}{0pt}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{grffile}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amssymb}
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+\definecolor{mainblue}{RGB}{0,45,114}
+\renewcommand{\arraystretch}{1.5}
+\definecolor{um6pblue}{RGB}{0,82,147}
+\definecolor{umiblue}{RGB}{0,82,147}
+\definecolor{umigreen}{RGB}{0,110,70}
+\definecolor{umilight}{RGB}{230,240,248}
+\definecolor{accent}{RGB}{30,90,140}
+\definecolor{placeholderbg}{RGB}{245,246,248}
+\definecolor{placeholderbd}{RGB}{160,165,175}
+\definecolor{bronze}{RGB}{180,120,60}
+\definecolor{silver}{RGB}{160,170,180}
+\definecolor{goldmetal}{RGB}{212,175,55}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta,fit,backgrounds,shapes.geometric}
+\usepackage{csquotes}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\titleformat{\chapter}[block]
+  {\centering\LARGE\bfseries\color{um6pblue}}
+  {Chapitre \thechapter\ :\ }
+  {0pt}{}
+  [{\vspace{0.3em}\color{um6pblue}\rule{\textwidth}{1.2pt}}]
+\titleformat{name=\chapter,numberless}[block]
+  {\centering\LARGE\bfseries\color{um6pblue}}
+  {}
+  {0pt}{}
+  [{\vspace{0.3em}\color{um6pblue}\rule{\textwidth}{1.2pt}}]
+\titlespacing{\chapter}{0pt}{10pt}{18pt}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage[backend=bibtex,style=numeric,sorting=none]{biblatex}
+\addbibresource{biblio.bib}
+\input{preamble/fancyhdr_report.tex}
+\input{preamble/table_stack.tex}
+\input{preamble/figures.tex}
+\hypersetup{colorlinks=true,linkcolor=um6pblue,citecolor=um6pblue,urlcolor=um6pblue}
+\newcommand{\kw}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\metric}[1]{\textbf{#1}}
+\graphicspath{%
+  {figures/ch2_ch3/}%
+  {figures/ch2/}%
+  {figures/ch01/}%
+  {figures/pipelines/diagrams/}%
+  {figures/pipelines/screenshots/}%
+  {../docs/report-screenshots/}%
+  {figures/pipelines/methodology/}%
+  {figures/pipelines/cover/}%
+  {figures/schemas/}%
+  {figures/screenshots/}%
+  {figures/}%
+  {figures/logos/}%
+}
+\begin{document}
+\input{chapters/00_cover}
+\cleardoublepage
+\pagenumbering{roman}
+\setcounter{page}{1}
+\input{chapters/01_dedicace}
+\input{chapters/02_remerciements}
+\input{chapters/03_resume}
+
+% --- Table des matières (numérotation arabe + en-têtes fancy) ----------------
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{reportbody}
+\makeatletter
+\renewcommand{\listoffigures}{%
+  \chapter*{\listfigurename}%
+  \@mkboth{\MakeUppercase\listfigurename}{\MakeUppercase\listfigurename}%
+  \addcontentsline{toc}{chapter}{\listfigurename}%
+  \@starttoc{lof}%
+}
+\renewcommand{\listoftables}{%
+  \chapter*{\listtablename}%
+  \@mkboth{\MakeUppercase\listtablename}{\MakeUppercase\listtablename}%
+  \addcontentsline{toc}{chapter}{\listtablename}%
+  \@starttoc{lot}%
+}
+\makeatother
+\tableofcontents
+\listoffigures
+\listoftables
+\input{chapters/04_acronyms}
+
+% --- Introduction et corps (squelettes chapters/skeleton/) -----------------
+\input{chapters/skeleton/04_introduction_generale}
+
+\input{chapters/chapitre1}
+\input{chapters/chapitre2}
+\input{chapters/chapitre3}
+
+\input{chapters/skeleton/conclusion_generale}
+
+\cleardoublepage
+\input{chapters/10_bibliography}
+
+\end{document}

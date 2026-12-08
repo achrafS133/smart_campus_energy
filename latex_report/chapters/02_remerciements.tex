@@ -1,0 +1,37 @@
+% =============================================================================
+% REMERCIEMENTS — page ii (numérotation romaine, front matter)
+% Style : titre centré um6pblue + trait bleu + corps justifié
+% =============================================================================
+\thispagestyle{plain}
+
+% Lignes décoratives haut / bas (comme la référence)
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[black!18, line width=0.4pt]
+    ([yshift=-8mm]current page.north west) -- ([yshift=-8mm]current page.north east);
+  \draw[black!18, line width=0.4pt]
+    ([yshift=12mm]current page.south west) -- ([yshift=12mm]current page.south east);
+\end{tikzpicture}
+
+\vspace*{2.2cm}
+\begin{center}
+  {\fontsize{18}{22}\selectfont\bfseries\color{um6pblue} Remerciements\par}
+  \vspace{1em}%
+  {\color{um6pblue}\rule{5cm}{1.2pt}}%
+\end{center}
+
+\addcontentsline{toc}{chapter}{Remerciements}
+\markboth{Remerciements}{Remerciements}
+
+Avant d'entamer la présentation de ce travail, je tiens à exprimer ma sincère gratitude à toutes les personnes qui ont contribué, de près ou de loin, au bon déroulement de ce stage.
+
+Je remercie chaleureusement mon encadrant académique, \textbf{Pr. Ali Oubelkacem}, pour sa disponibilité, ses conseils avisés et le suivi rigoureux qu'il a assuré tout au long de ce projet.
+
+Mes remerciements les plus sincères s'adressent à mon encadrant industriel, \textbf{M. Khalid Baba}, pour m'avoir accueilli au sein de l'équipe \textbf{AIDA}, rattachée au Digital Ecosystem Office (DEO) de l'Université Mohammed VI Polytechnique (UM6P), et pour m'avoir accompagné avec patience et générosité tout au long de ce stage, en partageant avec moi son expertise en intelligence artificielle et en analyse de données.
+
+Je remercie également les membres du jury pour l'honneur qu'ils me font en évaluant ce travail.
+
+Mes remerciements vont aussi à toute l'équipe \textbf{AIDA} de l'UM6P, pour son accueil chaleureux, son esprit collaboratif et le soutien apporté tout au long de ce stage.
+
+Enfin, je tiens à remercier l'ensemble du corps professoral et administratif de l'Université Moulay Ismail, pour la qualité de la formation reçue tout au long de mon parcours.
+
+\cleardoublepage

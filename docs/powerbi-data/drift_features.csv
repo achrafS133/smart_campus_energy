@@ -1,0 +1,6 @@
+exported_at,feature,psi,status,n_samples,overall_status,max_psi,window,min_samples,enabled
+2026-08-04T17:17:27.509530+00:00,,,,,significant,7.9022,500,50,True
+2026-08-04T17:17:27.509530+00:00,temperature_c,2.4077,significant,416,,,,,
+2026-08-04T17:17:27.509530+00:00,relative_humidity_pct,0.2451,moderate,416,,,,,
+2026-08-04T17:17:27.509530+00:00,load_lag_1h,1.9765,significant,416,,,,,
+2026-08-04T17:17:27.509530+00:00,rolling_mean_24h,7.9022,significant,416,,,,,

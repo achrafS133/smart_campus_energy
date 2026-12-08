@@ -1,0 +1,145 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg
+
+# Environnements & secrets
+.env
+.env.*
+!.env.example
+!.env.exemple
+.env.local
+deliverables/powerbi/connection.env
+*.pem
+credentials.json
+**/terraform.tfvars
+node_modules/
+.venv/
+venv/
+.next/
+.kilo/
+
+# Données volumineuses (regénérables)
+data/leak.feather
+data/kaggle_kernel_output/
+**/um6p_digital_twin.json
+*.parquet
+apps/ml-api/data/train.csv
+apps/ml-api/data/test.csv
+apps/ml-api/data/sample_submission.csv
+apps/ml-api/data/leak_ground_truth.csv
+apps/ml-api/data/weather_train.csv
+apps/ml-api/data/weather_test.csv
+!apps/ml-api/data/building_metadata.csv
+
+# Modèles binaires
+*.pkl
+*.onnx
+*.feather
+
+# LaTeX / Office temporaires
+*.aux
+*.log
+*.toc
+*.nav
+*.out
+*.synctex.gz
+~$*.pptx
+~$*.docx
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Terraform / cloud state
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Logs
+*.log
+soutenance.log
+
+# Présentation backup temporaire
+Presentation_PFE_Energie_backup.pptx
+
+# Caches ML / RAG (regénérables)
+.flashrank_cache/
+**/.flashrank_cache/
+apps/ml-api/mlflow_local/
+**/mlflow_local/
+
+# Archive locale (README seul versionné)
+_archive/*
+!_archive/README.md
+
+# PDF orphelins à la racine (livrables sous deliverables/ restent trackés)
+/*.pdf
+!deliverables/**/*.pdf
+
+# Jeux de données trop volumineux pour GitHub (voir apps/ml-api/data/README.md)
+data/ashrae-energy-prediction/
+data/ashrae-energy-prediction.zip
+data/ashrae-site15-cornell/
+data/asu-buildings-energy-consumption/
+data/ucb-data-leakage-site-4/
+data/kaggle_kernel_output/
+data/*.pkl
+data/*.feather
+data/*.csv.gz
+data/um6p_digital_twin.json
+apps/**/um6p_digital_twin.json
+apps/ml-api/data/*.csv
+!apps/ml-api/data/building_metadata.csv
+
+# Binaires Power BI et extractions locales (source sémantique : powerbi/)
+*.pbix
+!/campus_energy_CLEAN.pbix
+temp_pbix_extract/
+
+# Outils tiers téléchargés (pbi-tools)
+/tools/
+
+# Copies de templates et références hors plateforme
+/_ref_rapport_pfe/
+/Rapport-PFE-Template-Latex/
+
+# Artefacts locaux d'audit / test
+apps/ml-api/_audit_resp_body.json
+apps/ml-api/audit_test_output.pdf
+apps/ml-api/test_audit_notion.pdf
+
+# Sauvegardes de présentation
+**/*.backup.*
+
+# Produits de build LaTeX
+**/*.bbl
+**/*.blg
+**/*.bcf
+**/*.run.xml
+**/*.lof
+**/*.lot
+**/*.lol
+**/*.fdb_latexmk
+**/*.fls
+latex_report/preview/
+latex_report/figures/_word_cover_extract/
+
+# Téléchargements sans extension à la racine
+/cover
+/campus
+/logos
+/methodology
+/screenshots

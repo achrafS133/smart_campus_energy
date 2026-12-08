@@ -1,0 +1,77 @@
+// CAMPUS Ω — Architecture multi-agents LangGraph (Brain AIDA)
+// Source autoritative Eraser · UM6P #005293 #006E46
+// Eraser file: KWd9PEletebTEMMqUfzy · diagram: 3fFxG7YFsGpT4Is2sC1S
+// Export LaTeX: latex_report/figures/schemas/21_agent_brain.png
+// PFE LaTeX fig. 2.9 (chapitre2 §2.5.2) · fig. 3.11 (chapitre3 §3.7.1)
+// Agents réels: workflow.py · StateGraph 6 nœuds
+direction right
+colorMode light
+styleMode plain
+typeface clean
+
+// ─── Entrée & sécurité ───────────────────────────────────────
+Entry [color: "#005293", icon: user, label: "Entrée requête"] {
+  UserQuery [icon: message-square, label: "Requête utilisateur NL"]
+  SafetyGate [icon: nvidia, label: "Modération Nemotron"]
+  BrainAPI [icon: fastapi, label: "Brain API :8091"]
+}
+
+// ─── Orchestration LangGraph ─────────────────────────────────
+LangGraph [color: "#006E46", icon: langgraph, label: "LangGraph · StateGraph 6 agents"] {
+  Orchestrator [icon: brain, label: "Orchestrator · Planification"]
+  ToolExecutor [icon: python, label: "Tool Executor · Actions API"]
+  MemoryManager [icon: search, label: "Memory Manager · Retrieval hybride"]
+  GraphNavigator [icon: langgraph, label: "Graph Navigator · Contexte graphe"]
+  Planner [icon: file-text, label: "Planner · Synthèse LLM"]
+  Critic [icon: check-circle, label: "Critic · Vérification grounded"]
+}
+
+// ─── Backends LLM ────────────────────────────────────────────
+LLMBackends [color: "#005293", icon: nvidia, label: "Backends LLM"] {
+  NemotronUltra [icon: nvidia, label: "Nemotron Ultra"]
+  OllamaFallback [icon: ollama, label: "Ollama secours"]
+  Heuristic [icon: python, label: "Heuristique sans clé"]
+}
+
+// ─── Sortie ──────────────────────────────────────────────────
+Output [color: "#006E46", icon: message-square, label: "Réponse"] {
+  Accept [icon: check-circle, label: "Verdict ACCEPT · grounded"]
+  Revise [icon: refresh-cw, label: "Verdict REVISE · max 2 iter"]
+  FinalResponse [icon: message-square, label: "Réponse + citations + trace"]
+}
+
+// ─── Flux principal ──────────────────────────────────────────
+UserQuery > BrainAPI
+BrainAPI > SafetyGate
+SafetyGate > Orchestrator
+
+// ─── Routage Orchestrator ────────────────────────────────────
+Orchestrator > ToolExecutor: action
+Orchestrator > MemoryManager: rag
+ToolExecutor > MemoryManager
+
+// ─── Pipeline RAG interne ────────────────────────────────────
+MemoryManager > GraphNavigator
+GraphNavigator > Planner
+Planner > Critic
+
+// ─── Boucle révision Critic ──────────────────────────────────
+Critic > Planner: revise ≤2
+Critic > Accept: accept
+Accept > FinalResponse
+
+// ─── LLM Planner ─────────────────────────────────────────────
+Planner > NemotronUltra
+NemotronUltra > OllamaFallback: secours
+OllamaFallback > Heuristic: sans clé
+Heuristic > FinalResponse
+OllamaFallback > FinalResponse
+
+legend [position: bottom-left] {
+  [icon: check-circle, label: "Opérationnel"]
+  [icon: key, label: "Optionnel"]
+  [icon: layers, label: "Scaffold"]
+  [icon: langgraph, label: "LangGraph"]
+  [connection: >, label: "Flux"]
+  [connection: -.->, label: "Révision"]
+}

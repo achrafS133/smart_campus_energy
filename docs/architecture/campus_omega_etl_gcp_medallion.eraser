@@ -1,0 +1,85 @@
+// CAMPUS Ω — Pipeline ETL cloud GCP · Medallion GCS
+// Vertical espacé · miroir GCS · icônes GCP
+// UM6P #005293 #006E46 · batch_medallion_gcs.py
+direction down
+colorMode light
+styleMode plain
+typeface clean
+
+Auth [color: "#005293", icon: google-cloud, label: "Auth & Config GCP"] {
+  GCloudAuth [icon: key, label: "gcloud auth · Opt"]
+  EnvExample [icon: settings, label: "gcp.env.example · Op"]
+  ServiceAccount [icon: key, label: "GOOGLE_CREDENTIALS · Opt"]
+  Region [icon: map-pin, label: "europe-west1 · Opt"]
+}
+
+Bronze [color: "#005293", icon: gcp-cloud-storage, label: "Bronze · GCS RAW"] {
+  Upload [icon: python, label: "upload_to_gcs · Opt"]
+  RawBucket [icon: gcp-cloud-storage, label: "GCS_RAW · Opt"]
+  AshraePath [icon: folder, label: "ashrae/ · Opt"]
+  PubSubArchive [icon: gcp-pubsub, label: "Pub/Sub archive · Opt"]
+}
+
+Silver [color: "#006E46", icon: gcp-cloud-storage, label: "Silver · Typage DQ"] {
+  BatchMed [icon: python, label: "batch_medallion_gcs · Opt"]
+  DeltaBucket [icon: gcp-cloud-storage, label: "GCS_DELTA · Opt"]
+  SilverParquet [icon: folder, label: "silver/ · Opt"]
+  Dataproc [icon: spark, label: "Dataproc · Roadmap"]
+}
+
+Gold [color: "#006E46", icon: gcp-cloud-storage, label: "Gold · Features"] {
+  GoldParquet [icon: file, label: "gold/hourly · Opt"]
+  Contract [icon: python, label: "um6p-features-v1 · Op"]
+  TrainPath [icon: python, label: "MLflow local · Op"]
+}
+
+Orch [color: "#F59E0B", icon: python, label: "workflow_cloud.py"] {
+  StepUpload [icon: arrow-right, label: "--step upload · Opt"]
+  StepMedallion [icon: arrow-right, label: "--step medallion · Opt"]
+  StepDeploy [icon: arrow-right, label: "--step deploy · Opt"]
+  DeployPS1 [icon: terminal, label: "deploy_api.ps1 · Opt"]
+}
+
+Mirror [color: "#005293", icon: docker, label: "Miroir & Consommateurs"] {
+  MinIOLocal [icon: minio, label: "MinIO local · Op"]
+  WorkflowLocal [icon: python, label: "workflow.py · Op"]
+  CloudRun [icon: gcp-cloud-run, label: "Cloud Run API · Opt"]
+  PowerBI [icon: power-bi, label: "Power BI CSV · Op"]
+}
+
+// ─── Intra-bloc ───────────────────────────────────────────
+GCloudAuth > Upload
+Upload > RawBucket
+RawBucket > AshraePath
+BatchMed > SilverParquet
+BatchMed > GoldParquet
+SilverParquet > DeltaBucket
+GoldParquet > DeltaBucket
+StepUpload > Upload
+StepMedallion > BatchMed
+StepDeploy > DeployPS1
+DeployPS1 > CloudRun
+
+// ─── Promotion Medallion GCS (vertical) ─────────────────
+Auth > Bronze: credentials
+Bronze > Silver: transform
+Silver > Gold: load
+Gold > Orch: orchestration
+Orch > Mirror: deploy & serve
+
+// ─── Miroirs locaux (pointillés) ──────────────────────────
+PubSubArchive --> RawBucket: streaming
+MinIOLocal -.-> RawBucket: miroir logique
+WorkflowLocal -.-> Orch: mêmes étapes
+Dataproc -.-> BatchMed: scale
+GoldParquet --> PowerBI: export
+
+legend [position: bottom-right] {
+  [color: "#006E46", label: "● Opérationnel — environnement local"]
+  [color: "#F59E0B", label: "● Optionnel — GCS / Cloud Run"]
+  [color: "#94A3B8", label: "● Roadmap — Dataproc"]
+  [icon: gcp-cloud-storage, label: "2 buckets RAW + DELTA"]
+  [icon: minio, label: "MinIO ↔ GCS miroir"]
+  [connection: >, label: "Medallion batch"]
+  [connection: -.->, label: "Optionnel"]
+}

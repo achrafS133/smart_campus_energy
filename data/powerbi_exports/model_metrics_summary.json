@@ -1,0 +1,16 @@
+{
+  "exported_at": "2026-08-04T17:25:05.620374+00:00",
+  "model_name": "um6p-lightgbm-campus",
+  "model_stage": "Production",
+  "model_version": "bundled",
+  "model_kind": "um6p",
+  "n_features": 23,
+  "wape_pct": 2.066,
+  "rmse": 6.529,
+  "mae": 4.848,
+  "r2": 0.9603,
+  "api_status": "healthy",
+  "model_loaded": true,
+  "anomaly_loaded": true,
+  "telemetry_loop": true
+}

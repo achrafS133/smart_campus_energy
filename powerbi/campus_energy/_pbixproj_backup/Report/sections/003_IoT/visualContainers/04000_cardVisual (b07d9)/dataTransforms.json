@@ -1,0 +1,50 @@
+{
+  "projectionOrdering": {
+    "Data": [
+      0
+    ]
+  },
+  "queryMetadata": {
+    "Select": [
+      {
+        "Restatement": "Anomaly Checks Total",
+        "Name": "KPIs.Anomaly Checks Total",
+        "Type": 1
+      }
+    ]
+  },
+  "visualElements": [
+    {
+      "DataRoles": [
+        {
+          "Name": "Data",
+          "Projection": 0,
+          "isActive": false
+        }
+      ]
+    }
+  ],
+  "selects": [
+    {
+      "displayName": "Anomaly Checks Total",
+      "queryName": "KPIs.Anomaly Checks Total",
+      "roles": {
+        "Data": true
+      },
+      "type": {
+        "category": null,
+        "underlyingType": 259
+      },
+      "expr": {
+        "Measure": {
+          "Expression": {
+            "SourceRef": {
+              "Entity": "KPIs"
+            }
+          },
+          "Property": "Anomaly Checks Total"
+        }
+      }
+    }
+  ]
+}

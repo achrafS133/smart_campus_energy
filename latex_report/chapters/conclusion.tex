@@ -1,0 +1,362 @@
+% =============================================================================
+
+% CONCLUSION GÉNÉRALE, DISCUSSION ET PERSPECTIVES
+
+% =============================================================================
+
+\chapter*{Conclusion générale et perspectives}
+
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+
+\markboth{Conclusion générale}{Conclusion générale}
+
+\label{ch:conclusion}
+
+
+
+\section*{Synthèse --- triptyque du mémoire}
+
+
+
+Ce mémoire articule trois registres complémentaires autour de
+
+\textbf{CAMPUS~$\Omega$} --- plateforme hybride de supervision énergétique
+
+Smart Campus pour l'UM6P Benguerir.
+
+
+
+\begin{enumerate}[leftmargin=1.5em]
+
+  \item \textbf{Contexte et problématique} (chapitre~\ref{ch:contexte}).
+
+        Les campus universitaires concentrent une charge dynamique ; les
+
+        approches «~notebook seules~» fragmentent données, modèles et décision.
+
+        Nous retenons une plateforme bout-en-bout plutôt qu'un tableau de bord
+
+        rétrospectif car le jury SDIA exige une boucle MLOps vérifiable
+
+        (\kw{make dev-check}, CI GitLab) et une honnêteté sur le jumeau numérique.
+
+  \item \textbf{Réalisation technique} (chapitres~\ref{ch:etat-art}--\ref{ch:mlops}).
+
+        Architecture Medallion, huit estimateurs sous MLflow, champion LightGBM
+
+        (\kw{um6p-lightgbm-campus}), serving FastAPI, moniteur PSI et assistant
+
+        AIDA Graph-RAG. Nous retenons LightGBM plutôt que XGBoost car il
+
+        minimise le WAPE (\textbf{2,066\,\%}) sur le test temporel figé, avec
+
+        un artefact embarqué compatible Docker Compose.
+
+  \item \textbf{Impact opérationnel et académique} (chapitre~\ref{ch:bi}).
+
+        Power~BI, Grafana, Command Center et HorizonX traduisent les KPI en
+
+        surfaces de décision ; les scénarios 74--170~kMAD/an et 43--98~t~CO$_2$/an
+
+        ouvrent le débat sans se substituer à un audit ONEE. Nous retenons
+
+        l'interprétation «~moniteur actif~» plutôt que «~modèle défaillant~»
+
+        pour le PSI significatif en replay IoT car le WAPE offline reste sous
+
+        la gate 3\,\% --- le signal documente la vigilance, non l'échec de la
+
+        plateforme.
+
+\end{enumerate}
+
+
+
+\section*{Bilan des contributions}
+
+
+
+Les apports principaux, ancrés dans le monorepo \kw{PFE\_IDEA}, sont :
+
+
+
+\begin{enumerate}[leftmargin=1.5em]
+
+  \item \textbf{Architecture bout-en-bout documentée} (blueprint Eraser +
+
+        \kw{docs/architecture-gcp.md}), miroir Local~$\leftrightarrow$~GCP
+
+        (\kw{europe-west1}).
+
+  \item \textbf{Champion de prévision reproductible} --- LightGBM
+
+        \kw{um6p-lightgbm-campus}, WAPE~\textbf{2,066\,\%},
+
+        RMSE~\textbf{6,529\,kW}, MAE~\textbf{4,848\,kW}, $R^{2}$~\textbf{0,9603},
+
+        sur Gold de \textbf{13\,993} heures après cutoff \textbf{2024-05-15} et
+
+        filtrage de \textbf{3\,383} heures d'outage ($\approx$\,19,3\,\%).
+
+  \item \textbf{Détection d'anomalies opérationnelle} --- Isolation Forest
+
+        \kw{um6p-anomaly-if}, \textbf{140} événements ($\approx$\,1\,\%), sans
+
+        F1 terrain certifié.
+
+  \item \textbf{Moniteur PSI} instrumenté (max~$\approx$\,\textbf{6,97} en
+
+        replay IoT), avec interprétation honnête : signal attendu, non défaut
+
+        de plateforme.
+
+  \item \textbf{Supervision multi-facettes} --- Grafana, Command Center,
+
+        HorizonX, PFE Brain (AIDA) ; \textbf{Power~BI} (quatre pages Executive /
+
+        MLOps / Drift / IoT).
+
+  \item \textbf{Scénarios d'impact} --- 74~kMAD/an (3,5\,\%) à 170~kMAD/an
+
+        (8\,\%) et 43--98~t~CO$_2$/an, \textit{hypothèses de jumeau}, alignées
+
+        ODD~7, 11 et~13 sans se substituer à un audit.
+
+\end{enumerate}
+
+
+
+\section*{Choix structurants --- «~Nous retenons X plutôt que Y car critère~»}
+
+
+
+Au-delà des scores, la crédibilité du mémoire repose sur des arbitrages
+
+explicités et reproductibles :
+
+
+
+\begin{enumerate}[leftmargin=1.5em]
+
+  \item \textbf{Jumeau numérique vs compteurs certifiés.} Nous retenons un
+
+        jumeau assemblé par l'équipe AIDA (météo Benguerir Open-Meteo) plutôt
+
+        qu'une prétendue vérité terrain car les compteurs UM6P n'étaient pas
+
+        branchés --- critère d'honnêteté méthodologique et de reproductibilité
+
+        hors-ligne.
+
+  \item \textbf{Gate WAPE vs RMSE seul.} Nous retenons WAPE~$<$\,3\,\% plutôt
+
+        qu'un seuil RMSE isolé car l'erreur relative agrégée est interprétable
+
+        par un gestionnaire énergétique campus.
+
+  \item \textbf{Split temporel vs validation croisée aléatoire.} Nous retenons
+
+        une queue chronologique 80/20 plutôt qu'une CV shuffle car seule une
+
+        coupure temporelle simule la mise en production --- condition du
+
+        WAPE~2,066\,\% crédible.
+
+  \item \textbf{Makefile/workflow.py vs Apache Airflow.} Nous retenons
+
+        \kw{workflow.py} + GitLab CI plutôt qu'Airflow en Phase~1 car le
+
+        délai PFE et la démo jury privilégient Compose local ; Airflow reste
+
+        une cible roadmap, absent du stack de production actuel.
+
+  \item \textbf{RAG agentique vs fine-tuning LLM.} Nous retenons Graph-RAG +
+
+        outils HTTP plutôt qu'un fine-tuning de \kw{llama3.2} car le corpus
+
+        monorepo évolue vite et le budget GPU LLM dépasse le périmètre
+
+        académique --- l'ancrage documentaire suffit à la démo.
+
+  \item \textbf{Notion audit-only vs source BI.} Nous retenons Notion pour la
+
+        publication d'audits exécutifs (\kw{POST /audit/generate}) plutôt que
+
+        comme source RAG ou BI live car le refresh Power~BI repose sur des CSV
+
+        versionnés (\kw{export\_powerbi\_data.py}).
+
+  \item \textbf{\kw{KnowledgeStore} in-memory vs vector store cloud.} Nous retenons
+
+        un index sémantique et un graphe projet chargés en mémoire au démarrage
+
+        plutôt qu'une base vectorielle externe car \kw{make stack-up} doit rester
+
+        démarrable sans service supplémentaire et le corpus PFE tient dans le
+
+        périmètre d'une démo académique.
+
+\end{enumerate}
+
+
+
+\section*{Discussion --- limites}
+
+
+
+Un mémoire de Data Science gagne en crédibilité lorsqu'il nomme ce qu'il
+
+\textit{ne} démontre pas.
+
+
+
+\begin{enumerate}[leftmargin=1.5em]
+
+  \item \textbf{Jumeau $\neq$ audit.} Les séries UM6P sont un jumeau
+
+        (jumeau numérique AIDA + météo Benguerir réelle), pas des compteurs
+
+        physiques certifiés ONEE. Les contrats de features et le serving sont
+
+        prêts pour un branchement ; les scores ne sont pas une vérité campus.
+
+  \item \textbf{Isolation Forest non supervisé.} Les 140 événements sont un
+
+        triage à contamination $\approx$\,1\,\%. Sans labels, on ne publie
+
+        pas de F1 opérationnel.
+
+  \item \textbf{PSI élevé en démonstration.} Un replay IoT distinct de la
+
+        baseline d'entraînement \textit{doit} produire un PSI significatif.
+
+        C'est la preuve que le moniteur fonctionne. Avant meters, il faudra
+
+        re-baseliner.
+
+  \item \textbf{Feast / Spark continu.} Le blueprint Eraser décrit une cible
+
+        lakehouse ; la Production actuelle lit un Gold parquet local, ce qui
+
+        est volontaire pour la démo hors-ligne.
+
+  \item \textbf{Cloud Run optionnel.} Le job GitLab \kw{deploy-cloud-run} est
+
+        manuel. La soutenance s'appuie sur Docker Compose ; le plan GCP est
+
+        un miroir, pas une obligation de démo.
+
+  \item \textbf{Économies MAD / CO$_2$.} Scénarios tarifaires, pas des
+
+        économies mesurées. Le WAPE ne «~crée~» pas 170~kMAD/an à lui seul.
+
+  \item \textbf{Power~BI.} Quatre pages capturées depuis
+
+        \kw{campus\_energy\_CLEAN.pbix}. Les mesures DAX restent affinables
+
+        avant soutenance. Aucun \kw{.pbix} n'a été reconditionné par script.
+
+\end{enumerate}
+
+
+
+\section*{Apports}
+
+
+
+\begin{table}[htbp]
+
+\centering
+
+\small
+
+\caption{Apports technique, métier et académique du PFE.}
+
+\label{tab:apports}
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm} X@{}}
+
+\toprule
+
+\textbf{Niveau} & \textbf{Apport} \\
+
+\midrule
+
+Technique & Boucle Medallion~$\rightarrow$~ML~$\rightarrow$~serving~$\rightarrow$~drift~$\rightarrow$~supervision \\
+
+Métier & Socle de jumeau prêt pour meters UM6P ; scénarios 74--170~kMAD/an \\
+
+Environnemental & Cadre ODD 7, 11, 13 ; scénarios 43--98~t~CO$_2$/an \\
+
+Académique & Articulation DS / MLOps / BI dans un mémoire démontrable \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+
+
+\section*{Perspectives}
+
+
+
+\begin{table}[htbp]
+
+\centering
+
+\small
+
+\caption{Perspectives à court, moyen et long terme.}
+
+\label{tab:perspectives}
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} X@{}}
+
+\toprule
+
+\textbf{Horizon} & \textbf{Piste} \\
+
+\midrule
+
+Court terme & Répétitions démo 5--8~min ; ré-entraînement planifié GitLab ;
+
+              affinage DAX Power~BI ; branchement pilote compteurs UM6P \\
+
+Moyen terme & Branchement meters UM6P ; Feast / Gold Spark continu ;
+
+              calibration IF sur labels ; re-baseline PSI ; orchestration Airflow ;
+
+              retrain auto drift (gate WAPE) ; Cloud Run + GCS \\
+
+Long terme & Optimisation HVAC / délestage ; estimation économies sur factures
+
+             réelles ; jumeau 3D enrichi ; Brain RAG persistant ; multi-bâtiments \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+
+
+\section*{Ouverture}
+
+
+
+CAMPUS~$\Omega$ montre qu'un PFE Data Science \& AI doit dépasser le score
+
+offline : la valeur se joue dans la \textbf{fermeture de la boucle}
+
+données~$\rightarrow$~modèles~$\rightarrow$~serving~$\rightarrow$~monitoring~$\rightarrow$~décision.
+
+En ancrant chaque affirmation dans un artefact du dépôt, et en distinguant
+
+clairement jumeau et compteurs, nous avons cherché à offrir au jury non
+
+seulement un récit, mais une plateforme vérifiable --- locale aujourd'hui,
+
+cloud demain, meters UM6P ensuite.
+

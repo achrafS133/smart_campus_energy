@@ -1,0 +1,4 @@
+target,WAPE_%,RMSE,MAE,R2,mean_kw_test
+gu_load_kw,5.861,6.642,4.92,0.6296,83.9
+science_load_kw,4.354,4.368,3.334,0.8998,76.6
+engineering_load_kw,9.717,9.341,7.209,0.7818,74.2

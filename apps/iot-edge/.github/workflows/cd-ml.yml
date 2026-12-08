@@ -1,0 +1,114 @@
+name: CD - ML Model Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_name:
+        description: "Model to deploy (anomaly_detector, load_forecaster, occupancy_predictor)"
+        required: true
+        type: choice
+        options:
+          - anomaly_detector
+          - load_forecaster
+          - occupancy_predictor
+      model_version:
+        description: "Model version (e.g., v12)"
+        required: true
+        type: string
+      target_stage:
+        description: "Target MLflow stage"
+        required: true
+        type: choice
+        options:
+          - Staging
+          - Production
+      environment:
+        description: "Deployment environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+
+jobs:
+  validate-model:
+    runs-on: ubuntu-latest
+    outputs:
+      model_uri: ${{ steps.extract.outputs.model_uri }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install MLflow
+        run: pip install mlflow boto3
+
+      - name: Validate model metrics
+        id: extract
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+        run: |
+          python -c "
+          import mlflow
+          client = mlflow.tracking.MlflowClient()
+          mv = client.get_model_version('${{ inputs.model_name }}', '${{ inputs.model_version }}')
+          print(f'model_uri=models:/${{ inputs.model_name }}/${{ inputs.model_version }}')
+          runs = client.search_runs(experiment_ids=[mv.run_id])
+          if runs:
+              metrics = runs[0].data.metrics
+              wape = metrics.get('wape', 1.0)
+              f1 = metrics.get('f1', 0.0)
+              if '${{ inputs.target_stage }}' == 'Production' and wape > 0.08:
+                  raise ValueError(f'WAPE {wape} exceeds 8% gate for Production')
+              if '${{ inputs.target_stage }}' == 'Production' and f1 < 0.7:
+                  raise ValueError(f'F1 {f1} below 0.7 gate for Production')
+          "
+
+  transition-stage:
+    needs: validate-model
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install MLflow
+        run: pip install mlflow boto3
+
+      - name: Transition model stage
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+        run: |
+          python -c "
+          import mlflow
+          client = mlflow.tracking.MlflowClient()
+          client.transition_model_version_stage(
+              name='${{ inputs.model_name }}',
+              version='${{ inputs.model_version }}',
+              stage='${{ inputs.target_stage }}',
+              archive_existing_versions=True
+          )
+          print('Model ${{ inputs.model_name }}:${{ inputs.model_version }} transitioned to ${{ inputs.target_stage }}')
+          "
+
+  deploy-inference:
+    needs: transition-stage
+    runs-on: ubuntu-latest
+    if: inputs.target_stage == 'Production'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Kubernetes
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
+          kubectl rollout restart deployment/inference-server -n smart-campus
+          kubectl rollout status deployment/inference-server -n smart-campus --timeout=300s

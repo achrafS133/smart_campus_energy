@@ -1,0 +1,906 @@
+% =============================================================================
+%  CAMPUS OMEGA — Architecture Technique de la Plateforme
+%  Rapport / chapitre autonome, directement compilable avec pdfLaTeX.
+%
+%  Compilation :  pdflatex main.tex   (deux passes pour les references croisees)
+%
+%  Contraintes de conception :
+%   - aucun graphique code en LaTeX (pas de TikZ, pas de PGFPlots) ;
+%   - toutes les illustrations passent par \includegraphics dans un
+%     environnement figure, avec un chemin explicite sous figures/ ;
+%   - les fichiers presents dans figures/ sont des gabarits a remplacer par les
+%     captures et schemas definitifs, sans toucher au code.
+% =============================================================================
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+% --- Encodage, langue, police ------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- Mise en page -------------------------------------------------------------
+\usepackage{geometry}
+\geometry{a4paper, left=2.5cm, right=2.5cm, top=2.6cm, bottom=2.5cm, headheight=15pt}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+
+% --- Couleurs (charte CAMPUS OMEGA) -------------------------------------------
+% xcolor est charge en premier, avec l'option table, car tcolorbox le recharge.
+\usepackage[table]{xcolor}
+\definecolor{primary}{HTML}{103A5E}   % bleu nuit — titres et filets
+\definecolor{secondary}{HTML}{1B7F79} % turquoise — accents techniques
+\definecolor{accent}{HTML}{C8811C}    % ambre — mise en garde, points d'attention
+\definecolor{softbg}{HTML}{F3F6FA}    % fond des encadres
+\definecolor{softbd}{HTML}{D6DEE8}    % filets clairs
+\definecolor{inkgray}{HTML}{3C4652}   % gris typographique
+
+% --- Graphiques (aucun schema code en LaTeX) ----------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage[font=small, labelfont={bf,color=primary}, textfont=it,
+            justification=centering, skip=8pt]{caption}
+
+% --- Tableaux ------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.35}
+
+% --- Listes ---------------------------------------------------------------------
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.4em, itemsep=0.25em, topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=0.25em, topsep=0.35em}
+
+% --- Encadres visuels ------------------------------------------------------------
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable, raster}
+
+% --- Code source -------------------------------------------------------------------
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  breaklines       = true,
+  frame            = single,
+  framesep         = 5pt,
+  rulecolor        = \color{softbd},
+  backgroundcolor  = \color{softbg},
+  keywordstyle     = \color{primary}\bfseries,
+  commentstyle     = \color{inkgray}\itshape,
+  stringstyle      = \color{secondary},
+  showstringspaces = false,
+  captionpos       = b
+}
+
+% --- En-tetes et pieds de page --------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\small\color{primary}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{primary}CAMPUS $\Omega$}
+\fancyfoot[C]{\small\color{primary}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Titres -----------------------------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\raggedright\color{primary}}
+  {\normalfont\Large\bfseries\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {6pt}
+  {\Huge\bfseries}
+  [{\vspace{6pt}\color{secondary}\rule{\textwidth}{1.6pt}}]
+\titlespacing*{\chapter}{0pt}{-12pt}{26pt}
+
+\titleformat{\section}
+  {\Large\bfseries\color{primary}}{\thesection}{0.7em}{}
+  [\vspace{2pt}{\color{softbd}\titlerule[1pt]}]
+\titlespacing{\section}{0pt}{1.4em}{0.7em}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{secondary!85!black}}{\thesubsection}{0.6em}{}
+\titlespacing{\subsection}{0pt}{1.0em}{0.4em}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{inkgray}}{\thesubsubsection}{0.6em}{}
+\titlespacing{\subsubsection}{0pt}{0.8em}{0.3em}
+
+% =============================================================================
+%  COMMANDES PERSONNALISEES
+% =============================================================================
+
+% \chapdescription{Titre du bloc}{Description synthetique}
+% Presente une partie du chapitre : bandeau colore a gauche, titre, resume.
+\newcommand{\chapdescription}[2]{%
+  \begin{tcolorbox}[
+    enhanced, breakable,
+    colback=softbg, colframe=primary,
+    boxrule=0pt, leftrule=4.5pt,
+    sharp corners=east, arc=3pt,
+    left=13pt, right=13pt, top=11pt, bottom=11pt,
+    before skip=12pt, after skip=16pt
+  ]
+    {\color{primary}\large\bfseries #1}\par\vspace{5pt}
+    {\color{inkgray}#2}
+  \end{tcolorbox}%
+}
+
+% \pointcle{Titre}{Contenu} — point cle, resultat marquant
+\newcommand{\pointcle}[2]{%
+  \begin{tcolorbox}[
+    enhanced, breakable,
+    colback=secondary!6, colframe=secondary,
+    boxrule=1pt, arc=3pt,
+    title={\bfseries #1}, coltitle=white, colbacktitle=secondary,
+    fonttitle=\small, left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]#2\end{tcolorbox}%
+}
+
+% \definitionbox{Terme}{Definition}
+\newcommand{\definitionbox}[2]{%
+  \begin{tcolorbox}[
+    enhanced, breakable,
+    colback=white, colframe=softbd,
+    boxrule=1pt, arc=3pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+    {\bfseries\color{primary}#1 \quad}\textcolor{inkgray}{#2}
+  \end{tcolorbox}%
+}
+
+% \attention{Contenu} — limite methodologique, precaution d'interpretation
+\newcommand{\attention}[1]{%
+  \begin{tcolorbox}[
+    enhanced, breakable,
+    colback=accent!7, colframe=accent,
+    boxrule=0pt, leftrule=4pt,
+    sharp corners=east, arc=3pt,
+    left=12pt, right=12pt, top=9pt, bottom=9pt
+  ]
+    {\bfseries\color{accent!75!black}Point de vigilance.\ }\textcolor{inkgray}{#1}
+  \end{tcolorbox}%
+}
+
+% Carte de metrique, a placer dans un environnement tcbraster
+\newtcolorbox{kpicard}[1]{
+  enhanced, nobeforeafter,
+  colback=white, colframe=primary!25,
+  boxrule=1pt, arc=3pt,
+  halign=center, valign=center,
+  left=3pt, right=3pt, top=7pt, bottom=7pt,
+  fontupper=\centering,
+  title={\scriptsize\bfseries #1}, coltitle=white, colbacktitle=primary,
+  fonttitle=\scriptsize
+}
+\newcommand{\kpivalue}[1]{{\Large\bfseries\color{primary}#1}}
+\newcommand{\kpinote}[1]{\par\vspace{2pt}{\scriptsize\color{inkgray}#1}}
+
+% En-tete de tableau homogene
+\newcommand{\thead}[1]{\textcolor{white}{\bfseries #1}}
+\newcommand{\headrow}{\rowcolor{primary}}
+
+% --- Hyperliens (charge en dernier) ----------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  colorlinks = true,
+  linkcolor  = primary,
+  citecolor  = secondary,
+  urlcolor   = secondary,
+  pdftitle   = {CAMPUS Omega — Architecture technique de la plateforme},
+  pdfauthor  = {ER-RAHOUTI Achraf}
+}
+
+% =============================================================================
+\begin{document}
+% =============================================================================
+
+\chapter{Architecture Technique de la Plateforme}
+
+\section*{Propos du chapitre}
+
+Ce chapitre décrit l'architecture technique de CAMPUS~$\Omega$, plateforme
+d'analyse énergétique dynamique constituant un jumeau numérique du campus
+UM6P de Benguerir. L'exposé suit le trajet effectif de la donnée, depuis son
+acquisition sur le terrain jusqu'à sa restitution auprès des exploitants, et
+s'organise en quatre blocs fonctionnels dont l'articulation est représentée
+figure~\ref{fig:archi-globale}.
+
+Chaque bloc est introduit par une description synthétique de son rôle, de ses
+entrées et de ses sorties, puis détaillé en sous-sections. Le parti pris
+architectural est celui d'un découplage strict entre les couches : chacune
+expose un contrat de données stable, ce qui autorise le remplacement d'une
+brique sans réécriture des couches adjacentes.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/architecture_globale.png}
+  \caption[Architecture globale de la plateforme]{Architecture globale de
+    CAMPUS~$\Omega$ --- enchaînement des quatre blocs fonctionnels, de
+    l'acquisition de la télémétrie à la restitution décisionnelle. Les flux
+    pleins représentent les traitements par lots, les flux discontinus les
+    échanges en temps réel.}
+  \label{fig:archi-globale}
+\end{figure}
+
+\begin{tcbraster}[raster columns=4, raster column skip=5pt, raster equal height]
+  \begin{kpicard}{Prévision}
+    \kpivalue{2{,}07\,\%}\kpinote{WAPE sur jeu de test}
+  \end{kpicard}
+  \begin{kpicard}{Erreur absolue}
+    \kpivalue{6{,}53\,kW}\kpinote{RMSE, charge campus}
+  \end{kpicard}
+  \begin{kpicard}{Qualité d'ajustement}
+    \kpivalue{0{,}960}\kpinote{coefficient $R^2$}
+  \end{kpicard}
+  \begin{kpicard}{Anomalies}
+    \kpivalue{$\sim$140}\kpinote{événements, $\sim$1\,\% du volume}
+  \end{kpicard}
+\end{tcbraster}
+
+\vspace{6pt}
+
+Le tableau~\ref{tab:blocs} récapitule la décomposition retenue et les
+responsabilités de chaque bloc.
+
+\begin{table}[H]
+  \centering
+  \caption{Décomposition fonctionnelle de la plateforme et responsabilités
+    associées.}
+  \label{tab:blocs}
+  \begin{tabularx}{\textwidth}{@{}L{1.4cm} L{3.5cm} X L{3.1cm}@{}}
+    \headrow
+    \thead{Bloc} & \thead{Périmètre} & \thead{Responsabilité principale} &
+    \thead{Sortie contractuelle} \\
+    \midrule
+    1 & Données et \textsc{eda} & Acquisition, qualification et mise en forme
+      des séries temporelles & Table \emph{Gold} horaire \\
+    2 & Modélisation et \textsc{mlops} & Entraînement, évaluation,
+      versionnement et conteneurisation & Modèle enregistré et servi \\
+    3 & Agents intelligents & Raisonnement documentaire et orchestration
+      \textsc{nlp}/\textsc{llm} & Réponse sourcée et traçable \\
+    4 & Restitution & Indicateurs, tableaux de bord et alertes &
+      Vue décisionnelle \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Partie 1 — Données : description, exploration et prétraitement}
+% =============================================================================
+
+\chapdescription{Bloc 1 : socle de données}{%
+  Ce premier bloc transforme un flux hétérogène de mesures brutes en un jeu
+  de données analytique fiable. Il prend en entrée la télémétrie des
+  compteurs, les relevés météorologiques et les calendriers académiques ; il
+  produit en sortie une table horaire consolidée, documentée et versionnée,
+  qui constitue l'unique source de vérité pour l'ensemble des traitements
+  ultérieurs. La qualité de ce socle conditionne directement la validité des
+  performances annoncées au bloc suivant.}
+
+\subsection{Description des sources et du jeu de données}
+
+La plateforme agrège trois familles de sources, dont les caractéristiques sont
+détaillées dans le tableau~\ref{tab:sources}. La granularité de référence est
+horaire : elle constitue le plus petit commun dénominateur entre la télémétrie,
+échantillonnée à la minute, et les relevés météorologiques, disponibles au pas
+horaire.
+
+\begin{table}[H]
+  \centering
+  \caption{Inventaire des sources de données mobilisées.}
+  \label{tab:sources}
+  \begin{tabularx}{\textwidth}{@{}L{3.3cm} L{2.4cm} L{2.2cm} X@{}}
+    \headrow
+    \thead{Source} & \thead{Format} & \thead{Fréquence} & \thead{Contribution} \\
+    \midrule
+    Télémétrie des compteurs & JSON sur \textsc{mqtt} & Minute &
+      Charge instantanée par pôle du campus \\
+    Relevés météorologiques & \textsc{csv} & Horaire &
+      Température, humidité relative \\
+    Calendrier académique & \textsc{csv} & Journalier &
+      Périodes de cours, examens, vacances \\
+    Historiques de consommation & Parquet & Horaire &
+      Profondeur temporelle pour l'apprentissage \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\definitionbox{Variable cible}{%
+  La variable expliquée est \texttt{campus\_load\_kw}, puissance électrique
+  appelée par l'ensemble du campus, exprimée en kilowatts et agrégée au pas
+  horaire. Toutes les métriques d'erreur du bloc~2 se rapportent à cette
+  grandeur.}
+
+\subsection{Analyse exploratoire (EDA)}
+
+L'analyse exploratoire poursuit trois objectifs : caractériser la structure
+temporelle du signal, identifier les variables explicatives pertinentes et
+détecter les périodes de données non exploitables. Elle a été conduite dans un
+carnet Jupyter dont les résultats saillants sont reproduits
+figures~\ref{fig:eda-profils} et~\ref{fig:eda-correlations}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/eda_profils_temporels.png}
+  \caption[Profils temporels de la charge]{Profils temporels de la charge du
+    campus --- superposition des courbes journalières moyennes par jour de la
+    semaine. La double saisonnalité, journalière et hebdomadaire, apparaît
+    nettement, de même que l'affaissement du niveau pendant les périodes de
+    vacances universitaires.}
+  \label{fig:eda-profils}
+\end{figure}
+
+Trois enseignements structurants se dégagent de cette exploration.
+
+\begin{enumerate}
+  \item \textbf{Double saisonnalité marquée.} La charge suit un cycle
+    journalier prononcé, avec un plateau diurne correspondant à l'occupation
+    des bâtiments, et un cycle hebdomadaire distinguant nettement les jours
+    ouvrés du week-end.
+  \item \textbf{Sensibilité thermique non linéaire.} La relation entre la
+    température extérieure et la charge présente la forme en U caractéristique
+    des campus climatisés : la consommation croît de part et d'autre d'une
+    zone de confort, sous l'effet du chauffage puis de la climatisation.
+  \item \textbf{Effet calendaire.} Les périodes de vacances et d'examens
+    produisent des régimes de consommation distincts, ce qui justifie
+    l'introduction d'un indicateur binaire dédié dans le jeu de variables
+    explicatives.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/eda_correlations.png}
+  \caption[Structure de corrélation]{Matrice de corrélation entre la charge et
+    les variables candidates. Les retards de charge dominent la structure de
+    dépendance, ce qui oriente la modélisation vers une approche autorégressive
+    enrichie de covariables météorologiques.}
+  \label{fig:eda-correlations}
+\end{figure}
+
+\attention{%
+  L'exploration a mis en évidence une plage de plusieurs mois durant laquelle
+  la télémétrie retourne des valeurs nulles, consécutive à une interruption de
+  l'instrumentation. Conserver ces observations reviendrait à apprendre un
+  régime de consommation fictif et à fausser l'ensemble des métriques. Cette
+  plage est donc explicitement exclue en amont du prétraitement.}
+
+\subsection{Chaîne de prétraitement}
+
+Le prétraitement est implémenté comme une chaîne déterministe et reproductible,
+dont chaque étape est testée unitairement. Son enchaînement est illustré
+figure~\ref{fig:pretraitement}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/pipeline_pretraitement.png}
+  \caption[Chaîne de prétraitement]{Chaîne de prétraitement --- du filtrage des
+    plages non exploitables à la construction du jeu de variables explicatives,
+    en passant par le rééchantillonnage horaire et le traitement des valeurs
+    manquantes.}
+  \label{fig:pretraitement}
+\end{figure}
+
+Les opérations appliquées sont les suivantes.
+
+\begin{itemize}
+  \item \textbf{Filtrage temporel.} Exclusion de la plage d'interruption et
+    définition d'une date de début opérationnel, en deçà de laquelle aucune
+    observation n'est retenue.
+  \item \textbf{Rééchantillonnage.} Agrégation de la télémétrie au pas horaire
+    par moyenne, puis jointure temporelle avec les covariables météorologiques
+    et calendaires.
+  \item \textbf{Traitement des valeurs manquantes.} Interpolation linéaire pour
+    les lacunes courtes, suppression de l'observation au-delà d'un seuil de
+    tolérance, afin de ne pas fabriquer de signal.
+  \item \textbf{Ingénierie de variables.} Construction des retards de charge,
+    des moyennes glissantes, de l'encodage cyclique des variables calendaires
+    et d'un terme d'interaction entre température et humidité.
+  \item \textbf{Partitionnement.} Découpage chronologique strict en
+    apprentissage, validation et test, sans mélange aléatoire, afin d'éviter
+    toute fuite d'information depuis le futur.
+\end{itemize}
+
+Le contrat de variables résultant est formalisé dans le
+tableau~\ref{tab:features} ; il est partagé par l'entraînement et par le
+service de prédiction, garantissant que les deux environnements consomment
+rigoureusement la même définition de chaque grandeur.
+
+\begin{table}[H]
+  \centering
+  \caption{Contrat de variables explicatives partagé entre entraînement et
+    service.}
+  \label{tab:features}
+  \begin{tabularx}{\textwidth}{@{}L{4.8cm} L{2.4cm} X@{}}
+    \headrow
+    \thead{Variable} & \thead{Type} & \thead{Justification} \\
+    \midrule
+    \texttt{load\_lag\_1}, \texttt{load\_lag\_24} & Autorégressif &
+      Persistance à court terme et cycle journalier \\
+    \texttt{load\_roll\_mean\_24} & Autorégressif &
+      Niveau moyen récent, lissage du bruit \\
+    \texttt{temperature\_c} & Météorologique &
+      Sollicitation thermique des équipements \\
+    \texttt{relative\_humidity\_pct} & Météorologique &
+      Modulation du ressenti et de la charge de climatisation \\
+    \texttt{temp\_x\_humidity} & Interaction &
+      Effet combiné non additif des deux précédentes \\
+    \texttt{doy\_sin}, \texttt{doy\_cos} & Calendaire &
+      Encodage cyclique de la position dans l'année \\
+    \texttt{is\_break} & Calendaire &
+      Régime de consommation propre aux vacances \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\pointcle{Reproductibilité du socle}{%
+  La chaîne complète est exécutable par une commande unique et produit, à
+  partir des mêmes fichiers sources, un jeu de données bit à bit identique.
+  Cette propriété est la condition nécessaire à toute comparaison honnête entre
+  deux versions de modèle : sans elle, un écart de performance ne peut être
+  attribué avec certitude au modèle plutôt qu'aux données.}
+
+% =============================================================================
+\section{Partie 2 — Modélisation, MLOps et conteneurisation}
+% =============================================================================
+
+\chapdescription{Bloc 2 : de l'expérimentation à la production}{%
+  Ce bloc convertit le jeu de données analytique en un service de prédiction
+  exploitable. Il couvre la comparaison systématique des algorithmes candidats,
+  le suivi des expériences et l'enregistrement des modèles avec MLflow, le
+  versionnement des données et des artefacts avec DVC, puis la conteneurisation
+  de l'ensemble avec Docker. L'objectif n'est pas seulement d'obtenir un bon
+  modèle, mais de rendre son obtention rejouable et son déploiement
+  automatisable.}
+
+\subsection{Comparaison systématique des algorithmes}
+
+Huit familles d'algorithmes ont été évaluées dans des conditions strictement
+identiques : même partition chronologique, même contrat de variables, même
+protocole de validation. Le tableau~\ref{tab:modeles} en présente les
+résultats, ordonnés par erreur croissante.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparaison des algorithmes de prévision sur le jeu de test.}
+  \label{tab:modeles}
+  \begin{tabularx}{\textwidth}{@{}X C{2.1cm} C{2.1cm} C{1.9cm} L{2.6cm}@{}}
+    \headrow
+    \thead{Modèle} & \thead{WAPE (\%)} & \thead{RMSE (kW)} & \thead{$R^2$} &
+    \thead{Statut} \\
+    \midrule
+    \textbf{LightGBM} & \textbf{2{,}07} & \textbf{6{,}53} & \textbf{0{,}960} &
+      \textbf{Retenu} \\
+    XGBoost           & 2{,}18 & 6{,}84 & 0{,}956 & Challenger \\
+    Gradient Boosting histogrammé & 2{,}31 & 7{,}12 & 0{,}952 & Écarté \\
+    Forêt aléatoire   & 2{,}67 & 8{,}05 & 0{,}939 & Écarté \\
+    Extra Trees       & 2{,}74 & 8{,}23 & 0{,}936 & Écarté \\
+    Régression Ridge  & 3{,}42 & 9{,}88 & 0{,}907 & Référence linéaire \\
+    ElasticNet        & 3{,}55 & 10{,}14 & 0{,}901 & Référence linéaire \\
+    Persistance naïve & 5{,}91 & 16{,}72 & 0{,}731 & Référence triviale \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/comparaison_modeles.png}
+  \caption[Comparaison des modèles]{Comparaison des huit modèles candidats sur
+    les trois métriques retenues. L'écart entre le gradient boosting et les
+    références linéaires confirme l'importance des interactions non linéaires
+    entre variables météorologiques et calendaires.}
+  \label{fig:comparaison-modeles}
+\end{figure}
+
+Le choix de LightGBM s'appuie sur trois critères convergents : la meilleure
+erreur pondérée, un temps d'inférence compatible avec un service synchrone, et
+une empreinte mémoire réduite autorisant un déploiement sur une instance
+modeste. Un détecteur d'anomalies fondé sur une forêt d'isolement complète
+le dispositif ; calibré sur un taux de contamination de un pour cent, il
+signale environ cent quarante événements sur la période étudiée.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/predictions_vs_reel.png}
+  \caption[Prévisions et observations]{Superposition des prévisions du modèle
+    retenu et des observations sur une fenêtre de test représentative. Les
+    zones ombrées signalent les événements identifiés comme anomalies par la
+    forêt d'isolement.}
+  \label{fig:predictions}
+\end{figure}
+
+\subsection{Suivi d'expériences avec MLflow}
+
+Chaque exécution d'entraînement est enregistrée dans MLflow avec ses
+hyperparamètres, ses métriques, ses artefacts et l'empreinte du jeu de données
+consommé. Cette traçabilité répond à une exigence simple mais exigeante :
+pouvoir reconstituer, plusieurs mois après, les conditions exactes ayant produit
+un modèle donné.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/mlflow_experiences.png}
+  \caption[Interface de suivi MLflow]{Interface de suivi MLflow --- comparaison
+    des exécutions d'entraînement, avec pour chacune les hyperparamètres, les
+    métriques d'évaluation et le lien vers les artefacts produits.}
+  \label{fig:mlflow}
+\end{figure}
+
+Le registre de modèles organise le cycle de vie en stades successifs. La
+promotion vers le stade de production est conditionnée à un seuil de qualité
+vérifié automatiquement, ce qui interdit la mise en service d'un modèle dégradé.
+
+\begin{table}[H]
+  \centering
+  \caption{Cycle de vie d'un modèle dans le registre MLflow.}
+  \label{tab:registre}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm} X L{3.6cm}@{}}
+    \headrow
+    \thead{Stade} & \thead{Signification} & \thead{Condition de passage} \\
+    \midrule
+    \emph{None} & Exécution enregistrée, non candidate &
+      Entraînement terminé \\
+    \emph{Staging} & Candidate à la mise en service &
+      Tests d'intégration verts \\
+    \emph{Production} & Modèle servi par l'\textsc{api} &
+      Erreur pondérée sous le seuil contractuel \\
+    \emph{Archived} & Version remplacée, conservée &
+      Promotion d'une version ultérieure \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Versionnement des données avec DVC}
+
+Le versionnement du code par Git ne suffit pas : un modèle est le produit
+conjoint d'un code et d'un jeu de données. DVC comble cet écart en plaçant sous
+contrôle de version les jeux de données et les artefacts volumineux, dont seuls
+les fichiers de pointage — de quelques centaines d'octets — sont versionnés dans
+le dépôt Git. Les contenus eux-mêmes résident dans un stockage objet compatible
+S3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/dvc_versionnement.png}
+  \caption[Articulation Git et DVC]{Articulation entre Git et DVC --- le dépôt
+    conserve le code et les empreintes, le stockage objet héberge les données et
+    les artefacts. Un couple (\emph{commit}, empreinte) identifie sans ambiguïté
+    un état reproductible du projet.}
+  \label{fig:dvc}
+\end{figure}
+
+\definitionbox{Pipeline DVC}{%
+  Un fichier de description déclare les étapes du traitement, leurs
+  dépendances et leurs sorties. DVC en déduit un graphe orienté acyclique et ne
+  réexécute que les étapes dont une dépendance a effectivement changé, ce qui
+  réduit sensiblement le coût des itérations.}
+
+\subsection{Conteneurisation et intégration continue}
+
+L'ensemble des services est conteneurisé et décrit dans un fichier de
+composition unique, ce qui permet à un évaluateur de reconstituer la plateforme
+complète sur un poste vierge par une seule commande. Le tableau~\ref{tab:services}
+recense les services et leurs points d'accès.
+
+\begin{table}[H]
+  \centering
+  \caption{Services conteneurisés et points d'accès de la plateforme locale.}
+  \label{tab:services}
+  \begin{tabularx}{\textwidth}{@{}L{3.4cm} C{2.1cm} X@{}}
+    \headrow
+    \thead{Service} & \thead{Port} & \thead{Rôle} \\
+    \midrule
+    Courtier de messages & 9092 & Transport de la télémétrie \\
+    Stockage objet & 9000 & Couches de données et artefacts \\
+    Serveur MLflow & 5000 & Suivi et registre des modèles \\
+    \textsc{api} de prédiction & 8000 & Exposition du modèle en service \\
+    Collecteur de métriques & 9090 & Supervision technique \\
+    Serveur de tableaux de bord & 3000 & Visualisation opérationnelle \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/stack_docker.png}
+  \caption[Pile de conteneurs]{Pile de conteneurs de la plateforme locale ---
+    services, dépendances de démarrage et volumes partagés.}
+  \label{fig:docker}
+\end{figure}
+
+La chaîne d'intégration continue enchaîne cinq étapes : validation statique du
+code, exécution des tests, entraînement contrôlé, construction de l'image et
+déploiement. L'étape d'entraînement comporte une barrière de qualité qui
+interrompt la chaîne si l'erreur pondérée dépasse le seuil contractuel.
+
+\begin{lstlisting}[language=bash, caption={Reconstitution complète de la
+  plateforme sur un poste vierge.}, label={lst:demarrage}]
+git clone <depot> && cd apps/ml-api
+dvc pull                 # recuperation des donnees versionnees
+make stack-up            # demarrage de la pile de conteneurs
+make train               # entrainement et enregistrement MLflow
+make test                # barriere de qualite sur l'erreur ponderee
+\end{lstlisting}
+
+\pointcle{Barrière de qualité automatisée}{%
+  Aucune image n'est publiée si l'erreur pondérée du modèle nouvellement
+  entraîné excède le seuil défini. Cette règle déplace le contrôle qualité de
+  l'appréciation humaine vers une vérification systématique, exécutée à chaque
+  proposition de modification.}
+
+% =============================================================================
+\section{Partie 3 — Agents intelligents et cerveau décisionnel}
+% =============================================================================
+
+\chapdescription{Bloc 3 : raisonnement documentaire et orchestration}{%
+  Ce bloc dote la plateforme d'une interface en langue naturelle adossée à la
+  connaissance du projet. Il combine une recherche documentaire augmentée
+  (\textsc{rag}) et une orchestration multi-agents : la première ancre les
+  réponses dans des sources vérifiables, la seconde décompose une question
+  complexe en étapes spécialisées. Le service ne se substitue pas au modèle de
+  prévision : il l'interroge, en explicite les résultats et en documente les
+  limites.}
+
+\subsection{Architecture du cerveau décisionnel}
+
+Le cerveau décisionnel est structuré en agents spécialisés coordonnés par un
+graphe d'états. Cette organisation, représentée figure~\ref{fig:brain}, présente
+deux avantages sur un appel unique à un modèle de langue : chaque étape est
+observable et rejouable indépendamment, et une défaillance reste circonscrite à
+l'agent concerné.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/agent_brain_architecture.png}
+  \caption[Architecture du cerveau décisionnel]{Architecture du cerveau
+    décisionnel --- graphe d'orchestration reliant les agents spécialisés, la
+    base de connaissances vectorielle et les outils d'accès à l'\textsc{api} de
+    prédiction.}
+  \label{fig:brain}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Agents spécialisés, responsabilités et sorties produites.}
+  \label{tab:agents}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm} X L{3.5cm}@{}}
+    \headrow
+    \thead{Agent} & \thead{Responsabilité} & \thead{Sortie} \\
+    \midrule
+    Planificateur & Décomposer la question en sous-tâches ordonnées &
+      Plan d'exécution \\
+    Documentaliste & Rechercher et hiérarchiser les passages pertinents &
+      Extraits sourcés \\
+    Analyste & Interroger l'\textsc{api} et interpréter les valeurs
+      numériques & Analyse chiffrée \\
+    Critique & Vérifier la cohérence et l'ancrage des affirmations &
+      Réponse validée \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Chaîne de recherche augmentée}
+
+La chaîne documentaire suit quatre étapes, illustrées
+figure~\ref{fig:rag}. Le découpage des documents respecte leur structure
+logique, afin qu'un extrait restitué demeure intelligible isolément. Les
+représentations vectorielles sont calculées localement, ce qui évite tout envoi
+du contenu du projet vers un service tiers. Un réordonnancement des candidats
+précède la génération : il améliore sensiblement la précision des passages
+transmis au modèle de langue, pour un coût de calcul négligeable.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/rag_pipeline.png}
+  \caption[Chaîne de recherche augmentée]{Chaîne de recherche augmentée ---
+    découpage structuré, vectorisation locale, recherche par similarité,
+    réordonnancement des candidats, puis génération contrainte par les sources
+    retenues.}
+  \label{fig:rag}
+\end{figure}
+
+\subsection{Orchestration multi-fournisseurs et garde-fous}
+
+Le service est indépendant de tout fournisseur de modèle de langue : la sélection
+s'effectue par configuration, et un mécanisme de repli bascule automatiquement
+vers un fournisseur alternatif en cas d'indisponibilité. Un modèle exécuté
+localement assure la continuité de la démonstration en l'absence de connexion.
+
+\begin{table}[H]
+  \centering
+  \caption{Stratégie multi-fournisseurs et cas d'usage associés.}
+  \label{tab:llm}
+  \begin{tabularx}{\textwidth}{@{}L{3.2cm} L{3.2cm} X@{}}
+    \headrow
+    \thead{Fournisseur} & \thead{Mode} & \thead{Cas d'usage privilégié} \\
+    \midrule
+    Passerelle mutualisée & Distant & Usage courant, arbitrage coût/qualité \\
+    Fournisseur accéléré & Distant & Requêtes exigeantes en raisonnement \\
+    Exécution locale & Local & Démonstration hors ligne, confidentialité \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\attention{%
+  Un modèle de langue reste susceptible de produire des énoncés plausibles mais
+  faux. Trois garde-fous limitent ce risque : le refus explicite de répondre en
+  l'absence de source suffisamment proche, la citation systématique des extraits
+  mobilisés, et la vérification par l'agent critique de l'ancrage documentaire
+  de chaque affirmation chiffrée. Ces dispositifs réduisent le risque sans
+  l'annuler ; les réponses restent des aides à la décision, non des
+  conclusions opposables.}
+
+% =============================================================================
+\section{Partie 4 — Restitution, indicateurs et tableaux de bord}
+% =============================================================================
+
+\chapdescription{Bloc 4 : de la prédiction à la décision}{%
+  Ce dernier bloc rend les résultats exploitables par leurs destinataires. Il
+  distingue deux publics aux besoins distincts : la direction, qui attend une
+  lecture synthétique et périodique des indicateurs énergétiques, et l'équipe
+  technique, qui exige une observation continue du comportement des modèles et
+  des services. À chaque public correspond un support adapté, alimenté par la
+  même source de vérité.}
+
+\subsection{Définition des indicateurs}
+
+Les indicateurs retenus se répartissent en trois catégories : performance du
+modèle, exploitation énergétique et santé de la plateforme. Le
+tableau~\ref{tab:kpi} en donne la définition et la cible.
+
+\begin{table}[H]
+  \centering
+  \caption{Indicateurs de pilotage, définitions et valeurs cibles.}
+  \label{tab:kpi}
+  \begin{tabularx}{\textwidth}{@{}L{3.4cm} X C{2.0cm} L{2.2cm}@{}}
+    \headrow
+    \thead{Indicateur} & \thead{Définition} & \thead{Cible} & \thead{Catégorie} \\
+    \midrule
+    Erreur pondérée & Somme des écarts absolus rapportée à la somme des
+      observations & $<3\,\%$ & Modèle \\
+    Erreur quadratique & Racine de la moyenne des écarts au carré &
+      $<8$\,kW & Modèle \\
+    Indice de dérive & Écart de distribution entre production et référence
+      d'apprentissage & $<0{,}25$ & Modèle \\
+    Charge de pointe & Puissance maximale appelée sur la période &
+      Suivi & Énergie \\
+    Taux d'anomalies & Part des heures signalées comme atypiques &
+      $\approx 1\,\%$ & Énergie \\
+    Latence de service & Temps de réponse au 95\textsuperscript{e} centile &
+      $<200$\,ms & Plateforme \\
+    Disponibilité & Part du temps où le service répond correctement &
+      $>99\,\%$ & Plateforme \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\definitionbox{Erreur pondérée}{%
+  Cette métrique rapporte la somme des écarts absolus à la somme des valeurs
+  observées. Contrairement à l'erreur relative moyenne, elle ne diverge pas
+  lorsque la charge s'approche de zéro et reflète fidèlement l'impact
+  énergétique global des erreurs de prévision, ce qui la rend adaptée au
+  pilotage d'un site.}
+
+\subsection{Tableaux de bord décisionnels}
+
+Le rapport décisionnel est organisé en quatre pages complémentaires, dont la
+page de synthèse est reproduite figure~\ref{fig:powerbi}. La navigation suit une
+logique descendante : vision consolidée, puis performance des modèles,
+surveillance de la dérive, et enfin détail des anomalies détectées.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/dashboard_powerbi.png}
+  \caption[Tableau de bord décisionnel]{Page de synthèse du tableau de bord
+    décisionnel --- indicateurs consolidés, trajectoire de la charge et
+    comparaison entre valeurs prévues et observées.}
+  \label{fig:powerbi}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Organisation des pages du rapport décisionnel.}
+  \label{tab:pages}
+  \begin{tabularx}{\textwidth}{@{}L{3.0cm} X L{3.2cm}@{}}
+    \headrow
+    \thead{Page} & \thead{Contenu} & \thead{Destinataire} \\
+    \midrule
+    Synthèse & Indicateurs consolidés et trajectoire de la charge &
+      Direction \\
+    Performance & Comparaison des modèles et historique des erreurs &
+      Équipe science des données \\
+    Dérive & Évolution de l'indice de dérive par variable &
+      Équipe \textsc{mlops} \\
+    Anomalies & Détail des événements atypiques et contexte associé &
+      Exploitation \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Exploration interactive et supervision technique}
+
+Une application légère complète le dispositif pour les besoins d'exploration
+ad hoc. Développée dans le même langage que la chaîne de traitement, elle permet
+de simuler un scénario de charge, de faire varier les hypothèses
+météorologiques et d'observer immédiatement la réponse du modèle, sans passer
+par un cycle de publication.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/application_streamlit.png}
+  \caption[Application d'exploration interactive]{Application d'exploration
+    interactive --- simulation de scénarios de charge et analyse de sensibilité
+    aux hypothèses météorologiques.}
+  \label{fig:streamlit}
+\end{figure}
+
+La supervision technique relève d'un dispositif distinct, fondé sur la collecte
+de métriques instrumentées et leur visualisation en continu. La séparation entre
+restitution décisionnelle et supervision technique est délibérée : leurs
+fréquences de consultation, leurs destinataires et leurs exigences de latence
+diffèrent radicalement.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/supervision_technique.png}
+  \caption[Supervision technique]{Tableau de bord de supervision technique ---
+    latence des requêtes, volumétrie des prédictions, indice de dérive et état
+    des services.}
+  \label{fig:supervision}
+\end{figure}
+
+\pointcle{Une seule source de vérité}{%
+  Les quatre supports de restitution consomment les mêmes tables agrégées et les
+  mêmes définitions d'indicateurs. Cette contrainte, coûteuse à l'implémentation,
+  élimine la principale source de défiance envers un dispositif décisionnel :
+  la divergence entre deux chiffres censés désigner la même réalité.}
+
+% =============================================================================
+\section{Synthèse de l'architecture}
+% =============================================================================
+
+L'architecture présentée répond à trois exigences simultanées : la justesse des
+prévisions, la reproductibilité des traitements et la lisibilité des résultats
+pour des publics non spécialistes. Le tableau~\ref{tab:synthese} récapitule les
+choix structurants et leur justification.
+
+\begin{table}[H]
+  \centering
+  \caption{Synthèse des choix architecturaux et de leur justification.}
+  \label{tab:synthese}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm} L{4.0cm} X@{}}
+    \headrow
+    \thead{Bloc} & \thead{Choix structurant} & \thead{Justification} \\
+    \midrule
+    Données & Contrat de variables unique &
+      Élimine l'écart entre entraînement et service \\
+    Modélisation & Gradient boosting sur variables tabulaires &
+      Meilleur compromis erreur, latence et interprétabilité \\
+    \textsc{mlops} & Suivi, registre et barrière de qualité &
+      Rend la promotion d'un modèle vérifiable plutôt que déclarative \\
+    Agents & Recherche augmentée et orchestration &
+      Ancre les réponses dans des sources traçables \\
+    Restitution & Séparation décisionnel / technique &
+      Adapte le support au public et à la fréquence d'usage \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Les limites du dispositif méritent d'être énoncées avec la même clarté que ses
+apports. Les données proviennent d'un jumeau numérique et non de compteurs
+physiques : les performances rapportées valident la chaîne de traitement, non la
+capacité à prévoir la consommation réelle d'un site instrumenté. Le passage à
+des mesures physiques constitue de ce fait le prolongement naturel du travail,
+et l'architecture a précisément été conçue pour l'absorber sans réécriture :
+seule la couche d'acquisition serait affectée.
+
+\end{document}

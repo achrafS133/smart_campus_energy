@@ -1,0 +1,63 @@
+table um6p_model_comparison
+	lineageTag: 534bafdd-5ba5-46fa-99df-f12a3e5457a2
+
+	column model
+		dataType: string
+		lineageTag: e0b8ef27-8368-4605-9ae2-de63e9282062
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column WAPE_%
+		dataType: double
+		lineageTag: 3fd1fc34-8110-456e-83a9-fce274d4ea8b
+		summarizeBy: none
+		sourceColumn: WAPE_%
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RMSE
+		dataType: double
+		lineageTag: b1e4108e-af42-4374-bf7c-af375b808df7
+		summarizeBy: none
+		sourceColumn: RMSE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MAE
+		dataType: double
+		lineageTag: 2c8f5a44-a679-452f-bb47-c0a9f10022f3
+		summarizeBy: none
+		sourceColumn: MAE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column R2
+		dataType: double
+		lineageTag: 6898731b-da48-40cf-af59-29e7ba00e041
+		summarizeBy: none
+		sourceColumn: R2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition um6p_model_comparison = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\MSI\Desktop\PFE_IDEA\data\powerbi_exports\um6p_model_comparison.csv"), [Delimiter = ",", Columns = 5, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"model", type text}, {"WAPE_%", type number}, {"RMSE", type number}, {"MAE", type number}, {"R2", type number}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

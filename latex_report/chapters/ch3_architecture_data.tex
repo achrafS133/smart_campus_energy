@@ -1,0 +1,792 @@
+% =============================================================================
+% CHAPITRE 3 — ARCHITECTURE SYSTÈME ET INGÉNIERIE DES DONNÉES
+% =============================================================================
+\chapter{Architecture et ingénierie des données}
+\label{ch:architecture}
+
+% -----------------------------------------------------------------------------
+\section{Introduction et plan du chapitre}
+\label{sec:ch3-intro}
+
+Ce chapitre constitue le premier cœur technique du mémoire : il transforme
+l'intention Smart Campus formulée au chapitre~\ref{ch:contexte} en une
+architecture de données auditable, reproductible et démontrable devant jury.
+L'idée directrice est de relier chaque couche --- ingestion, Medallion, contrat
+de features, Gold Parquet --- à un script versionné du dépôt monorepo, plutôt
+qu'à une description conceptuelle déconnectée du code.
+
+Nous documentons ici le blueprint CAMPUS~$\Omega$ tel qu'implémenté sous
+\kw{apps/ml-api/} et \kw{apps/iot-edge/} : stack Docker locale miroir d'un plan
+GCP (\kw{europe-west1}), bus Kafka + broker MQTT EMQX, jumeau numérique UM6P
+(honnêtement qualifié de \textit{twin}, non de compteurs certifiés), pipeline
+Gold contractée (\kw{um6p-features-v1}) et couche de features en ligne
+(Pipeline~V2). Les chiffres cités proviennent exclusivement des manifests,
+scripts et exports du dépôt (\kw{um6p\_gold\_manifest.json},
+\kw{DATA\_LOGIC.md}, \kw{um6p\_preprocessing.py}).
+
+Le plan est le suivant : vue d'ensemble et cartographie monorepo
+(§\ref{sec:arch-overview}) ; cycle de vie Data Engineering
+(§\ref{sec:data-lifecycle}) ; architecture Medallion Bronze~/~Silver~/~Gold
+(§\ref{sec:medallion-impl}) ; ingestion IoT MQTT/Kafka
+(§\ref{sec:streaming}) ; construction du jumeau numérique
+(§\ref{sec:jumeau}) ; prétraitement et filtrage d'outage
+(§\ref{sec:qualite}) ; contrat de features et schémas Pydantic
+(§\ref{sec:feature-contract}) ; matérialisation Gold Parquet
+(§\ref{sec:gold-parquet}) ; features en ligne Pipeline~V2
+(§\ref{sec:online-features}) ; orchestration et miroir cloud
+(§\ref{sec:orch-gcp}) ; conclusion orientée vers le chapitre~\ref{ch:mlops}.
+
+% -----------------------------------------------------------------------------
+\section{Vue d'ensemble de l'architecture CAMPUS~$\Omega$}
+\label{sec:arch-overview}
+
+L'architecture globale de CAMPUS~$\Omega$ articule six blocs fonctionnels
+--- sources, ingestion, Medallion, MLOps, serving, consommation --- autour
+d'un monorepo unique hébergeant API, IoT edge, portail et assistant RAG.
+L'idée directrice est de permettre une démonstration jury \textit{offline-capable}
+(Docker Compose) tout en documentant la montée en charge cloud sans réécrire
+la logique métier.
+
+Le blueprint exécutif est formalisé dans l'espace Eraser \textit{Smart Campus
+Energy --- Global Pipeline (CAMPUS~$\Omega$)}~\cite{eraser-blueprint}. Six
+blocs structurent le système : (1)~Telemetry Ingestion, (2)~Medallion
+Lakehouse, (3)~MLOps \& Tracking, (4)~Agentic Brain, (5)~Serving \& Frontend,
+(6)~GCP Cloud Plane (\kw{europe-west1}). La figure~\ref{fig:arch-eraser}
+présente la vue d'ensemble que le jury peut parcourir en une minute.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{{Smart Campus Energy — Global Pipeline (CAMPUS Ω).png}}
+\caption{Architecture exécutive CAMPUS~$\Omega$ (blueprint Eraser). Six blocs :
+ingestion télémétrie, lakehouse Medallion, MLOps/MLflow, assistant Brain,
+serving FastAPI et frontends, plan GCP \kw{europe-west1}. La même logique
+métier tourne en local (Docker) et en cloud (Cloud~Run).}
+\label{fig:arch-eraser}
+\end{figure}
+
+Nous retenons une architecture \textit{hybride local/cloud} plutôt qu'un
+déploiement cloud-only car le jury SDIA exige une reproductibilité hors réseau
+(\kw{make stack-up}, \kw{scripts/start\_demo.ps1}) et une traçabilité GitLab
+des scripts d'orchestration (\kw{workflow.py}). La figure~\ref{fig:arch-globale}
+complète le blueprint par une vue pipeline TikZ alignée sur les ports réels
+du dépôt ; la figure~\ref{fig:stack-local} détaille la stack Docker locale.
+
+\inputtikzfig{12-architecture-globale}{Architecture globale CAMPUS~$\Omega$
+(vue pipeline) : sources (jumeau, météo) $\rightarrow$ ingestion MQTT/Kafka
+$\rightarrow$ Medallion $\rightarrow$ MLflow $\rightarrow$ FastAPI
+$\rightarrow$ supervision (Grafana, Power~BI, Brain, Command Center).}{fig:arch-globale}
+
+\inputtikzfig{09-stack-local}{Stack Docker locale --- services et ports (EMQX,
+Kafka, MinIO, MLflow, FastAPI, Prometheus, Grafana). Vue démarrable hors-ligne
+via \kw{make stack-up}.}{fig:stack-local}
+
+La figure~\ref{fig:proto-local-phase1} reprend, au format académique Phase~1,
+le flux Sources~$\rightarrow$~ETL~$\rightarrow$~Visualisation : jumeau
+ASHRAE/Open-Meteo/MQTT, transformation Kafka/Spark/\kw{workflow.py}, stockage
+MinIO/Gold Parquet, restitution Power~BI/Grafana.
+
+\inputtikzfig{14-prototype-local-phase1}{Architecture du prototype local ---
+Phase~1 (CAMPUS~$\Omega$) : sources jumeau (ASHRAE, Open-Meteo, MQTT replay)
+$\rightarrow$ ETL local (transformation Kafka/Spark/Python, chargement
+MinIO/Parquet Gold) $\rightarrow$ visualisation (Power~BI, Grafana, FastAPI).}{fig:proto-local-phase1}
+
+Le tableau~\ref{tab:monorepo} cartographie les applications du monorepo ;
+le tableau~\ref{tab:docker} recense les services Docker Compose de
+\kw{apps/ml-api/docker-compose.yml}. Nous retenons un découpage applicatif
+par domaine (\kw{ml-api}, \kw{iot-edge}, \kw{command-center}, \kw{brain})
+plutôt qu'un monolithe unique car chaque brique possède un cycle de vie,
+un port et une audience jury distincts.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Cartographie des applications du monorepo --- emplacement, port et rôle.}
+\label{tab:monorepo}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.4cm} X@{}}
+\toprule
+\textbf{Composant} & \textbf{Emplacement} & \textbf{Port} & \textbf{Rôle} \\
+\midrule
+ML API & \kw{apps/ml-api/} & \kw{:8000/docs} & Prévision, anomalies, drift \\
+IoT Edge & \kw{apps/iot-edge/} & EMQX \kw{:1883}, HorizonX \kw{:8888} & MQTT, ENTSO-E, SSE \\
+Command Center & \kw{apps/command-center/} & \kw{:5173} & Portail opérationnel \\
+PFE Brain & \kw{apps/brain/} & \kw{:8091} & Assistant Graph-RAG AIDA \\
+Power BI & \kw{campus\_energy\_CLEAN.pbix} & Desktop & BI jury \\
+Orchestration & \kw{workflow.py}, Makefile & CLI & \kw{um6p}, \kw{pipeline-v2}, \kw{stack-up} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Inventaire Docker Compose (services ML) --- ports et rôles opérationnels.}
+\label{tab:docker}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{1.6cm} X@{}}
+\toprule
+\textbf{Service} & \textbf{Port} & \textbf{Rôle} \\
+\midrule
+Zookeeper & 2181 & Coordination Kafka \\
+Kafka & 9092 & Bus streaming (\kw{KAFKA\_LOG\_RETENTION\_HOURS=168}) \\
+Kafka UI & 8080 & Console topics \\
+MLflow & 5000 & Tracking + registre modèles \\
+smart-eng-api & 8000 & FastAPI (\kw{MODEL\_KIND=um6p}) \\
+Prometheus & 9090 & Scraping \kw{/metrics} \\
+Grafana & 3000 & Dashboards campus \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cette cartographie prépare l'analyse du cycle de vie des données et de
+l'architecture Medallion, où chaque service trouve sa place dans la chaîne
+Bronze $\rightarrow$ Gold.
+
+% -----------------------------------------------------------------------------
+\section{Cycle de vie des données}
+\label{sec:data-lifecycle}
+
+La gouvernance des données CAMPUS~$\Omega$ suit le cycle classique
+Génération $\rightarrow$ Ingestion $\rightarrow$ Transformation $\rightarrow$
+Stockage $\rightarrow$ Serving $\rightarrow$ Consommation analytique.
+L'idée directrice est d'expliciter les \textit{undercurrents} transverses
+--- sécurité, DataOps, CI/CD, observabilité --- dès la couche ingestion,
+afin d'éviter une dette technique lors du branchement sur des compteurs réels.
+
+La figure~\ref{fig:data-lifecycle} synthétise ce cycle appliqué au campus :
+les sources (IoT jumeau, météo Open-Meteo, historiques ASHRAE) alimentent
+MinIO/Parquet ; les consommateurs aval sont Power~BI, MLflow/LightGBM et
+l'API FastAPI. Nous retenons un stockage objet S3-compatible (MinIO local,
+GCS cloud) plutôt qu'une base relationnelle centrale car les volumes horaires
+($\approx$\,17\,k lignes timeline, $\approx$\,386\,k relevés capteurs) se
+prêtent au columnar Parquet et au partitionnement Medallion.
+
+\inputtikzfig{03-data-lifecycle}{Cycle de vie Data Engineering CAMPUS~$\Omega$ :
+génération (IoT, météo, historiques), ingestion, transformation, stockage
+MinIO/Parquet, serving API, consommation BI/ML. Les undercurrents transverses
+(sécurité, gouvernance, DataOps, CI/CD, observabilité) structurent chaque étape.}{fig:data-lifecycle}
+
+Le passage suivant détaille comment ce cycle se matérialise concrètement
+dans les trois couches Medallion Bronze, Silver et Gold.
+
+% -----------------------------------------------------------------------------
+\section{Architecture Medallion Bronze / Silver / Gold}
+\label{sec:medallion-impl}
+
+L'architecture Medallion organise le lakehouse en trois qualités croissantes
+de données : Bronze (brut), Silver (nettoyé), Gold (features métier).
+L'idée directrice est de séparer la traçabilité des landing zones (Bronze)
+de la logique analytique contractée (Gold), conformément aux recommandations
+Databricks~\cite{databricks-medallion} et à la littérature du chapitre~\ref{ch:etat-art}.
+
+Nous retenons le pattern Medallion plutôt qu'un entrepôt monolithique car
+(i)~le Bronze append-only préserve la possibilité de rejouer un prétraitement
+modifié (\kw{operational\_start}, filtre outage) ; (ii)~le Silver isole
+typage et jointures ; (iii)~le Gold expose un contrat ML stable
+(\kw{um6p-features-v1}, 23~colonnes). La figure~\ref{fig:medallion-tikz}
+schématise cette progression ; le tableau~\ref{tab:minio-gcs} mappe les
+chemins locaux (MinIO) et cloud (GCS).
+
+\inputtikzfig{04-medallion-architecture}{Architecture Medallion --- Bronze
+(données brutes, landing zone), Silver (nettoyage, typage, qualité), Gold
+(agrégats analytiques, features ML, KPIs). Les consommateurs aval sont BI,
+entraînement et API.}{fig:medallion-tikz}
+
+La figure~\ref{fig:pipeline-etl-local} détaille le pipeline ETL local complet
+(Medallion Bronze/Silver/Gold, Spark, Parquet ; Delta en \textit{roadmap}) avec
+la branche \textit{Result Publishing} (MLflow, exports Power~BI, Parquet).
+
+\inputtikzfig{16-pipeline-etl-local-medallion}{Pipeline ETL local ---
+Architecture de prototypage (Phase~1) : sources \kw{data/}, pipeline Medallion
+local (Bronze/Silver/Gold, Spark, MinIO, \kw{build\_um6p\_gold.py}), modélisation
+et visualisation, publication des résultats (MLflow, Power~BI, Parquet).}{fig:pipeline-etl-local}
+
+\subsection{Couche Bronze --- landing zone append-only}
+
+La couche Bronze archive les données brutes sans «~réparation~» :
+CSV campus (\kw{um6p\_hourly\_timeline.csv}), météo Benguerir
+(\kw{weather\_benguerir.csv}), exports JSON du jumeau
+(\kw{um6p\_digital\_twin.json}), payloads MQTT/Kafka horodatés. En local,
+MinIO fournit une API S3-compatible ; en GCP, le bucket \kw{GCS\_RAW\_BUCKET}
+reçoit les uploads via \kw{upload\_to\_gcs.py}. Nous retenons un Bronze
+append-only plutôt qu'un écrasement systématique car la traçabilité des
+sources ASHRAE et Open-Meteo est exigible dans un mémoire SDIA (reproductibilité
+jury).
+
+L'orchestrateur \kw{workflow.py} expose \kw{--step bronze}, qui soumet le job
+Spark \kw{pipeline\_1\_data/spark\_jobs/bronze\_ingest.py}. Le step unifié
+\kw{--step medallion} enchaîne Bronze $\rightarrow$ Silver $\rightarrow$ Gold
+via \kw{smart\_campus\_medallion\_pipeline.py}.
+
+\subsection{Couche Silver --- nettoyage et typage}
+
+La couche Silver applique typage, dédoublonnage et contrôles de nullité.
+Les jobs \kw{silver\_transform.py} et \kw{dq\_checks.py} opèrent sur le
+chemin lakehouse Spark/Delta. Nous retenons des contrôles Silver explicites
+plutôt qu'un nettoyage implicite dans le notebook car les gates CI
+(\kw{make dev-check}, \kw{pipeline-v2-check}) doivent échouer de façon
+auditable lorsqu'une colonne météo manque ou qu'un horodatage est incohérent.
+
+Sur le chemin UM6P pragmatique (Pipeline~V2), une partie de la logique Silver
+est concentrée dans \kw{build\_um6p\_gold.py} : fusion météo
+(\kw{merge\_benguerir\_weather}), filtrage outage et validation contrat.
+Cette encapsulation n'abolit pas la Medallion : elle en concentre la logique
+critique dans un job Python reproductible sur Windows, adapté à une démo sans
+cluster Spark permanent.
+
+\subsection{Couche Gold --- features contractées}
+
+La couche Gold UM6P matérialise \kw{um6p\_gold\_features.parquet} et son
+manifeste \kw{um6p\_gold\_manifest.json}. Le snapshot versionné atteste
+\textbf{13\,993} lignes horaires, \textbf{23} features de prévision, une
+fenêtre \textbf{2024-05-27}~$\rightarrow$~\textbf{2025-12-31} et le contrat
+\kw{um6p-features-v1}. L'export Power~BI conserve les \textbf{500} dernières
+lignes pour le storytelling (\kw{um6p\_gold\_sample\_manifest.json}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Familles de features Gold UM6P --- colonnes et rôle prédictif.}
+\label{tab:features-familles}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.2cm} X@{}}
+\toprule
+\textbf{Famille} & \textbf{Colonnes} & \textbf{Rôle} \\
+\midrule
+Cible & \kw{campus\_load\_kw} & Charge horaire campus (kW) \\
+Cycliques & \kw{hour\_sin/cos}, \kw{dow\_*}, \kw{month\_*}, \kw{doy\_*} & Saisonnalité non linéaire \\
+Calendrier & \kw{is\_weekend}, \kw{is\_break} & Régimes académiques \\
+Lags / rolling & \kw{load\_lag\_*}, \kw{rolling\_mean\_*}, \kw{rolling\_std\_24h} & Autocorrélation causale \\
+Météo \& interactions & \kw{temperature\_c}, \kw{relative\_humidity\_pct}, \kw{wind\_speed}, HDD, CDD, \kw{temp\_x\_*} & Climat Benguerir \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La figure~\ref{fig:minio} montre la console MinIO locale, équivalent S3 du
+plan GCP : buckets et objets Parquet alimentant le pipeline Gold.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{05-minio-console.png}
+\caption{Stockage objet MinIO --- console locale (artefacts S3-compatibles).
+Buckets et objets Parquet alimentant le pipeline Gold ; couche miroir de GCS
+en démonstration.}
+\label{fig:minio}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Correspondance MinIO (local) $\leftrightarrow$ GCS (cloud) par couche Medallion.}
+\label{tab:minio-gcs}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2cm} X X@{}}
+\toprule
+\textbf{Couche} & \textbf{MinIO (local)} & \textbf{GCS (cloud)} \\
+\midrule
+Bronze & volumes / buckets IoT, CSV bruts & \kw{gs://smart-eng-raw-*/} \\
+Silver & tables Delta intermédiaires & \kw{gs://smart-eng-delta-*/silver/} \\
+Gold & \kw{pipeline\_2\_ai/artifacts/um6p/gold/…parquet} & \kw{gs://smart-eng-delta-*/gold/} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nous retenons Parquet plutôt que CSV au niveau Gold car le typage columnar,
+la compression et l'alignement MLflow (\kw{train\_um6p\_forecast.py} lit
+directement le Parquet) réduisent les erreurs de schéma en aval. La section
+suivante décrit comment les flux IoT alimentent le Bronze avant promotion Silver/Gold.
+
+% -----------------------------------------------------------------------------
+\section{Ingestion IoT : MQTT (EMQX) et Apache Kafka}
+\label{sec:streaming}
+
+L'ingestion temps réel repose sur une dualité MQTT/Kafka : EMQX absorbe
+l'edge léger (capteurs, replay jumeau) tandis que Kafka assure rétention,
+replay et intégration analytics. L'idée directrice est de séparer le
+protocole IoT (MQTT, port~\kw{1883}) du bus de streaming durable (Kafka,
+port~\kw{9092}, rétention \textbf{168~h}) afin de servir à la fois HorizonX
+(SSE) et le monitoring PSI en démonstration.
+
+Le \kw{docker-compose.yml} configure le conteneur \kw{smart-eng-api} avec
+\kw{TELEMETRY\_LOOP\_ENABLED=1}, \kw{TELEMETRY\_DATA\_MODE=replay},
+\kw{TELEMETRY\_INTERVAL\_SEC=5}, \kw{KAFKA\_BOOTSTRAP=kafka:29092},
+topics \kw{raw\_consumption} et \kw{campus.sensors.raw}, et publication
+MQTT vers \kw{host.docker.internal:1883}. Le module
+\kw{telemetry\_loop.py} enchaîne, à chaque tick : génération de features
+campus, publication MQTT/Kafka (best-effort), puis appels internes
+\kw{/predict/online} et \kw{/anomaly} pour alimenter Prometheus.
+
+Nous retenons Kafka plutôt qu'une file MQTT seule en aval du broker car
+la rétention des topics permet le \textit{replay} nécessaire au calcul PSI
+(chapitre~\ref{ch:mlops}) et à l'audit des flux en Kafka UI (\kw{:8080}).
+Nous retenons EMQX plutôt qu'un broker MQTT minimal car la console de
+supervision (\kw{:18083}) et la compatibilité cluster documentée dans
+\kw{apps/iot-edge/docs/ARCHITECTURE\_BLUEPRINT.md} préparent une montée
+en charge multi-capteurs.
+
+Les figures~\ref{fig:emqx} à~\ref{fig:horizonx} prouvent que la couche
+streaming est opérationnelle : connexions MQTT, topics Kafka, télémétrie
+SSE côté navigateur.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{10-emqx-dashboard.png}
+\caption{Broker MQTT EMQX --- tableau de bord de supervision. Connexions
+clients, débit de messages, état du broker (\kw{:1883} MQTT, console
+\kw{:18083}). Couche d'ingestion edge légère avant publication Kafka.}
+\label{fig:emqx}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{04-kafka-ui.png}
+\caption{Supervision des topics Kafka (Kafka UI, port~\kw{8080}). Topics
+\kw{raw\_consumption} et \kw{campus.sensors.raw} ; rétention/replay pour
+démonstration drift PSI.}
+\label{fig:kafka}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{08-horizonx-dashboard.png}
+\caption{Interface HorizonX --- télémétrie live (MQTT~$\rightarrow$~SSE).
+Charge campus, latence et flux SSE alimentent le portail IoT sans rechargement.}
+\label{fig:horizonx}
+\end{figure}
+
+Le worker ENTSO-E (\kw{apps/iot-edge/src/ingestion/entsoe\_worker.py}) peut
+enrichir le bus Kafka avec des indicateurs réseau européens ; cette source
+reste optionnelle et distincte du jumeau campus. L'ensemble forme une chaîne
+MQTT~$\rightarrow$~Kafka~$\rightarrow$~API~$\rightarrow$~SSE vérifiable
+indépendamment de Power~BI. Nous abordons maintenant la genèse des données
+campus avant leur passage Medallion.
+
+% -----------------------------------------------------------------------------
+\section{Jumeau numérique UM6P : ASHRAE et météo Benguerir}
+\label{sec:jumeau}
+
+Les résultats de ce mémoire reposent explicitement sur un \textbf{jumeau
+numérique}, non sur des compteurs physiques UM6P certifiés. L'idée directrice
+est de séparer honnêtement (i)~les \textit{profils} de charge, issus du
+concours ASHRAE Great Energy Predictor III~\cite{ashrae2019}, de (ii)~le
+\textit{calendrier} re-daté 2024--2025 et de (iii)~la \textit{météo réelle}
+Benguerir (Open-Meteo)~\cite{openmeteo}, afin de valider la chaîne MLOps
+avant branchement futur sur des meters campus.
+
+La figure~\ref{fig:org-sources} organise hiérarchiquement les sources du
+monorepo (\kw{data/}, jumeau, exports Power~BI) jusqu'au Gold Parquet contracté.
+
+\inputtikzfig{18-organisation-sources-data}{Organisation des sources de données
+dans le monorepo CAMPUS~$\Omega$ --- arborescence \kw{data/} (ASHRAE, jumeau
+UM6P, exports BI) et cible Gold Parquet \kw{um6p-features-v1}.}{fig:org-sources}
+
+Le script \kw{apps/iot-edge/scripts/export\_um6p\_dataset.py} construit
+le jumeau selon la logique documentée dans \kw{DATA\_LOGIC.md} :
+\begin{enumerate}[leftmargin=1.5em]
+  \item sélection de \textbf{22} bâtiments ASHRAE (1 par salle UM6P) parmi
+        \textbf{431} candidats ;
+  \item séries horaires mises à l'échelle ($\approx$\,10~kW médian par salle) ;
+  \item \textit{cycling} de l'index ASHRAE 2016--2018 sur la timeline longue ;
+  \item re-étiquetage temporel \textbf{2024-01-01}~$\rightarrow$~\textbf{2025-12-31} ;
+  \item alignement météo Open-Meteo Benguerir ($\approx$\,32,22°N, $-$7,93°E)
+        sur \kw{event\_ts}.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Construction du jumeau numérique UM6P --- sources et rôles.}
+\label{tab:jumeau}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{3.6cm} X@{}}
+\toprule
+\textbf{Couche} & \textbf{Source} & \textbf{Rôle} \\
+\midrule
+Profils de charge & ASHRAE GEPIII (2016--2018) & Courbes réalistes de consommation \\
+Calendrier & Re-datage 2024--2025 & Deux années civiles affichables \\
+Météo & Open-Meteo Benguerir & \kw{temperature\_c}, humidité, vent réels \\
+Topologie & GU / Science / Engineering & \textbf{22} salles, 4 capteurs/salle en replay MQTT \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le snapshot \textit{full calendar} contient \textbf{17\,544} heures et
+\textbf{385\,968} relevés capteurs (\textbf{22} salles $\times$ 17\,544~h),
+répartis \textbf{8\,784}~h en 2024 et \textbf{8\,760}~h en 2025
+(\kw{um6p\_hourly\_timeline.csv}). Nous retenons un jumeau ASHRAE cyclé plutôt
+que des données synthétiques gaussiennes car les profils horaires, pics
+laboratoires et corrélations inter-pôles proviennent de meters réels (États-Unis),
+tandis que la météo ancre le site à Benguerir.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Volumétrie du jumeau numérique --- périmètres exportables.}
+\label{tab:jumeau-vol}
+\begin{tabularx}{0.88\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} c c c@{}}
+\toprule
+\textbf{Périmètre} & \textbf{Heures} & \textbf{Relevés} & \textbf{Usage} \\
+\midrule
+Calendrier complet & 17\,544 & 385\,968 & Entraînement / Gold \\
+Année académique & 8\,760 & 192\,720 & Analyse saisonnière \\
+Replay MQTT démo & 24 & 528 & HorizonX / jury live \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les figures~\ref{fig:eda-dist} à~\ref{fig:eda-poles} illustrent l'exploration
+préalable : distributions, profils temporels et structure par pôles --- motivation
+directe du cutoff \kw{2024-05-15} traité en §\ref{sec:qualite}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{20_ashrae_eda_sample.png}
+\caption{EDA --- distributions charge campus et covariables météo (jumeau).
+Forme de la charge justifiant un estimateur non linéaire (boosting).}
+\label{fig:eda-dist}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{13_eda_profils.png}
+\caption{EDA --- profils temporels (heure, jour, saison). Régime diurne
+académique et saisonnalité Benguerir captés par \kw{hour\_sin/cos}, \kw{doy\_*}.}
+\label{fig:eda-profils}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{um6p_campus_benguerir.png}
+\caption{EDA --- structure par pôles (GU / Science / Engineering) et lien météo.
+Agrégats spatiaux logiques (jumeau), non compteurs certifiés.}
+\label{fig:eda-poles}
+\end{figure}
+
+La transparence sur la nature \textit{twin} est une exigence méthodologique :
+toute métrique prédictive (WAPE, PSI) du chapitre~\ref{ch:mlops} doit être
+interprétée dans ce cadre. Le prétraitement suivant transforme la timeline
+brute en matrice exploitable.
+
+% -----------------------------------------------------------------------------
+\section{Prétraitement, filtrage d'outage et fenêtre opérationnelle}
+\label{sec:qualite}
+
+Le module \kw{um6p\_preprocessing.py} centralise le prétraitement campus :
+filtrage d'outage \textit{en amont} de tout lag, rolling ou scaling. L'idée
+directrice est de corriger la cause racine identifiée en EDA --- une flatline
+à 0~kW de janvier à mai~2024 --- avant l'ingénierie de features, car calculer
+des lags sur des zéros artificiels fausse Isolation Forest et RobustScaler.
+
+La fonction \kw{filter\_sensor\_outages} applique deux règles par défaut :
+(i)~coupure calendaire \kw{event\_ts >= operational\_start} avec
+\kw{operational\_start = "2024-05-15"} ; (ii)~seuil de charge
+\kw{campus\_load\_kw > min\_load\_kw} (\kw{min\_load\_kw = 1.0}). Le rapport
+canonique expose \kw{dropped\_outage\_rows} ( métrique MLflow). Nous retenons
+un filtrage \textit{early} plutôt qu'un masquage post-feature car les lags
+\kw{load\_lag\_1h/24h/168h} utilisent \kw{shift(1)} causal : une fuite de
+zéros d'outage contaminerait toute la fenêtre rolling.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Règles de qualité et fenêtre opérationnelle appliquées au Gold.}
+\label{tab:qualite}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.6cm} X@{}}
+\toprule
+\textbf{Règle} & \textbf{Paramètre} & \textbf{Effet} \\
+\midrule
+Coupure calendaire & \kw{operational\_start = "2024-05-15"} & Supprime heures antérieures \\
+Seuil de charge & \kw{min\_load\_kw = 1.0} & Élimine lectures $\approx$\,0~kW \\
+Diagnostic outage & runs $\geq$ 6~h consécutives à 0~kW & Flag QC (\kw{is\_outage\_block}) \\
+Warmup lags & \kw{shift(168)} & \textbf{168}~h écartées post-filtre \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Impact du filtrage sur la timeline --- KPI issus de \kw{um6p\_gold\_manifest.json}.}
+\label{tab:outage-kpis}
+\begin{tabular}{@{}X r@{}}
+\toprule
+\textbf{KPI} & \textbf{Valeur} \\
+\midrule
+Lignes RAW (\kw{n\_input\_rows}) & 17\,544 \\
+\kw{dropped\_outage\_rows} & \textbf{3\,383} ($\approx$\,\textbf{19,3}\,\%, \kw{pct\_dropped=19.28}) \\
+Lignes après filtre & 14\,161 \\
+\kw{n\_dropped\_lag\_warmup} & 168 \\
+\textbf{Lignes Gold finales} & \textbf{13\,993} \\
+Fenêtre Gold & 2024-05-27 13:00 UTC~$\rightarrow$~2025-12-31 23:00 UTC \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La figure~\ref{fig:outage} visualise la motivation du cutoff : des mois entiers
+présentent une charge nulle (outage janvier--mai), incompatible avec un
+entraînement crédible.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{{Screenshot 2026-08-12 151957.png}}
+\caption{Diagnostic outage mensuel --- motivation du cutoff opérationnel
+2024-05-15. Barres nulles janvier--mai ; exclusion de \textbf{3\,383}~heures
+($\approx$\,19,3\,\%) avant construction du Gold.}
+\label{fig:outage}
+\end{figure}
+
+Après filtrage, \kw{add\_temporal\_load\_features} calcule encodages
+cycliques (\kw{cyclic\_encode}), lags causaux, rolling (\kw{rolling\_mean\_24h},
+\kw{rolling\_std\_24h}, \kw{rolling\_mean\_168h}), degrés-jours (base
+\textbf{18~°C}) et interactions (\kw{temp\_x\_hour}, \kw{temp\_x\_humidity}).
+Nous retenons des features cycliques sin/cos plutôt que des entiers bruts
+(\kw{hour}, \kw{month}) car la continuité en fin de période (23~h $\rightarrow$ 0~h)
+évite une discontinuité artificielle pour le boosting.
+
+Le split temporel train/test respecte la causalité (tableau~\ref{tab:split},
+figure~\ref{fig:split}) ; la gate CI exige \textbf{WAPE test~$<$\,3\,\%}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Split temporel train / test --- respect de la causalité.}
+\label{tab:split}
+\begin{tabular}{@{}L{2.4cm}@{\hspace{0.5em}}L{5.2cm}@{\hspace{0.5em}}r@{}}
+\toprule
+\normalfont\textbf{Ensemble} & \normalfont\textbf{Période} & \normalfont\textbf{Lignes (approx.)} \\
+\midrule
+Train & 2024-05-27~$\rightarrow$~2025-09-06 & 11\,194 \\
+Test & 2025-09-06~$\rightarrow$~2025-12-31 & 2\,799 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{um6p_notebook-08_split_temporel.png}
+\caption{Split temporel train~/~test --- absence de fuite temporelle. Zone
+d'entraînement (bleu) précède strictement la zone de test (orange), condition
+à la crédibilité du WAPE~2,066\,\% (chapitre~\ref{ch:mlops}).}
+\label{fig:split}
+\end{figure}
+
+Ces garde-fous temporels préparent la formalisation du contrat de features,
+garant de l'alignement entre Gold, entraînement et serving.
+
+% -----------------------------------------------------------------------------
+\section{Contrat de features et schémas de serving}
+\label{sec:feature-contract}
+
+La version \kw{um6p-features-v1} (\kw{feature\_contract.py}) constitue la
+source de vérité des noms, ordres et sémantiques des colonnes ML. L'idée
+directrice est de substituer pragmatiquement à un Feast complet un contrat
+versionné, validé à la construction Gold, aux gates CI et au serving FastAPI.
+
+Le contrat fixe \textbf{23} features de prévision (\kw{UM6P\_FORECAST\_FEATURES}),
+\textbf{16} features d'anomalie (\kw{UM6P\_ANOMALY\_FEATURES}), l'entité
+\kw{campus\_um6p}, la cible \kw{campus\_load\_kw} et les paramètres de filtrage
+(\kw{OPERATIONAL\_START}, \kw{MIN\_LOAD\_KW}). Les fonctions
+\kw{validate\_feature\_dict} et \kw{validate\_feature\_frame} lèvent une
+erreur explicite si une colonne manque ou si un type est non numérique.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Contrat \kw{um6p-features-v1} (23 features forecast) --- regroupement par familles.}
+\label{tab:contrat}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.8cm} X@{}}
+\toprule
+\textbf{Famille} & \textbf{Exemples (ordre canonique)} \\
+\midrule
+Cycliques & \kw{hour\_sin/cos}, \kw{dow\_*}, \kw{month\_*}, \kw{doy\_*} \\
+Calendrier & \kw{is\_weekend}, \kw{is\_break} \\
+Lags / rolling & \kw{load\_lag\_1h/24h/168h}, \kw{rolling\_mean\_*}, \kw{rolling\_std\_24h} \\
+Météo & \kw{temperature\_c}, \kw{relative\_humidity\_pct}, \kw{wind\_speed} \\
+Interactions & \kw{temp\_x\_hour}, \kw{temp\_x\_humidity}, \kw{HDD}, \kw{CDD} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Um6pFeatures vs AshraeFeatures --- interdiction de mélange}
+
+Le serving (\kw{serving/main.py}) expose deux schémas Pydantic distincts,
+sélectionnés par \kw{MODEL\_KIND}. Nous retenons \kw{MODEL\_KIND=um6p} par
+défaut (\kw{docker-compose.yml}) plutôt que le legacy ASHRAE car le campus
+Benguerir est entraîné sur \kw{Um6pFeatures} ; mélanger les schémas produirait
+des inférences incohérentes.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Comparaison des schémas de features --- UM6P campus vs legacy ASHRAE.}
+\label{tab:schema-compare}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{\kw{Um6pFeatures}} & \textbf{\kw{AshraeFeatures}} \\
+\midrule
+Lags & \kw{load\_lag\_1h/24h/168h} & \kw{lag\_1h/24h/168h} \\
+Calendrier & \kw{is\_break}, \kw{doy\_sin/cos} & \kw{is\_holiday}, pas de \kw{doy\_*} \\
+Météo & \kw{temperature\_c}, \kw{relative\_humidity\_pct} & \kw{air\_temperature}, \kw{dew\_temperature}, \kw{cloud\_coverage} \\
+Spécifique & \kw{temp\_x\_humidity} & \kw{square\_feet} (surface bâtiment) \\
+Modèle registre & \kw{um6p-lightgbm-campus} & modèle ASHRAE historique \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les tests API (\kw{serving/tests/test\_um6p\_api.py}) et les gates Pipeline~V2
+(\kw{pipeline\_v2/tests/test\_feature\_contract.py}) verrouillent cette
+séparation. Toute évolution de schéma impose de bump \kw{CONTRACT\_VERSION},
+reconstruire le Gold (\kw{build\_um6p\_gold.py}) et réentraîner. La section
+suivante détaille l'écriture physique de la couche Gold Parquet.
+
+% -----------------------------------------------------------------------------
+\section{Pipeline Gold : construction Parquet et manifeste}
+\label{sec:gold-parquet}
+
+Le script \kw{build\_um6p\_gold.py} matérialise la couche Gold locale en
+lisant \kw{um6p\_hourly\_timeline.csv}, fusionnant \kw{weather\_benguerir.csv},
+appliquant \kw{build\_um6p\_feature\_matrix} et validant le contrat avant
+écriture Parquet. L'idée directrice est un job idempotent, relançable via
+\kw{workflow.py --step gold-um6p}, produisant à la fois données et manifeste
+JSON auditables.
+
+Les sorties sont :
+\begin{itemize}[leftmargin=1.5em]
+  \item \kw{pipeline\_2\_ai/artifacts/um6p/gold/um6p\_gold\_features.parquet} ;
+  \item \kw{pipeline\_2\_ai/artifacts/um6p/gold/um6p\_gold\_manifest.json}.
+\end{itemize}
+
+Nous retenons Parquet + manifeste plutôt qu'un CSV seul car le manifeste
+porte \kw{preprocess\_report}, \kw{built\_at}, \kw{source\_csv} et
+\kw{contract\_version}, métadonnées exigées pour la traçabilité MLflow et
+Power~BI. Le step \kw{pipeline-v2} enchaîne Gold $\rightarrow$ entraînement
+$\rightarrow$ gates WAPE ; la figure~\ref{fig:pipeline-v2} visualise cet
+enchaînement \textit{as-built}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{{Smart Campus Energy — Global Pipeline (CAMPUS Ω).png}}
+\caption{Pipeline~V2 as-built --- enchaînement Gold, entraînement, registry
+et serving. Flux depuis \kw{build\_um6p\_gold.py} jusqu'à l'API \kw{:8000},
+avec gates WAPE et baseline PSI.}
+\label{fig:pipeline-v2}
+\end{figure}
+
+Sur le chemin Spark/Delta (\kw{--step gold}), \kw{gold\_aggregate.py} produit
+des agrégats lakehouse ; sur le chemin UM6P pragmatique, le Parquet local
+sert de Gold de référence pour entraînement, drift baseline et exports BI
+(\kw{scripts/export\_powerbi\_data.py}). Nous retenons cette dualité plutôt
+qu'un cluster Spark obligatoire car la contrainte PFE (Windows, démo jury
+offline) prime sur la pureté architecturale, sans renoncer au modèle Medallion.
+La section suivante traite la matérialisation \textit{online} des mêmes features.
+
+% -----------------------------------------------------------------------------
+\section{Features en ligne : Pipeline~V2 et cache online}
+\label{sec:online-features}
+
+La Pipeline~V2 étend la Medallion batch par un cache de features en ligne
+(\kw{online\_features.py}), substitut pragmatique à Feast/Redis pour la démo.
+L'idée directrice est de matérialiser le dernier vecteur \kw{Um6pFeatures}
+valide à partir de la télémétrie, accessible sans relire le Parquet Gold
+à chaque inférence.
+
+La classe \kw{OnlineFeatureStore} maintient un dictionnaire thread-safe
+(\kw{ENTITY\_KEY=campus\_um6p}), avec option miroir Redis via
+\kw{ONLINE\_FEATURES\_REDIS\_URL}. Un enregistrement (\kw{OnlineFeatureRecord})
+porte \kw{contract\_version}, \kw{source}, \kw{updated\_at} et un flag
+\kw{stale} après \kw{ONLINE\_FEATURES\_STALE\_SEC=120}~s par défaut.
+
+Les endpoints FastAPI associés sont :
+\begin{itemize}[leftmargin=1.5em]
+  \item \kw{GET/POST /features/online} --- lecture/écriture du cache ;
+  \item \kw{POST /predict/online} --- inférence sur le vecteur courant ;
+  \item \kw{GET /pipeline/v2/status} --- readiness Pipeline~V2.
+\end{itemize}
+
+La boucle \kw{telemetry\_loop.py} alimente ce cache en mode \kw{replay}
+(parquet \kw{um6p\_features\_sample.parquet}) ou \kw{synthetic}, puis invoque
+\kw{/predict/online} et \kw{/anomaly} toutes les \textbf{5}~s (configuration
+Compose). Nous retenons un cache in-process plutôt qu'un Redis obligatoire car
+la démonstration jury doit rester \textit{one-laptop} ; Redis reste un hook
+documenté pour une montée en charge.
+
+Nous retenons \kw{/predict/online} plutôt que \kw{/predict} seul en démo
+streaming car il explicite la séparation entre matérialisation de features
+(télémétrie) et inférence (modèle servi), pattern requis en MLOps temps réel.
+Cette boucle explique le PSI élevé observé en replay IoT (chapitre~\ref{ch:mlops}) :
+la baseline drift (\textbf{13\,993}~lignes Gold) diffère du flux live re-joué.
+L'orchestration globale et le miroir GCP closent le chapitre.
+
+% -----------------------------------------------------------------------------
+\section{Orchestration locale et miroir GCP}
+\label{sec:orch-gcp}
+
+L'orchestrateur \kw{apps/ml-api/workflow.py} unifie les étapes batch, Medallion,
+UM6P et stack Docker sous une CLI unique. L'idée directrice est de reproduire
+en local les mêmes noms d'étapes que \kw{infra/gcp/workflow\_cloud.py}, afin
+qu'un pipeline validé sur laptop se transpose sur Cloud Run sans ambiguïté.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Étapes clés de \kw{workflow.py} --- commandes et scripts cibles.}
+\label{tab:workflow-steps}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.8cm} X@{}}
+\toprule
+\textbf{Step CLI} & \textbf{Script / action} \\
+\midrule
+\kw{bronze} / \kw{silver} / \kw{gold} & Jobs Spark \kw{pipeline\_1\_data/spark\_jobs/} \\
+\kw{medallion} & \kw{smart\_campus\_medallion\_pipeline.py} \\
+\kw{gold-um6p} & \kw{build\_um6p\_gold.py} \\
+\kw{pipeline-v2} & Gold $\rightarrow$ train $\rightarrow$ anomaly $\rightarrow$ baseline $\rightarrow$ gates \\
+\kw{pipeline-v2-check} & Tests contrat + API + smoke Gold \\
+\kw{stack-up} & \kw{docker-compose up} (Kafka, MLflow, API, Grafana) \\
+\kw{um6p} / \kw{register-um6p} & Entraînement et enregistrement registre \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Côté cloud, Terraform provisionne buckets GCS, topics Pub/Sub et APIs
+(\kw{storage}, \kw{pubsub}, \kw{run}) ; le mapping local$\leftrightarrow$cloud
+est documenté dans \kw{docs/architecture-gcp.md} (MinIO/Kafka
+$\leftrightarrow$ GCS/Pub/Sub). Les figures~\ref{fig:cloud-native-phase2}
+et~\ref{fig:pipeline-etl-cloud} schématisent la Phase~2 GCP (ingestion
+Pub/Sub/GCS, ETL \kw{batch\_medallion\_gcs.py}, Cloud Run, Power~BI) sans
+composants Azure/SharePoint. Nous retenons \kw{europe-west1} plutôt qu'une
+région US car la latence vers le Maroc et la conformité data régionale du
+partenaire UM6P orientent le plan de déploiement, même si la CI GitLab ne
+déclenche le job \kw{deploy-cloud-run} qu'en manuel.
+
+\inputtikzfig{15-cloud-native-phase2}{Architecture cloud native ---
+Phase~2 (GCP \kw{europe-west1}) : ingestion Pub/Sub et GCS raw, pipeline ETL
+Extract/Transform/Load (\kw{batch\_medallion\_gcs.py}), visualisation Power~BI
+et API Cloud Run.}{fig:cloud-native-phase2}
+
+\inputtikzfig{17-pipeline-etl-cloud-phase2}{Pipeline ETL cloud (Phase~2) ---
+ingestion GCS, authentification IAM, Medallion GCS Bronze/Silver/Gold (Parquet),
+modélisation Power~BI et publication des résultats (GitLab CI, MLflow).}{fig:pipeline-etl-cloud}
+
+Les variables d'exécution communes (\kw{MODEL\_KIND=um6p},
+\kw{UM6P\_MODEL\_PATH}, \kw{UM6P\_DRIFT\_BASELINE\_PATH}) garantissent que
+\kw{/health?validate=true}, \kw{/predict}, \kw{/anomaly} et \kw{/drift}
+comportent identiquement en local et sur Cloud Run. Cette dualité clôt l'arc
+architecture-données amorcé au §\ref{sec:arch-overview}.
+
+% -----------------------------------------------------------------------------
+\section{Conclusion du chapitre}
+\label{sec:ch3-concl}
+
+Ce chapitre a ancré CAMPUS~$\Omega$ dans une ingénierie des données
+vérifiable : Medallion hybride (MinIO/GCS), bus Kafka + EMQX, jumeau numérique
+honnête (ASHRAE cyclé + météo Benguerir, \textbf{385\,968} relevés,
+\textbf{22} salles), Gold contractée \kw{um6p-features-v1} (\textbf{13\,993}
+lignes, \textbf{23} features) et garde-fous temporels stricts (cutoff
+\textbf{2024-05-15}, \textbf{3\,383}~heures d'outage filtrées,
+$\approx$\,19,3\,\%). L'idée directrice retenue est que la qualité prédictive
+(WAPE~2,066\,\%) et la pertinence du moniteur PSI ne se comprennent qu'à
+partir de cette fondation --- filtrage outage \textit{before} lags, contrat
+de features non mélangeable, Parquet manifesté.
+
+Nous retenons une Pipeline~V2 pragmatique (Gold Python + features online)
+plutôt qu'un lakehouse Spark-only car elle satisfait simultanément les
+exigences jury (reproductibilité Windows, \kw{make dev-check}) et la
+narration Medallion (Bronze/Silver/Gold, miroir GCP). Le chapitre~\ref{ch:mlops}
+exploite cette couche pour entraîner huit estimateurs, servir le champion
+LightGBM et l'Isolation Forest, et fermer la boucle drift/CI/CD ; le
+chapitre~\ref{ch:bi} traduira les mêmes KPI en restitution Power~BI et
+Command Center pour le décideur campus.

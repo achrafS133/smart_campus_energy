@@ -1,0 +1,264 @@
+{
+  "profiles": ["batch", "iot", "full"],
+  "defaultProfile": "batch",
+  "chatbotUrl": "http://localhost:8091/",
+  "chatbotFallbackPorts": [8094, 8092, 8093],
+  "tools": [
+    {
+      "id": "omega-center",
+      "name": "CAMPUS Ω Center",
+      "subtitle": "Command Center · live MQTT + ML metrics",
+      "description": "Graphe pipeline, drift PSI, anomalies IF, charge campus temps réel",
+      "url": "http://localhost:5173/command-center",
+      "port": 5173,
+      "category": "hero",
+      "profiles": ["batch", "iot", "full"],
+      "icon": "chart",
+      "featured": true
+    },
+    {
+      "id": "chatbot",
+      "name": "AIDA",
+      "subtitle": "AI Data Advisor · Graph-RAG · CAMPUS Ω",
+      "description": "Assistant multi-agent pour l'analyse énergétique campus, le MLOps (WAPE, PSI) et les rapports PDF sourcés.",
+      "url": "http://localhost:8091/",
+      "port": 8091,
+      "category": "hero",
+      "profiles": ["batch", "iot", "full"],
+      "healthProxy": "/health/brain",
+      "icon": "aida",
+      "featured": true
+    },
+    {
+      "id": "se-api",
+      "name": "Inference API",
+      "description": "LightGBM campus (WAPE ~2,07 %) — local ou production Cloud Run via VITE_ML_API_URL",
+      "url": "https://smart-eng-api-dsutlwsmiq-ew.a.run.app/docs",
+      "port": 8000,
+      "category": "ml-apis",
+      "profiles": ["batch", "full"],
+      "healthProxy": "/health/api",
+      "icon": "api"
+    },
+    {
+      "id": "se-grafana",
+      "name": "Grafana",
+      "description": "Dashboards énergie campus et métriques API",
+      "url": "http://localhost:3000",
+      "port": 3000,
+      "category": "monitoring",
+      "profiles": ["batch", "full"],
+      "healthProxy": "/health/grafana",
+      "icon": "chart"
+    },
+    {
+      "id": "se-prometheus",
+      "name": "Prometheus",
+      "description": "predictions_total, feature_drift_psi, alertes PSI",
+      "url": "http://localhost:9090",
+      "port": 9090,
+      "category": "monitoring",
+      "profiles": ["batch", "full"],
+      "healthProxy": "/health/prometheus",
+      "icon": "metrics"
+    },
+    {
+      "id": "se-mlflow",
+      "name": "MLflow",
+      "description": "Registry um6p-lightgbm-campus + um6p-anomaly-if (Production)",
+      "url": "http://localhost:5000",
+      "port": 5000,
+      "category": "ml-apis",
+      "profiles": ["batch", "full"],
+      "healthProxy": "/health/mlflow",
+      "icon": "ml"
+    },
+    {
+      "id": "se-kafka-ui",
+      "name": "Kafka UI",
+      "description": "Topics, partitions et consumers Kafka",
+      "url": "http://localhost:8080",
+      "port": 8080,
+      "category": "iot-stream",
+      "profiles": ["batch", "full"],
+      "healthProxy": "/health/kafka-ui",
+      "icon": "stream"
+    },
+    {
+      "id": "iot-horizonx",
+      "name": "HorizonX",
+      "description": "Dashboard live MQTT campus · capteurs temps réel",
+      "url": "http://localhost:8888/dashboard.html",
+      "port": 8888,
+      "category": "iot-stream",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/health/horizonx",
+      "icon": "iot"
+    },
+    {
+      "id": "iot-emqx",
+      "name": "EMQX Dashboard",
+      "description": "Broker MQTT · connexions et topics",
+      "url": "http://localhost:18083",
+      "port": 18083,
+      "category": "iot-stream",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/health/emqx",
+      "icon": "mqtt"
+    },
+    {
+      "id": "iot-inference",
+      "name": "Inference API",
+      "description": "ONNX LSTM, détection d'anomalies IoT",
+      "url": "http://localhost:8000/docs",
+      "port": 8000,
+      "category": "ml-apis",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/health/api",
+      "icon": "api"
+    },
+    {
+      "id": "iot-spark",
+      "name": "Spark Master UI",
+      "description": "Jobs streaming Spark et exécuteurs",
+      "url": "http://localhost:8080",
+      "port": 8080,
+      "category": "iot-stream",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/health/spark",
+      "icon": "stream"
+    },
+    {
+      "id": "iot-minio",
+      "name": "MinIO Console",
+      "description": "Stockage Delta Lake et artefacts",
+      "url": "http://localhost:9001",
+      "port": 9001,
+      "category": "iot-stream",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/health/minio",
+      "icon": "storage"
+    },
+    {
+      "id": "iot-feast",
+      "name": "Feast Online",
+      "description": "Feature store online serving",
+      "url": "http://localhost:6566",
+      "port": 6566,
+      "category": "ml-apis",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/health/feast",
+      "icon": "ml"
+    },
+    {
+      "id": "iot-grafana",
+      "name": "Grafana IoT",
+      "description": "Dashboards IoT et streaming campus",
+      "url": "http://localhost:3000",
+      "port": 3000,
+      "category": "monitoring",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/health/grafana",
+      "icon": "chart"
+    },
+    {
+      "id": "iot-prometheus",
+      "name": "Prometheus IoT",
+      "description": "Scrape multi-cibles stack IoT",
+      "url": "http://localhost:9090",
+      "port": 9090,
+      "category": "monitoring",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/health/prometheus",
+      "icon": "metrics"
+    },
+    {
+      "id": "iot-mlflow",
+      "name": "MLflow IoT",
+      "description": "Tracking expériences et modèles IoT",
+      "url": "http://localhost:5000",
+      "port": 5000,
+      "category": "ml-apis",
+      "profiles": ["iot", "full"],
+      "healthProxy": "/health/mlflow",
+      "icon": "ml"
+    },
+    {
+      "id": "se-cloud-run",
+      "name": "Cloud Run API (prod)",
+      "description": "API HTTPS — LightGBM + IF + drift PSI (~233 kW predict)",
+      "url": "https://smart-eng-api-dsutlwsmiq-ew.a.run.app/docs",
+      "port": null,
+      "category": "ml-apis",
+      "profiles": ["batch", "full"],
+      "icon": "api",
+      "featured": true
+    },
+    {
+      "id": "docs-architecture",
+      "name": "Architecture Docs",
+      "description": "Documentation architecture monorepo PFE",
+      "url": "file:///C:/Users/MSI/Desktop/PFE_IDEA/docs/architecture/README.md",
+      "port": null,
+      "category": "docs",
+      "profiles": ["batch", "iot", "full"],
+      "icon": "docs"
+    }
+  ],
+  "soutenanceSteps": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "description": "Présenter le portail Smart Campus Hub et le contexte PFE UMI/UM6P."
+    },
+    {
+      "id": "chatbot",
+      "toolId": "chatbot",
+      "title": "Campus Energy Advisor",
+      "description": "Demonstration du chatbot multi-agent Graph-RAG — analyses approfondies et export PDF."
+    },
+    {
+      "id": "iot-horizonx",
+      "toolId": "iot-horizonx",
+      "title": "HorizonX Live",
+      "description": "Visualisation MQTT temps réel du campus (stack IoT)."
+    },
+    {
+      "id": "grafana",
+      "toolId": "se-grafana",
+      "title": "Grafana Dashboards",
+      "description": "Observabilité énergie et métriques opérationnelles."
+    },
+    {
+      "id": "api",
+      "toolId": "se-api",
+      "title": "FastAPI & Prédiction",
+      "description": "Inference API — LightGBM campus, anomaly, drift PSI."
+    },
+    {
+      "id": "mlflow",
+      "toolId": "se-mlflow",
+      "title": "MLflow Registry",
+      "description": "Suivi des runs, registry et artefacts modèles."
+    },
+    {
+      "id": "prometheus",
+      "toolId": "se-prometheus",
+      "title": "Prometheus",
+      "description": "Métriques, alertes et targets de scrape."
+    },
+    {
+      "id": "docs",
+      "toolId": "docs-architecture",
+      "title": "Architecture",
+      "description": "Documentation technique du monorepo Smart Campus Energy."
+    }
+  ],
+  "portConflicts": [
+    { "port": 3000, "services": ["Grafana (batch/iot)"] },
+    { "port": 5000, "services": ["MLflow (batch/iot)"] },
+    { "port": 8000, "services": ["Inference API"] },
+    { "port": 8080, "services": ["Kafka UI", "Spark Master UI"] },
+    { "port": 9090, "services": ["Prometheus (batch/iot)"] }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "name": "a217225b381a1dea0a0a",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 361.25,
+        "y": 91.25,
+        "z": 7000,
+        "width": 300,
+        "height": 300,
+        "tabOrder": 7000
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "cardVisual",
+    "projections": {
+      "Data": [
+        {
+          "queryRef": "KPIs.R2 Production"
+        }
+      ]
+    },
+    "prototypeQuery": {
+      "Version": 2,
+      "From": [
+        {
+          "Name": "k",
+          "Entity": "KPIs",
+          "Type": 0
+        }
+      ],
+      "Select": [
+        {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Source": "k"
+              }
+            },
+            "Property": "R2 Production"
+          },
+          "Name": "KPIs.R2 Production",
+          "NativeReferenceName": "R2 Production"
+        }
+      ],
+      "OrderBy": [
+        {
+          "Direction": 2,
+          "Expression": {
+            "Measure": {
+              "Expression": {
+                "SourceRef": {
+                  "Source": "k"
+                }
+              },
+              "Property": "R2 Production"
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "hasDefaultSort": true
+  }
+}

@@ -1,0 +1,102 @@
+// CAMPUS Ω — Brain Graph-RAG · Pipeline unifié (présentation jury)
+// Source autoritative Eraser · UM6P #005293 #006E46
+// Eraser file: KWd9PEletebTEMMqUfzy · diagram: E2OZP7RATjOX40w5KN9D
+// Export PNG: https://storage.googleapis.com/...brain_unified (voir export_diagram)
+// 6 agents LangGraph + 5 tools MLOps + RAG hybride
+// Code réel: apps/brain/src/pfe_brain/agents/workflow.py
+direction right
+colorMode light
+styleMode plain
+typeface clean
+
+// ─── Entrée ──────────────────────────────────────────────────
+Entry [color: "#005293", icon: user, label: "Entrée"] {
+  UserQuery [icon: message-square, label: "Question NL (FR/EN)"]
+  BrainAPI [icon: fastapi, label: "Brain API :8091"]
+}
+
+// ─── LangGraph · 6 agents ──────────────────────────────────────
+LangGraph [color: "#006E46", icon: langgraph, label: "LangGraph · 6 agents (workflow.py)"] {
+  Orchestrator [icon: brain, label: "1 · Orchestrator\nclassifie tâche (regex)"]
+  ToolExecutor [icon: python, label: "2 · Tool Executor\n5 outils HTTP"]
+  MemoryManager [icon: search, label: "3 · Memory Manager\nRAG + graphe"]
+  GraphNavigator [icon: langgraph, label: "4 · Graph Navigator\nMermaid / sous-graphe"]
+  Planner [icon: nvidia, label: "5 · Planner\nsynthèse LLM"]
+  Critic [icon: check-circle, label: "6 · Critic\nancrage sources"]
+}
+
+// ─── 5 Tools (actions MLOps) ─────────────────────────────────
+Tools [color: "#005293", icon: python, label: "5 Tools · executor.py"] {
+  HealthTool [icon: heart, label: "get_system_health\n/health · /drift · /mlops"]
+  RetrainTool [icon: refresh-cw, label: "trigger_retrain\nPOST /retrain · GitLab CI"]
+  AuditTool [icon: file-text, label: "export_executive_audit\nPOST /audit/generate PDF"]
+  LoadTool [icon: activity, label: "get_campus_realtime_load\nHorizonX /api/state"]
+  SlackTool [icon: slack, label: "send_slack_alert\nWebhook Slack/Teams"]
+}
+
+// ─── Services externes ───────────────────────────────────────
+External [color: "#666666", icon: server, label: "Stack CAMPUS Ω"] {
+  MLAPI [icon: fastapi, label: "ML-API :8000"]
+  HorizonX [icon: mqtt, label: "HorizonX :8888"]
+  GitLabCI [icon: gitlab, label: "GitLab CI/CD"]
+  SlackHook [icon: slack, label: "Slack webhook"]
+}
+
+// ─── RAG hybride (Memory Manager) ────────────────────────────
+RAG [color: "#006E46", icon: search, label: "RAG hybride (Memory Manager)"] {
+  EmbedMiniLM [icon: python, label: "MiniLM / Nemotron embed"]
+  KnowledgeStore [icon: file, label: "KnowledgeStore\nREADME · métriques · archi"]
+  FlashRank [icon: python, label: "FlashRank rerank"]
+  GraphMem [icon: brain, label: "Graphe projet ~28 entités"]
+  TopK [icon: file-text, label: "Top-K + citations [1][2]"]
+}
+
+// ─── LLM & sortie ────────────────────────────────────────────
+LLMOut [color: "#005293", icon: message-square, label: "Sortie"] {
+  Nemotron [icon: nvidia, label: "Nemotron Ultra / Ollama"]
+  Safety [icon: shield, label: "Modération (optionnel)"]
+  Response [icon: message-square, label: "Réponse + trace + Mermaid"]
+}
+
+// ─── Flux principal ──────────────────────────────────────────
+UserQuery > BrainAPI
+BrainAPI > Orchestrator
+
+Orchestrator > ToolExecutor: action / NL match
+Orchestrator > MemoryManager: question doc
+ToolExecutor > MemoryManager
+
+ToolExecutor > HealthTool
+ToolExecutor > RetrainTool
+ToolExecutor > AuditTool
+ToolExecutor > LoadTool
+ToolExecutor > SlackTool
+
+HealthTool > MLAPI
+RetrainTool > MLAPI
+RetrainTool > GitLabCI
+AuditTool > MLAPI
+LoadTool > HorizonX
+SlackTool > SlackHook
+
+MemoryManager > EmbedMiniLM
+EmbedMiniLM > KnowledgeStore
+KnowledgeStore > FlashRank
+FlashRank > GraphMem
+GraphMem > TopK
+
+MemoryManager > GraphNavigator
+GraphNavigator > Planner
+Planner > Safety
+Safety > Nemotron
+Nemotron > Critic
+Critic > Planner: revise ≤2×
+Critic > Response: accept
+
+legend [position: bottom-left] {
+  [icon: check-circle, label: "Opérationnel"]
+  [icon: key, label: "Optionnel (Nemotron Safety)"]
+  [icon: langgraph, label: "LangGraph StateGraph"]
+  [connection: >, label: "Flux"]
+  [connection: -.->, label: "Boucle Critic"]
+}

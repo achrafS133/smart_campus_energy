@@ -1,0 +1,2 @@
+exported_at,model_name,model_stage,model_version,model_kind,n_features,wape_pct,rmse,mae,r2,api_status,model_loaded,anomaly_loaded,telemetry_loop
+2026-08-04T17:25:05.620374+00:00,um6p-lightgbm-campus,Production,bundled,um6p,23,2.066,6.529,4.848,0.9603,healthy,True,True,True

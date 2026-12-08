@@ -1,0 +1,6 @@
+CAMPUS Ω· fiche jury
+Achraf ER‐RAHOUTI
+ﺍﻟﺠﺰءﺍﻟﻌﺮﺑﻲ
+ﻭﻧﺘﺎﺋﺞﺍﻟﺘﺪﺭﻳﺐ(،ﻭﻟﻴﺴﺖﻣﻦﻣﻘﺮﺭﻋﺎﻡ.Goldﺛﺎﻧﻴﺔ.ﺍﻷﺭﻗﺎﻡﻣﻦﺍﻟﻤﺴﺘﻮﺩﻉ )ﻋﻘﺪ40--20ﺍﻻﺳﺘﺨﺪﺍﻡ.ﺑﻄﺎﻗﺔﻣﻨﺎﻗﺸﺔ:ﻛﻞﻓﻘﺮﺓﺗُﻘﺎﻝﻓﻲ
+،train_um6p_anomaly.py ،train_um6p_forecast.py ،serving/main.py ،um6p_preprocessing.py ،(um6p‐features‐v1) feature_contract.py :ﺍﻟﻤﺼﺎﺩﺭ
+.um6p_model_comparison.csv ،chapitre3.tex

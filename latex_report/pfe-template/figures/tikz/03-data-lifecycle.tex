@@ -1,0 +1,74 @@
+% Cycle de vie Data Engineering — version CAMPUS Ω
+\definecolor{dlgen}{RGB}{198, 66, 66}
+\definecolor{dling}{RGB}{60, 140, 90}
+\definecolor{dltra}{RGB}{115, 85, 165}
+\definecolor{dlsrv}{RGB}{40, 105, 170}
+\definecolor{dlsto}{RGB}{130, 136, 148}
+\definecolor{dlout}{RGB}{215, 170, 55}
+
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  dlbox/.style={
+    rectangle, rounded corners=4pt, draw=black!55, line width=0.6pt,
+    minimum width=2.5cm, minimum height=1.0cm, align=center,
+    font=\small\bfseries, text=white
+  },
+  dlsrc/.style={
+    rectangle, rounded corners=6pt, draw=dlgen!70!black, fill=dlgen!85,
+    text=white, minimum width=2.2cm, minimum height=1.5cm,
+    align=center, font=\small\bfseries
+  },
+  dlsink/.style={
+    rectangle, rounded corners=6pt, draw=dlout!60!black, fill=dlout!85,
+    text=black, minimum width=2.5cm, minimum height=0.85cm,
+    align=center, font=\small\bfseries
+  },
+  dlunder/.style={
+    rectangle, rounded corners=4pt, draw=black!35, line width=0.5pt,
+    minimum width=2.35cm, minimum height=0.7cm, align=center, font=\scriptsize\bfseries
+  },
+  dlarr/.style={-{Stealth[length=2.6mm]}, black!70, line width=0.9pt}
+]
+
+  % --- Source ---------------------------------------------------------------
+  \node[dlsrc] (gen) at (0, 0) {Génération\\[2pt]\scriptsize\mdseries IoT · Météo\\\scriptsize\mdseries Historiques};
+
+  % --- Coeur du cycle -------------------------------------------------------
+  \node[dlbox, fill=dling] (ing) at (3.6, 0.75) {Ingestion};
+  \node[dlbox, fill=dltra] (tra) at (6.6, 0.75) {Transformation};
+  \node[dlbox, fill=dlsrv] (srv) at (9.6, 0.75) {Serving};
+  \node[dlbox, fill=dlsto, minimum width=8.5cm, minimum height=0.85cm]
+    (sto) at (6.6, -0.75) {Stockage — MinIO · Parquet / Delta};
+
+  \begin{scope}[on background layer]
+    \node[draw=black!70, line width=1pt, rounded corners=5pt, fill=black!3,
+          fit=(ing)(srv)(sto), inner sep=8pt] (core) {};
+  \end{scope}
+
+  \draw[dlarr, white, line width=1.4pt] (ing) -- (tra);
+  \draw[dlarr, white, line width=1.4pt] (tra) -- (srv);
+  \draw[dlarr] (gen) -- (core.west);
+
+  % --- Consommation ---------------------------------------------------------
+  \node[dlsink] (ana) at (13.6, 1.5) {Analytique (Power BI)};
+  \node[dlsink] (ml)  at (13.6, 0.4) {Machine Learning};
+  \node[dlsink] (api) at (13.6, -0.7) {API / Reverse ETL};
+
+  \draw[dlarr] (core.east) -- (ana.west);
+  \draw[dlarr] (core.east) -- (ml.west);
+  \draw[dlarr] (core.east) -- (api.west);
+
+  % --- Undercurrents --------------------------------------------------------
+  \draw[black!70, line width=0.8pt] (-1.6, -2.1) -- (15.1, -2.1);
+  \node[font=\small\bfseries, anchor=west] at (-1.6, -2.6)
+    {Undercurrents (préoccupations transverses)};
+
+  \node[dlunder, fill=dltra!25] at (-0.85, -3.5) {Sécurité};
+  \node[dlunder, fill=dlsrv!25] at ( 1.77, -3.5) {Gouvernance};
+  \node[dlunder, fill=dlout!35] at ( 4.39, -3.5) {DataOps};
+  \node[dlunder, fill=dling!25] at ( 7.01, -3.5) {Architecture};
+  \node[dlunder, fill=dlgen!25] at ( 9.63, -3.5) {Orchestration};
+  \node[dlunder, fill=black!10]  at (12.25, -3.5) {CI \& CD};
+  \node[dlunder, fill=dlsto!25]  at (14.87, -3.5) {Observabilité};
+
+\end{tikzpicture}}

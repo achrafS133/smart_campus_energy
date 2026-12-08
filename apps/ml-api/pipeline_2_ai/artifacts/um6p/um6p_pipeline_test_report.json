@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "raw_rows": 17544,
+  "ts_min": "2024-01-01 00:00:00+00:00",
+  "ts_max": "2025-12-31 23:00:00+00:00",
+  "dropped_outage_rows": 3383,
+  "best_model": "LightGBM",
+  "best_wape": 2.066,
+  "sample_predict_kw": 206.361,
+  "artifacts": [
+    "um6p_anomaly_sample.parquet",
+    "um6p_best_campus.pkl",
+    "um6p_drift_baseline.json",
+    "um6p_extratrees_campus.pkl",
+    "um6p_features_sample.parquet",
+    "um6p_forecast_meta.json",
+    "um6p_histgbm_campus.pkl",
+    "um6p_if_campus.onnx",
+    "um6p_if_campus.pkl",
+    "um6p_if_campus_meta.json",
+    "um6p_lightgbm_campus.pkl",
+    "um6p_model_comparison.csv",
+    "um6p_pipeline_test_report.json",
+    "um6p_pole_forecast.csv",
+    "um6p_randomforest_campus.pkl",
+    "um6p_train_test_fit.csv",
+    "um6p_xgb_campus.pkl",
+    "um6p_xgb_poles.pkl"
+  ]
+}

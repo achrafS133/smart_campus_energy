@@ -1,0 +1,79 @@
+// CAMPUS Ω — Phase 2 · Cloud native GCP (europe-west1)
+// 6 blocs LTR · mapping GCP propre · icônes · espacement
+// UM6P #005293 #006E46 · workflow_cloud.py
+direction right
+colorMode light
+styleMode plain
+typeface clean
+
+Sources [color: "#005293", icon: database, label: "1 · Sources Bronze"] {
+  LocalData [icon: file, label: "data/ jumeau · Op"]
+  Upload [icon: python, label: "upload_to_gcs · Opt"]
+  GCSRaw [icon: gcp-cloud-storage, label: "GCS RAW · Opt"]
+}
+
+Stream [color: "#005293", icon: gcp-pubsub, label: "2 · Streaming Pub/Sub"] {
+  PubSubCons [icon: gcp-pubsub, label: "raw_consumption · Opt"]
+  PubSubWeather [icon: gcp-pubsub, label: "raw_weather · Opt"]
+  Producer [icon: python, label: "pubsub_producer · Opt"]
+}
+
+ETL [color: "#006E46", icon: spark, label: "3 · ETL Medallion GCS"] {
+  BatchMed [icon: python, label: "batch_medallion · Opt"]
+  WorkflowCloud [icon: python, label: "workflow_cloud · Opt"]
+  Silver [icon: folder, label: "silver/ · Opt"]
+  GoldPath [icon: folder, label: "gold/ · Opt"]
+}
+
+CICD [color: "#F59E0B", icon: gitlab, label: "4 · CI/CD GitLab"] {
+  GitLabCI [icon: gitlab, label: ".gitlab-ci.yml · Op"]
+  CloudBuild [icon: gcp-cloud-build, label: "Cloud Build · Opt"]
+  ArtifactReg [icon: gcp-artifact-registry, label: "Artifact Reg · Opt"]
+  Terraform [icon: gcp-cloud-storage, label: "terraform · Opt"]
+}
+
+Serve [color: "#006E46", icon: gcp-cloud-run, label: "5 · Cloud Run serve"] {
+  CloudRun [icon: gcp-cloud-run, label: "smart-eng-api · Opt"]
+  Endpoints [icon: fastapi, label: "/predict /drift · Opt"]
+  EnvVars [icon: settings, label: "MODEL_KIND=um6p · Opt"]
+}
+
+Consume [color: "#005293", icon: monitor, label: "6 · Consommation"] {
+  CloudLogging [icon: google-cloud, label: "Cloud Logging · Opt"]
+  PowerBI [icon: power-bi, label: "Power BI CSV · Op"]
+  LocalMirror [icon: docker, label: "Stack locale · Op"]
+}
+
+// ─── Intra-bloc ───────────────────────────────────────────
+LocalData > Upload
+Upload > GCSRaw
+Producer > PubSubCons
+BatchMed > Silver
+BatchMed > GoldPath
+GitLabCI > CloudBuild
+CloudBuild > ArtifactReg
+ArtifactReg > CloudRun
+CloudRun > Endpoints
+
+// ─── Flux principal LTR ───────────────────────────────────
+Sources > ETL: upload Bronze
+Stream > ETL: archive
+ETL > Serve: Gold Parquet
+CICD > Serve: deploy image
+Serve > Consume: logs & exports
+
+// ─── Side paths (optionnel, pointillés) ───────────────────
+PubSubCons --> GCSRaw: archive
+Terraform -.-> GCSRaw: provision
+WorkflowCloud -.-> BatchMed: orchestration
+LocalMirror -.-> CloudRun: même Dockerfile
+GoldPath --> PowerBI: export CSV
+
+legend [position: bottom-right] {
+  [color: "#006E46", label: "● Opérationnel — local + CI"]
+  [color: "#F59E0B", label: "● Optionnel — deploy GCP"]
+  [icon: gcp-cloud-storage, label: "GCS RAW + DELTA"]
+  [icon: gcp-cloud-run, label: "Cloud Run · europe-west1"]
+  [connection: >, label: "Pipeline batch"]
+  [connection: -.->, label: "Miroir / optionnel"]
+}

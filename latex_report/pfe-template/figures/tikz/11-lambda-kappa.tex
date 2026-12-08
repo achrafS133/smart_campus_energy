@@ -1,0 +1,54 @@
+% Architectures Lambda et Kappa — comparaison
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+  akbox/.style={
+    rectangle, rounded corners=3pt, draw=umiblue, line width=0.7pt,
+    fill=umilight, minimum width=2.3cm, minimum height=0.8cm,
+    align=center, font=\scriptsize, text=umiblue!70!black
+  },
+  akspeed/.style={
+    rectangle, rounded corners=3pt, draw=umigreen, line width=0.7pt,
+    fill=umigreen!14, minimum width=2.3cm, minimum height=0.8cm,
+    align=center, font=\scriptsize, text=umigreen!55!black
+  },
+  aktitle/.style={font=\small\bfseries, text=umiblue},
+  akarr/.style={-{Stealth[length=2mm]}, black!60, line width=0.7pt}
+]
+
+  % ---------- Lambda --------------------------------------------------------
+  \node[aktitle, anchor=west] at (-0.2, 3.6) {Architecture Lambda};
+
+  \node[akbox] (lsrc)   at (0.9, 2.4) {Sources};
+  \node[akbox] (lbatch) at (4.2, 3.0) {Batch layer\\\tiny (recalcul complet)};
+  \node[akspeed] (lspeed) at (4.2, 1.7) {Speed layer\\\tiny (temps réel)};
+  \node[akbox] (lserve) at (7.5, 2.4) {Serving layer};
+  \node[akbox] (lcons)  at (10.6, 2.4) {BI / ML};
+
+  \draw[akarr] (lsrc) -- (lbatch);
+  \draw[akarr] (lsrc) -- (lspeed);
+  \draw[akarr] (lbatch) -- (lserve);
+  \draw[akarr] (lspeed) -- (lserve);
+  \draw[akarr] (lserve) -- (lcons);
+
+  \node[font=\tiny, text=black!55, anchor=west] at (-0.2, 0.85)
+    {Deux chemins de calcul à maintenir en parallèle (logique dupliquée).};
+
+  \draw[black!25, dashed] (-0.4, 0.3) -- (11.9, 0.3);
+
+  % ---------- Kappa ---------------------------------------------------------
+  \node[aktitle, anchor=west] at (-0.2, -0.3) {Architecture Kappa};
+
+  \node[akbox] (ksrc)  at (0.9, -1.5) {Sources};
+  \node[akspeed, minimum width=3.6cm] (kstream) at (4.6, -1.5)
+    {Stream processing unique\\\tiny (Kafka · rejeu du log)};
+  \node[akbox] (kstore) at (8.4, -1.5) {Store servi};
+  \node[akbox] (kcons)  at (11.2, -1.5) {BI / ML};
+
+  \draw[akarr] (ksrc) -- (kstream);
+  \draw[akarr] (kstream) -- (kstore);
+  \draw[akarr] (kstore) -- (kcons);
+
+  \node[font=\tiny, text=black!55, anchor=west] at (-0.2, -2.65)
+    {Un seul pipeline : reprise historique par rejeu du log. Moins adapté aux traitements batch lourds.};
+
+\end{tikzpicture}}

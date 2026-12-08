@@ -1,0 +1,260 @@
+table um6p_gold_sample
+	lineageTag: e14723f6-d581-4d34-86ec-a3d76badbb61
+
+	column event_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 2fe1b868-8efc-46d2-bec5-05982f6be53b
+		summarizeBy: none
+		sourceColumn: event_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column campus_load_kw
+		dataType: double
+		lineageTag: 10f00d1a-8589-4980-b287-9f75bc3e8b57
+		summarizeBy: none
+		sourceColumn: campus_load_kw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column hour_sin
+		dataType: double
+		lineageTag: 67f9b0fd-853f-4312-8451-0155e4077558
+		summarizeBy: sum
+		sourceColumn: hour_sin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column hour_cos
+		dataType: double
+		lineageTag: f9ddf797-efff-4b53-8b8b-a1acf28f8f1c
+		summarizeBy: sum
+		sourceColumn: hour_cos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dow_sin
+		dataType: double
+		lineageTag: 69fedcbc-bda7-4026-bf91-2b9e860a9a79
+		summarizeBy: sum
+		sourceColumn: dow_sin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dow_cos
+		dataType: double
+		lineageTag: bb4b8e8c-aedd-4f6e-bd0e-886382a4c879
+		summarizeBy: sum
+		sourceColumn: dow_cos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column month_sin
+		dataType: double
+		lineageTag: daa87e2c-553d-4bb2-a915-b856360c169e
+		summarizeBy: sum
+		sourceColumn: month_sin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column month_cos
+		dataType: int64
+		formatString: 0
+		lineageTag: ada169ca-e622-49aa-b1fc-74e8f8fde44a
+		summarizeBy: sum
+		sourceColumn: month_cos
+
+		annotation SummarizationSetBy = Automatic
+
+	column doy_sin
+		dataType: double
+		lineageTag: 9bd38f6f-c256-427d-a19c-c5a8ca81b00a
+		summarizeBy: sum
+		sourceColumn: doy_sin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column doy_cos
+		dataType: double
+		lineageTag: 52625071-5eab-4596-80af-67ad2f47fe73
+		summarizeBy: sum
+		sourceColumn: doy_cos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_weekend
+		dataType: int64
+		formatString: 0
+		lineageTag: 00c08df6-edc5-443e-8224-600e04adae84
+		summarizeBy: sum
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_break
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ec6ae2a-3dce-4089-9a72-9e7aff260275
+		summarizeBy: sum
+		sourceColumn: is_break
+
+		annotation SummarizationSetBy = Automatic
+
+	column load_lag_1h
+		dataType: double
+		lineageTag: ec67c33b-3ce1-4fef-b4c6-c23b742396d9
+		summarizeBy: sum
+		sourceColumn: load_lag_1h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column load_lag_24h
+		dataType: double
+		lineageTag: 564a879a-7efa-4bd0-a1d4-261e09364e2e
+		summarizeBy: sum
+		sourceColumn: load_lag_24h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column load_lag_168h
+		dataType: double
+		lineageTag: 5834a1a4-1318-4e8f-83cb-0b213a74372c
+		summarizeBy: sum
+		sourceColumn: load_lag_168h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rolling_mean_24h
+		dataType: double
+		lineageTag: 536b2085-6d05-44d7-8a54-2f0ca7c20491
+		summarizeBy: none
+		sourceColumn: rolling_mean_24h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rolling_std_24h
+		dataType: double
+		lineageTag: 248f6624-d8bc-4bf0-87db-7b3513df44cb
+		summarizeBy: sum
+		sourceColumn: rolling_std_24h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rolling_mean_168h
+		dataType: double
+		lineageTag: d47422d5-ac4c-4682-8d3d-ebb6dbc3bc8b
+		summarizeBy: sum
+		sourceColumn: rolling_mean_168h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temperature_c
+		dataType: double
+		lineageTag: 3646c2af-680b-4d16-829d-d74caccf0d25
+		summarizeBy: sum
+		sourceColumn: temperature_c
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column relative_humidity_pct
+		dataType: int64
+		formatString: 0
+		lineageTag: 93bc0353-2bce-4a9d-beb5-f4d52e5a8d30
+		summarizeBy: sum
+		sourceColumn: relative_humidity_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column temp_x_hour
+		dataType: double
+		lineageTag: 36f19160-b1f9-423a-afa2-75c866ee838a
+		summarizeBy: sum
+		sourceColumn: temp_x_hour
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HDD
+		dataType: double
+		lineageTag: 155643f6-4d0e-424f-ace9-d88d883371f9
+		summarizeBy: sum
+		sourceColumn: HDD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CDD
+		dataType: int64
+		formatString: 0
+		lineageTag: 31008a56-666c-4a20-a163-8e671b2deeb4
+		summarizeBy: sum
+		sourceColumn: CDD
+
+		annotation SummarizationSetBy = Automatic
+
+	column temp_x_humidity
+		dataType: double
+		lineageTag: 27553348-90da-4cbe-9657-95974cd8c805
+		summarizeBy: sum
+		sourceColumn: temp_x_humidity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column wind_speed
+		dataType: double
+		lineageTag: 2efec588-44be-466d-9303-dae8b232b716
+		summarizeBy: sum
+		sourceColumn: wind_speed
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition um6p_gold_sample = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\MSI\Desktop\PFE_IDEA\data\powerbi_exports\um6p_gold_sample.csv"), [Delimiter = ",", Columns = 25, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"event_ts", type datetimezone}, {"campus_load_kw", type number}, {"hour_sin", type number}, {"hour_cos", type number}, {"dow_sin", type number}, {"dow_cos", type number}, {"month_sin", type number}, {"month_cos", Int64.Type}, {"doy_sin", type number}, {"doy_cos", type number}, {"is_weekend", Int64.Type}, {"is_break", Int64.Type}, {"load_lag_1h", type number}, {"load_lag_24h", type number}, {"load_lag_168h", type number}, {"rolling_mean_24h", type number}, {"rolling_std_24h", type number}, {"rolling_mean_168h", type number}, {"temperature_c", type number}, {"relative_humidity_pct", Int64.Type}, {"temp_x_hour", type number}, {"HDD", type number}, {"CDD", Int64.Type}, {"temp_x_humidity", type number}, {"wind_speed", type number}}),
+				  #"Removed time zone" = Table.TransformColumns(#"Changed column type", {{"event_ts", DateTimeZone.RemoveZone, type datetime}})
+				in
+				  #"Removed time zone"
+
+	annotation PBI_ResultType = Table
+

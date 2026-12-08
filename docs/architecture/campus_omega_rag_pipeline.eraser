@@ -1,0 +1,74 @@
+// CAMPUS Ω — Pipeline RAG (Brain AIDA) · v2 séparé
+// Source autoritative Eraser · UM6P #005293 #006E46
+// Eraser file: KWd9PEletebTEMMqUfzy · diagram: irmIIXCRAcpKdD4RMlDC
+// Export LaTeX: latex_report/figures/schemas/22_rag_pipeline.png
+// PFE LaTeX fig. 2.8 (chapitre2 §2.5.1) · fig. 3.12 (chapitre3 §3.7.2)
+// Voir aussi campus_omega_rag_pipeline_v2.eraser (copie locale identique)
+direction right
+colorMode light
+styleMode plain
+typeface clean
+
+// ─── 1 · Indexation documentaire ─────────────────────────────
+Indexation [color: "#005293", icon: file-text, label: "1 · Indexation documentaire"] {
+  DocsMonorepo [icon: github, label: "Docs monorepo Git"]
+  NotionAudit [icon: notion, label: "Notion audit only"]
+  Chunking [icon: python, label: "Chunking sémantique"]
+  EmbedNemotron [icon: nvidia, label: "Nemotron embed 2048d"]
+  EmbedMiniLM [icon: python, label: "all-MiniLM-L6-v2"]
+  KnowledgeStore [icon: python, label: "KnowledgeStore in-memory"]
+  GraphMem [icon: brain, label: "Graphe in-memory ~28 entités"]
+}
+
+// ─── 2 · Retrieval hybride ───────────────────────────────────
+Retrieval [color: "#006E46", icon: search, label: "2 · Retrieval hybride"] {
+  Query [icon: user, label: "Requête utilisateur NL"]
+  SemanticSearch [icon: python, label: "Recherche sémantique cosinus"]
+  FlashRank [icon: python, label: "FlashRank reranking"]
+  GraphCtx [icon: langgraph, label: "Contexte graphe entités"]
+  TopK [icon: file, label: "Top-K passages + contexte graphe"]
+}
+
+// ─── 3 · Génération contextualisée ───────────────────────────
+Generation [color: "#005293", icon: message-square, label: "3 · Génération contextualisée"] {
+  ContextPack [icon: file-text, label: "Contexte + citations sources"]
+  Safety [icon: nvidia, label: "Modération Nemotron"]
+  LLMCloud [icon: nvidia, label: "Nemotron Ultra"]
+  LLMLocal [icon: ollama, label: "Ollama secours"]
+  GroundedGen [icon: brain, label: "Génération ancrée contexte"]
+  Response [icon: message-square, label: "Réponse grounded [1][2]…"]
+}
+
+// ─── Flux indexation ─────────────────────────────────────────
+DocsMonorepo > Chunking
+Chunking > EmbedMiniLM
+Chunking > EmbedNemotron
+EmbedMiniLM > KnowledgeStore
+EmbedNemotron > KnowledgeStore
+EmbedMiniLM > GraphMem
+EmbedNemotron > GraphMem
+
+// ─── Flux retrieval ──────────────────────────────────────────
+Query > SemanticSearch
+KnowledgeStore > SemanticSearch
+GraphMem > GraphCtx
+SemanticSearch > FlashRank
+FlashRank > GraphCtx
+GraphCtx > TopK
+
+// ─── Flux génération ─────────────────────────────────────────
+TopK > ContextPack
+Query > Safety
+Safety > GroundedGen
+ContextPack > GroundedGen
+GroundedGen > LLMCloud
+LLMCloud > Response
+LLMCloud > LLMLocal: secours
+LLMLocal > Response
+
+legend [position: bottom-left] {
+  [icon: check-circle, label: "Opérationnel"]
+  [icon: key, label: "Optionnel"]
+  [icon: x-circle, label: "Non impl."]
+  [connection: >, label: "Flux"]
+}

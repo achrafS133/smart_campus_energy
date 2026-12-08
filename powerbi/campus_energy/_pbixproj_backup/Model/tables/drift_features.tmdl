@@ -1,0 +1,98 @@
+﻿table drift_features
+
+	column exported_at
+		dataType: dateTime
+		formatString: General Date
+		summarizeBy: none
+		sourceColumn: exported_at
+
+		variation Variation
+			isDefault
+			relationship: a8ed9381-3a21-4dea-842c-464e8d6f1287
+			defaultHierarchy: LocalDateTable_d636bf14-b867-4ad0-bc72-9521e45e1a07.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column feature
+		dataType: string
+		summarizeBy: none
+		sourceColumn: feature
+
+		annotation SummarizationSetBy = Automatic
+
+	column psi
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: psi
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_samples
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: n_samples
+
+		annotation SummarizationSetBy = Automatic
+
+	column overall_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: overall_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_psi
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: max_psi
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column window
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: window
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_samples
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: min_samples
+
+		annotation SummarizationSetBy = Automatic
+
+	column enabled
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		summarizeBy: none
+		sourceColumn: enabled
+
+		annotation SummarizationSetBy = Automatic
+
+	partition drift_features = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\MSI\Desktop\PFE_IDEA\data\powerbi_exports\drift_features.csv"), [Delimiter = ",", Columns = 10, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"exported_at", type datetime}, {"feature", type text}, {"psi", type number}, {"status", type text}, {"n_samples", Int64.Type}, {"overall_status", type text}, {"max_psi", type number}, {"window", Int64.Type}, {"min_samples", Int64.Type}, {"enabled", type logical}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

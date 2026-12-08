@@ -1,0 +1,36 @@
+% Architecture Medallion — Bronze → Silver → Gold
+\definecolor{bronze}{RGB}{180,120,60}
+\definecolor{silver}{RGB}{160,165,175}
+\definecolor{goldc}{RGB}{200,160,40}
+
+\resizebox{0.82\textwidth}{!}{%
+\begin{tikzpicture}[
+  layer/.style={
+    rectangle, rounded corners=5pt, line width=1pt,
+    minimum width=10cm, minimum height=1.15cm, align=center, font=\small
+  },
+  src/.style={
+    rectangle, rounded corners=3pt, draw=umiblue, fill=umilight,
+    minimum width=2.2cm, minimum height=0.75cm, font=\scriptsize, align=center
+  },
+  arr/.style={-{Stealth[length=2.2mm]}, line width=0.8pt}
+]
+  \node[src] (iot) at (-3.2, 0) {Sources\\IoT / API};
+  \node[src] (files) at (0, 0) {Fichiers\\Batch};
+  \node[src] (ext) at (3.2, 0) {Systèmes\\externes};
+
+  \node[layer, draw=bronze, fill=bronze!15, below=1.0cm of files] (bronze)
+    {\textbf{Bronze} — données brutes, landing zone, traçabilité};
+  \node[layer, draw=silver, fill=silver!15, below=0.55cm of bronze] (silver)
+    {\textbf{Silver} — nettoyage, typage, jointures, qualité};
+  \node[layer, draw=goldc, fill=goldc!18, below=0.55cm of silver] (gold)
+    {\textbf{Gold} — agrégats analytiques, features ML, KPIs};
+
+  \draw[arr, bronze] (iot.south) -- ++(0,-0.35) -| (bronze.north west);
+  \draw[arr, bronze] (files.south) -- (bronze.north);
+  \draw[arr, bronze] (ext.south) -- ++(0,-0.35) -| (bronze.north east);
+  \draw[arr, silver] (bronze) -- (silver);
+  \draw[arr, goldc] (silver) -- (gold);
+
+  \node[font=\scriptsize, umigreen, right=0.3cm of gold] {BI · ML · API};
+\end{tikzpicture}}

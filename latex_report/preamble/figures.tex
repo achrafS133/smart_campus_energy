@@ -1,0 +1,75 @@
+% Constrained figure inclusion — prevents tall/wide diagrams from overlapping footers.
+\usepackage{adjustbox}
+
+% Standard screenshots and dashboards
+\newcommand{\reportfig}[1]{%
+  \adjustbox{max width=0.92\linewidth,max height=0.62\textheight,center}{%
+    \includegraphics{#1}}%
+}
+
+% Wide architecture / pipeline diagrams (landscape aspect)
+\newcommand{\reportfigwide}[1]{%
+  \adjustbox{max width=\linewidth,max height=0.55\textheight,center}{%
+    \includegraphics{#1}}%
+}
+
+% Tall vertical pipeline diagrams (Medallion, ETL stacks)
+\newcommand{\reportfigtall}[1]{%
+  \adjustbox{max width=0.85\linewidth,max height=0.68\textheight,center}{%
+    \includegraphics{#1}}%
+}
+
+% Subfigures placed side by side (Lambda/Kappa, etc.)
+\newcommand{\reportfigsub}[1]{%
+  \adjustbox{max width=\linewidth,max height=0.42\textheight,center}{%
+    \includegraphics{#1}}%
+}
+
+% Compact UI dialog (model selector)
+\newcommand{\reportfigui}[1]{%
+  \adjustbox{max width=0.82\linewidth,max height=0.24\textheight,center}{%
+    \includegraphics{#1}}%
+}
+
+% Side-by-side screenshots sharing a page with another figure
+\newcommand{\reportfigpair}[1]{%
+  \adjustbox{max width=\linewidth,max height=0.34\textheight,center}{%
+    \includegraphics{#1}}%
+}
+
+% Small logo/icon — fixed height, no page overflow risk
+\newcommand{\reportfiglogo}[2][1.2cm]{%
+  \includegraphics[height=#1,keepaspectratio]{#2}%
+}
+
+% --- Screenshot placeholders (Ch.3 audit) ---
+\newcommand{\screenshotframe}[2]{%
+  \fcolorbox{placeholderbd}{placeholderbg}{%
+    \parbox{0.92\linewidth}{\centering\vspace{4.2cm}%
+    {\small\textit{Capture à insérer --- #1}}\\[0.5em]%
+    {\footnotesize\texttt{\detokenize{TODO-SCREENSHOT: #2}}}%
+    \vspace{4.2cm}}}%
+}
+
+\makeatletter
+\newcommand{\@reportfigpath}[1]{%
+  \def\@fig@resolved{}%
+  \@for\@d:=figures/ch2_ch3,figures/pipelines/screenshots,figures/ch2,figures/schemas,figures/screenshots,figures\do{%
+    \IfFileExists{\@d/#1}{%
+      \ifx\@fig@resolved\@empty
+        \edef\@fig@resolved{\@d/#1}%
+      \fi
+    }{}%
+  }%
+}
+
+\newcommand{\reportfigauto}[2][reportfig]{%
+  \@reportfigpath{#2}%
+  \ifx\@fig@resolved\@empty
+    \PackageWarning{figures}{Asset not found: #2}%
+    \screenshotframe{#2}{#2}%
+  \else
+    \csname #1\endcsname{\@fig@resolved}%
+  \fi
+}
+\makeatother

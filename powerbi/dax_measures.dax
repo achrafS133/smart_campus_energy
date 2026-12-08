@@ -1,0 +1,296 @@
+// =============================================================================
+// CAMPUS Ω — Mesures DAX (BigQuery DirectQuery / Import)
+// Target table : KPIs  (Modélisation → Nouvelle table → KPIs = ROW("Placeholder", 1))
+// Source tables: v_fact_campus_load, v_dim_date  (+ optional MLOps views)
+// Schema SQL   : infra/gcp/bigquery/views/v_fact_campus_load.sql
+//                infra/gcp/bigquery/views/v_dim_date.sql
+// Legacy CSV   : docs/powerbi-kpi-measures.dax (WAPE/PSI/MLflow — same naming)
+// =============================================================================
+//
+// SCHEMA NOTES (read from SQL — do not invent columns)
+//   v_fact_campus_load : event_ts (TIMESTAMP), date_key (DATE), campus_load_kw,
+//                        load_lag_1h/24h/168h, rolling_mean_24h/168h, rolling_std_24h,
+//                        temperature_c, relative_humidity_pct, temp_x_humidity,
+//                        wind_speed, HDD, CDD, is_weekend, is_break
+//   v_dim_date         : date_key, year, month, day, day_of_week, hour,
+//                        is_weekend, is_break
+//   NO forecast_kw / predicted_load column in Gold Parquet — use lag/rolling proxies.
+//
+// ENERGY UNITS (honest naming)
+//   campus_load_kw = instantaneous hourly power (kW). Summing hourly readings gives
+//   a kW·h proxy (each row ≈ 1 hour), NOT metered kWh. Measures labelled "Energy Proxy".
+//
+// DIRECTQUERY GUIDANCE
+//   Prefer SUM/AVG/MAX/MIN on fact columns; use precomputed rolling_* columns
+//   instead of DAX iterators (SUMX/AVERAGEX) over large tables.
+//   Mark v_dim_date as Date table (date_key) after deduplicating to one row per date.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// Display folder: Campus Load
+// -----------------------------------------------------------------------------
+
+// Sum of hourly kW readings — proxy for energy (1 row ≈ 1 kW·h if cadence is hourly)
+Energy Proxy Sum kW =
+SUM ( v_fact_campus_load[campus_load_kw] )
+
+Energy Proxy Sum MWh =
+DIVIDE ( [Energy Proxy Sum kW], 1000, BLANK () )
+
+Peak Load kW =
+MAX ( v_fact_campus_load[campus_load_kw] )
+
+Average Hourly Load kW =
+AVERAGE ( v_fact_campus_load[campus_load_kw] )
+
+Charge Actuelle kW =
+MAXX (
+    TOPN ( 1, v_fact_campus_load, v_fact_campus_load[event_ts], DESC ),
+    v_fact_campus_load[campus_load_kw]
+)
+
+Charge Min kW =
+MIN ( v_fact_campus_load[campus_load_kw] )
+
+Hourly Observations =
+COUNTROWS ( v_fact_campus_load )
+
+Load Std Dev 24h kW =
+AVERAGE ( v_fact_campus_load[rolling_std_24h] )
+
+
+// -----------------------------------------------------------------------------
+// Display folder: Forecast Proxy
+// NO forecast_kw in um6p_gold_features — baseline / naive proxies only.
+// -----------------------------------------------------------------------------
+
+// 24h lag feature (training baseline competitor — NOT model inference output)
+Load Lag 24h Proxy kW =
+AVERAGE ( v_fact_campus_load[load_lag_24h] )
+
+Load Lag 1h kW =
+AVERAGE ( v_fact_campus_load[load_lag_1h] )
+
+Load Lag 168h kW =
+AVERAGE ( v_fact_campus_load[load_lag_168h] )
+
+// Precomputed rolling mean from Gold pipeline (preferred over DAX MA in DirectQuery)
+Rolling Mean 24h kW =
+AVERAGE ( v_fact_campus_load[rolling_mean_24h] )
+
+Rolling Mean 168h kW =
+AVERAGE ( v_fact_campus_load[rolling_mean_168h] )
+
+// Requires forecast_kw column — NOT in current schema; keep commented until export adds it
+// WAPE vs Actual =
+// VAR _actual = SUM ( v_fact_campus_load[campus_load_kw] )
+// VAR _error = SUMX (
+//     v_fact_campus_load,
+//     ABS ( v_fact_campus_load[campus_load_kw] - v_fact_campus_load[forecast_kw] )
+// )
+// RETURN DIVIDE ( _error, _actual, BLANK () ) * 100
+
+
+// -----------------------------------------------------------------------------
+// Display folder: Time Intelligence
+// Requires v_dim_date marked as date table on date_key (dedupe dim to 1 row/date first).
+// DirectQuery: DATEADD / TOTALYTD push down when relationship is active on date_key.
+// -----------------------------------------------------------------------------
+
+Energy Proxy YTD kW =
+TOTALYTD (
+    SUM ( v_fact_campus_load[campus_load_kw] ),
+    v_dim_date[date_key]
+)
+
+Average Load YTD kW =
+TOTALYTD (
+    AVERAGE ( v_fact_campus_load[campus_load_kw] ),
+    v_dim_date[date_key]
+)
+
+Energy Proxy Prior Month kW =
+CALCULATE (
+    [Energy Proxy Sum kW],
+    DATEADD ( v_dim_date[date_key], -1, MONTH )
+)
+
+Average Load Prior Month kW =
+CALCULATE (
+    [Average Hourly Load kW],
+    DATEADD ( v_dim_date[date_key], -1, MONTH )
+)
+
+Energy Proxy Same Period LY kW =
+CALCULATE (
+    [Energy Proxy Sum kW],
+    SAMEPERIODLASTYEAR ( v_dim_date[date_key] )
+)
+
+// 24h moving average — uses Gold rolling_mean_24h (DirectQuery-friendly)
+MA 24h Load kW =
+AVERAGE ( v_fact_campus_load[rolling_mean_24h] )
+
+// 7-day proxy — Gold provides 168h rolling mean (7 × 24h); not a DAX window calc
+MA 7 Day Proxy kW =
+AVERAGE ( v_fact_campus_load[rolling_mean_168h] )
+
+Peak Load YTD kW =
+TOTALYTD (
+    MAX ( v_fact_campus_load[campus_load_kw] ),
+    v_dim_date[date_key]
+)
+
+
+// -----------------------------------------------------------------------------
+// Display folder: Weather & Features
+// -----------------------------------------------------------------------------
+
+Avg Temperature C =
+AVERAGE ( v_fact_campus_load[temperature_c] )
+
+Avg Relative Humidity pct =
+AVERAGE ( v_fact_campus_load[relative_humidity_pct] )
+
+Avg Wind Speed =
+AVERAGE ( v_fact_campus_load[wind_speed] )
+
+Heating Degree Days =
+SUM ( v_fact_campus_load[HDD] )
+
+Cooling Degree Days =
+SUM ( v_fact_campus_load[CDD] )
+
+Weekend Load kW =
+CALCULATE (
+    [Average Hourly Load kW],
+    v_fact_campus_load[is_weekend] = 1
+)
+
+Break Period Load kW =
+CALCULATE (
+    [Average Hourly Load kW],
+    v_fact_campus_load[is_break] = 1
+)
+
+
+// -----------------------------------------------------------------------------
+// Display folder: MLOps KPIs
+// Requires additional BQ views (§5 docs/powerbi-gcp-integration-guide.md).
+// Names aligned with docs/powerbi-kpi-measures.dax §4.8 (GCP suffix omitted here).
+// -----------------------------------------------------------------------------
+
+// --- Production snapshot (v_fact_model_production) ---
+WAPE Production =
+MAX ( v_fact_model_production[wape_pct] )
+
+RMSE Production =
+MAX ( v_fact_model_production[rmse] )
+
+R2 Production =
+MAX ( v_fact_model_production[r2] )
+
+Stack OK =
+IF (
+    MAX ( v_fact_model_production[model_loaded] ) = TRUE ()
+        && MAX ( v_fact_model_production[anomaly_loaded] ) = TRUE ()
+        && MAX ( v_fact_model_production[telemetry_loop] ) = TRUE ()
+        && MAX ( v_fact_model_production[api_status] ) = "healthy",
+    "✓ Stack UP",
+    "✗ Stack DOWN"
+)
+
+// --- Drift PSI (v_fact_drift) ---
+PSI Max Global =
+MAXX (
+    FILTER ( v_fact_drift, v_fact_drift[is_global_row] = TRUE () ),
+    v_fact_drift[max_psi]
+)
+
+Drift Statut Global =
+MAXX (
+    FILTER ( v_fact_drift, v_fact_drift[is_global_row] = TRUE () ),
+    v_fact_drift[overall_status]
+)
+
+Drift Fenêtre =
+MAX ( v_fact_drift[drift_window] )
+
+Features Drift Significant =
+COUNTROWS (
+    FILTER (
+        v_fact_drift,
+        v_fact_drift[is_global_row] = FALSE ()
+            && v_fact_drift[status] = "significant"
+    )
+)
+
+PSI Seuil OK =
+IF (
+    [PSI Max Global] < 0.1, "Stable",
+    IF ( [PSI Max Global] < 0.25, "Warning", "Significant" )
+)
+
+// --- Anomalies (v_fact_mlflow_metrics) ---
+Anomalies Count =
+CALCULATE (
+    MAX ( v_fact_mlflow_metrics[metric_value] ),
+    v_fact_mlflow_metrics[metric_key] = "n_anomalies"
+)
+
+Anomaly Rate Pct =
+CALCULATE (
+    MAX ( v_fact_mlflow_metrics[metric_value] ),
+    v_fact_mlflow_metrics[metric_key] = "anomaly_rate"
+) * 100
+
+// --- MLflow / model comparison ---
+Runs MLflow =
+DISTINCTCOUNT ( v_dim_mlflow_runs[run_id] )
+
+Meilleur Modèle WAPE =
+MIN ( v_dim_model_comparison[wape_pct] )
+
+Meilleur Modèle Nom =
+CALCULATE (
+    MIN ( v_dim_model_comparison[model] ),
+    v_dim_model_comparison[wape_pct] = [Meilleur Modèle WAPE]
+)
+
+// --- Prometheus (v_fact_prometheus) ---
+Prédictions Total =
+CALCULATE (
+    MAX ( v_fact_prometheus[value] ),
+    v_fact_prometheus[metric_name] = "predictions_total"
+)
+
+Anomaly Checks Total =
+CALCULATE (
+    MAX ( v_fact_prometheus[value] ),
+    v_fact_prometheus[metric_name] = "anomaly_checks_total"
+)
+
+Latence Anomalie Moy ms =
+VAR _sum =
+    CALCULATE (
+        MAX ( v_fact_prometheus[value] ),
+        v_fact_prometheus[metric_name] = "anomaly_latency_seconds_sum"
+    )
+VAR _count =
+    CALCULATE (
+        MAX ( v_fact_prometheus[value] ),
+        v_fact_prometheus[metric_name] = "anomaly_latency_seconds_count"
+    )
+RETURN
+    DIVIDE ( _sum, _count, 0 ) * 1000
+
+
+// =============================================================================
+// FORMAT HINTS (Modélisation → format de mesure)
+//   Energy Proxy Sum kW / YTD / Prior  → Number, 0 decimals, suffix "kW·h proxy"
+//   Peak / Average / Current Load      → Number, 1 decimal, suffix "kW"
+//   WAPE Production                    → Percentage, 2 decimals
+//   PSI Max Global                     → Number, 2 decimals
+//   Anomaly Rate Pct                   → Percentage, 2 decimals
+// =============================================================================

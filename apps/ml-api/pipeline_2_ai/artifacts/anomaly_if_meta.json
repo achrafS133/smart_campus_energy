@@ -1,0 +1,38 @@
+{
+  "model_name": "ashrae-anomaly-if",
+  "features": [
+    "reading_kwh",
+    "lag_1h",
+    "lag_24h",
+    "lag_168h",
+    "rolling_mean_24h",
+    "rolling_std_24h",
+    "rolling_mean_168h",
+    "rolling_std_168h",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_weekend",
+    "is_holiday",
+    "air_temperature",
+    "dew_temperature",
+    "residual_24h",
+    "zscore_24h",
+    "building_zscore"
+  ],
+  "contamination": 0.009163884015318731,
+  "n_estimators": 200,
+  "threshold": 0.45500124934371794,
+  "score_mode": "fusion_if_building_zscore",
+  "if_weight": 0.35,
+  "higher_is_anomaly": true,
+  "n_rows": 424056,
+  "n_synthetic_anomalies": 3886,
+  "metrics_calibrated": {
+    "precision": 0.5059084194977843,
+    "recall": 0.7050952135872363,
+    "f1": 0.5891206192216728
+  },
+  "note": "Labels synth\u00e9tiques (\u03bc+2\u03c3) = \u00e9valuation indicative. Inference uses fused score: 0.35*IF_anom + 0.65*building_zscore_norm."
+}

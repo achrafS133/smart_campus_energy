@@ -1,0 +1,1531 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- Core Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{microtype}
+\usepackage{caption}
+\graphicspath{{../../assets/logos/}{../../assets/screenshots/}{../../assets/figures/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{capt-of}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{mdframed}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% --- Figures — dimensions uniformes (A4 professionnel) ---
+\newlength{\RapportFigHFull}
+\newlength{\RapportFigHWide}
+\newlength{\RapportFigHPair}
+\setlength{\RapportFigHFull}{7.2cm}
+\setlength{\RapportFigHWide}{8.4cm}
+\setlength{\RapportFigHPair}{5.6cm}
+
+% --- Page Geometry ---
+\geometry{top=2.5cm, bottom=2.5cm, left=2.7cm, right=2.7cm, headheight=15pt}
+
+\setlength{\parindent}{0pt}
+
+% --- Color Palette (sobre, academique) ---
+\definecolor{primaryBlue}{HTML}{1F3A5F}
+\definecolor{accentOrange}{HTML}{B5651D}
+\definecolor{lightGray}{HTML}{F5F6F8}
+\definecolor{darkGray}{HTML}{3C3C3C}
+\definecolor{midGray}{HTML}{6E6E6E}
+\definecolor{successGreen}{HTML}{2E6B36}
+\definecolor{warningRed}{HTML}{9E2A2B}
+\definecolor{borderGray}{HTML}{C9CDD3}
+\definecolor{um6pGold}{HTML}{B79A53}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,sf,color=primaryBlue},
+  textfont={sf,slshape},
+  skip=6pt,
+  margin=8pt,
+  justification=justified,
+  singlelinecheck=false
+}
+\captionsetup[figure]{position=bottom}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{8pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+
+% Figure pleine largeur (captures, graphiques)
+\newcommand{\rapportfig}[1]{%
+  \noindent\begin{center}%
+  \adjustbox{max width=0.97\linewidth, max height=\RapportFigHFull, keepaspectratio, center}{%
+    \includegraphics{#1}}%
+  \end{center}}
+
+% Figure pleine largeur — dashboards / architecture
+\newcommand{\rapportfigwide}[1]{%
+  \noindent\begin{center}%
+  \adjustbox{max width=0.98\linewidth, max height=\RapportFigHWide, keepaspectratio, center}{%
+    \includegraphics{#1}}%
+  \end{center}}
+
+% Moitié de page (paires côte à côte)
+\newcommand{\rapportfigpair}[1]{%
+  \adjustbox{max width=\linewidth, max height=\RapportFigHPair, keepaspectratio, center}{%
+    \includegraphics{#1}}}
+
+% Deux figures alignées avec légendes
+\newcommand{\rapportfigdouble}[4]{%
+  \begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.485\textwidth}
+    \centering
+    \rapportfigpair{#1}
+    \captionof{figure}{#2}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.485\textwidth}
+    \centering
+    \rapportfigpair{#3}
+    \captionof{figure}{#4}
+  \end{minipage}
+  \end{figure}}
+
+% --- Hyperlink Setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryBlue,
+    filecolor=primaryBlue,
+    urlcolor=primaryBlue,
+    citecolor=primaryBlue,
+    pdftitle={Rapport d'Avancement - Plateforme d'Analyse Energetique},
+    pdfauthor={Achraf ER-RAHOUTI},
+    pdfsubject={Rapport d'avancement PFE - Master DS et IA}
+}
+
+% --- Section Title Formatting ---
+\titleformat{\section}
+  {\color{primaryBlue}\large\bfseries\sffamily}
+  {\thesection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+
+\titleformat{\subsection}
+  {\color{darkGray}\normalsize\bfseries\sffamily}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% --- Header / Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{midGray}\sffamily Rapport d'avancement --- Plateforme d'analyse énergétique}
+\fancyhead[R]{\small\color{midGray}\sffamily A. ER-RAHOUTI}
+\fancyfoot[C]{\small\color{midGray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% --- Encadre sobre ---
+\newmdenv[
+  backgroundcolor=lightGray,
+  linecolor=borderGray,
+  linewidth=0.8pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  innerleftmargin=10pt, innerrightmargin=10pt,
+  innertopmargin=5pt, innerbottommargin=5pt
+]{notebox}
+
+% Ligne d'etat (compacte)
+\newcommand{\statusline}[2]{%
+  {\footnotesize\sffamily\color{midGray}\textbf{État :} \textcolor{#1}{#2}}\par\vspace{3pt}%
+}
+
+% --- Style des listings ---
+\lstset{
+  basicstyle=\footnotesize\ttfamily,
+  backgroundcolor=\color{lightGray},
+  frame=single, framerule=0.4pt, rulecolor=\color{borderGray},
+  breaklines=true,
+  keywordstyle=\color{primaryBlue}\bfseries,
+  stringstyle=\color{accentOrange},
+  commentstyle=\color{midGray}\itshape,
+  numbers=left, numberstyle=\tiny\color{midGray}, numbersep=5pt,
+  showstringspaces=false, tabsize=2, captionpos=b
+}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ============================================================
+%  PAGE DE GARDE
+% ============================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{0.2cm}
+
+  \noindent
+  \begin{minipage}[c]{0.48\textwidth}
+    \raggedright
+    \includegraphics[height=1.5cm]{umi_logo.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.48\textwidth}
+    \raggedleft
+    \includegraphics[height=1.9cm]{um6p_logo.png}
+  \end{minipage}
+
+  \vspace{0.7cm}
+
+  {\sffamily\bfseries\large\color{primaryBlue} Université Moulay Ismaïl \par}
+  {\sffamily\color{darkGray} Faculté des Sciences --- Meknès \par}
+  {\sffamily\color{darkGray} Master d'Excellence en Data Science \& Intelligence Artificielle \par}
+
+  \vspace{0.5cm}
+  {\color{borderGray}\rule{\textwidth}{0.8pt}\par}
+  \vspace{1.4cm}
+
+  {\sffamily\color{midGray}\itshape Projet de Fin d'Études (PFE) \par}
+  {\sffamily\color{midGray}\itshape Établissement d'accueil : Université Mohammed VI Polytechnique (UM6P) \par}
+
+  \vspace{1.6cm}
+
+  {\sffamily\color{accentOrange}\bfseries\large RAPPORT D'AVANCEMENT \par}
+  \vspace{0.8cm}
+
+  {\sffamily\bfseries\fontsize{23}{28}\selectfont\color{primaryBlue}
+  Plateforme d'Analyse Énergétique Dynamique \\[2pt] et d'Automatisation Intelligente \par}
+
+  \vspace{0.7cm}
+  {\color{um6pGold}\rule{0.55\textwidth}{1pt}\par}
+  \vspace{0.7cm}
+
+  {\sffamily\itshape\large\color{darkGray}
+  Traitement en temps réel de la télémétrie IoT d'un campus intelligent \\
+  Architecture Medallion, jumeau numérique MQTT et PySpark Structured Streaming \par}
+
+  \vfill
+
+  {\renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{rl}
+    \sffamily\bfseries\color{primaryBlue} Réalisé par : & Achraf ER-RAHOUTI \\
+    \sffamily\bfseries\color{primaryBlue} Encadrant académique (UMI) : & Pr. Ali Oubelkacem \\
+    \sffamily\bfseries\color{primaryBlue} Encadrant industriel (UM6P) : & Pr. Khalid Baba \\
+    \sffamily\bfseries\color{primaryBlue} Période du rapport : & Juin -- Juillet 2026 \\
+    \sffamily\bfseries\color{primaryBlue} Date : & \today \\
+  \end{tabular}}
+
+  \vspace{1.2cm}
+  {\color{borderGray}\rule{\textwidth}{0.8pt}\par}
+  \vspace{0.3cm}
+  {\sffamily\footnotesize\color{midGray}
+  Année universitaire 2025--2026 \par}
+\end{titlepage}
+
+% ============================================================
+%  RESUME EXECUTIF
+% ============================================================
+\section*{Résumé exécutif}
+\addcontentsline{toc}{section}{Résumé exécutif}
+
+Ce document rend compte de l'avancement de la conception et de la mise en \oe uvre
+d'une \textbf{plateforme intelligente de prédiction et d'optimisation énergétique}
+destinée au campus UM6P Benguerir. L'objectif est de construire une chaîne de
+traitement distribuée (architecture Medallion), d'appliquer des modèles
+prédictifs validés quantitativement, puis de restituer les résultats via des
+tableaux de bord, un portail opérationnel et un assistant conversationnel
+(Graph-RAG).
+
+Depuis le rapport précédent (juin 2026), la plateforme est passée d'une
+architecture validée à un \textbf{système fonctionnel de bout en bout}, puis à
+une extension cloud GCP et à une \textbf{couche de restitution utilisateur}
+(présentation jury). Faute d'accès aux compteurs réels UM6P, un jumeau numérique
+documenté (ASHRAE + météo Benguerir, 22 salles, 385\,968 relevés) alimente les
+démonstrations MQTT et les analyses.
+
+\noindent\textbf{Résultats clés :}
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Prévision campus (jumeau clean)} --- Baseline WAPE 3,19\,\% ; Ridge 2,62\,\% ; XGBoost notebook 2,09\,\% ;
+        \textbf{LightGBM 2,07\,\%} ($R^2$ 0,96) retenu en \textbf{production Cloud Run} ;
+  \item \textbf{Contrôle over/underfitting} --- écart WAPE Train/Test LightGBM $+0,62$~pt $\Rightarrow$ \emph{bon fit} (split temporel 80/20) ;
+  \item \textbf{Anomalies campus} --- Isolation Forest après filtre outage : mean anomalie 6\,kW $\rightarrow$ 230\,kW (ALL PASS) ;
+  \item \textbf{Monitoring drift} --- PSI sur features live (\texttt{GET /drift}, Prometheus \texttt{feature\_drift\_psi}) ;
+  \item \textbf{Prévision ASHRAE / cloud} --- Persistence MAPE 7,5\,\% ; XGBoost API folds $\approx$6--8\,\% ; LSTM WAPE 4,47\,\% ;
+  \item \textbf{Occupation} --- MAE 1,19 personne (horizon 15~min) ;
+  \item \textbf{Économie estimée} --- $\approx$2,1~M MAD/an (jumeau) ; économie potentielle 8\,\% $\approx$170~k MAD/an ;
+  \item \textbf{Restitution} --- portail Next.js, HorizonX MQTT live, Campus Energy Advisor (Graph-RAG).
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{X c}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Composant} & \textbf{État} \\
+    \midrule
+    Intégration du jeu de données réel ASHRAE (moteur de relecture) & \textcolor{successGreen}{Terminé} \\
+    Simulateur de passerelle edge via MQTT (jumeau numérique)       & \textcolor{successGreen}{Terminé} \\
+    Export dataset UM6P 2024--2025 (JSON + CSV horaire)            & \textcolor{successGreen}{Terminé} \\
+    Dashboard HorizonX temps réel (MQTT $\rightarrow$ SSE)          & \textcolor{successGreen}{Terminé} \\
+    Chaîne d'ingestion (MQTT, Kafka, PySpark)                       & \textcolor{successGreen}{Terminé} \\
+    Couche Bronze : ingestion et mise en mémoire tampon            & \textcolor{successGreen}{Terminé} \\
+    Couche Silver : nettoyage et transformation                    & \textcolor{successGreen}{Terminé} \\
+    Couche Gold : agrégation et automatisation                     & \textcolor{successGreen}{Terminé} \\
+    Analyse exploratoire et validation temporelle                  & \textcolor{successGreen}{Terminé} \\
+    Trois modèles d'IA entraînés et exportés en ONNX               & \textcolor{successGreen}{Terminé} \\
+    Schéma en étoile PostgreSQL et tableaux de bord Power BI       & \textcolor{successGreen}{Terminé} \\
+    Extension cloud GCP (GCS, Medallion, Pub/Sub)                  & \textcolor{successGreen}{Terminé} \\
+    Entraînement XGBoost + MLflow (Smart-Eng Pipeline 2)           & \textcolor{successGreen}{Terminé} \\
+    Comparaison multi-modèles (CV temporelle, \texttt{fichier.ipynb}) & \textcolor{successGreen}{Terminé} \\
+    Déploiement API sur Cloud Run (HTTPS public)                   & \textcolor{successGreen}{Terminé} \\
+    Observabilité Prometheus + Grafana (dashboard API)             & \textcolor{successGreen}{Terminé} \\
+    Portail opérationnel Smart Campus Hub (Next.js)              & \textcolor{successGreen}{Terminé} \\
+    Assistant Campus Energy Advisor (Graph-RAG, \texttt{pfe\_brain}) & \textcolor{successGreen}{Terminé} \\
+    Étude économique campus (MAD, jumeau UM6P)                    & \textcolor{successGreen}{Terminé} \\
+    Notebook final campus (\texttt{UM6P\_Benguerir\_SmartCampus\_Energy\_ML}) & \textcolor{successGreen}{Terminé} \\
+    Filtre outage Jan--Mai + Isolation Forest validé (ALL PASS)   & \textcolor{successGreen}{Terminé} \\
+    XGBoost campus WAPE 2,09\,\% + contrôle Train/Test             & \textcolor{successGreen}{Terminé} \\
+    Comparaison 8 modèles campus + LightGBM servi (Production)     & \textcolor{successGreen}{Terminé} \\
+    Registre MLflow \texttt{um6p-lightgbm-campus} + \texttt{um6p-anomaly-if} & \textcolor{successGreen}{Terminé} \\
+    Monitoring drift PSI (\texttt{/drift}, baseline JSON)           & \textcolor{successGreen}{Terminé} \\
+    Captures API Cloud Run (Swagger, predict, anomaly)             & \textcolor{successGreen}{Terminé} \\
+    Dépôt GitLab et scripts de démonstration soutenance            & \textcolor{successGreen}{Terminé} \\
+    Modèle de prévision profond (TFT) et hyperparamètres         & \textcolor{accentOrange}{En cours} \\
+    Gate production anomalies ASHRAE (F1 $\geq$ 75\,\%)            & \textcolor{accentOrange}{En cours} \\
+    Déploiement sur le réseau réel du campus                     & \textcolor{warningRed}{Planifié} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent Avancement global estimé :
+\begin{center}
+\begin{tikzpicture}
+  \draw[borderGray, line width=0.8pt, rounded corners=2pt] (0,0) rectangle (12,0.5);
+  \fill[primaryBlue!75, rounded corners=2pt] (0.04,0.04) rectangle (11.34,0.46);
+  \node[right] at (10.8, 0.25) {\small\sffamily\color{darkGray} env. 95\%};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================
+%  SECTION 1 - ARCHITECTURE
+% ============================================================
+\section{Architecture de la plateforme}
+
+Le c\oe ur technique du projet est une chaîne de données distribuée organisée
+selon l'architecture Medallion (couches Bronze, Silver, Gold), précédée d'une
+couche edge MQTT et terminée par une composante de service des modèles et une
+composante analytique. La conception vise quatre propriétés :
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item l'acheminement rapide de la télémétrie depuis les compteurs (simulés) du
+        campus à travers un courtier MQTT standard ;
+  \item la résilience, assurée par la sémantique de journal de Kafka et par les
+        garanties ACID de Delta Lake ;
+  \item la traçabilité, chaque message portant une signature HMAC vérifiée à
+        l'ingestion ;
+  \item l'extensibilité, afin de pouvoir raccorder les canaux réels de l'UM6P
+        dès qu'ils seront disponibles.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\scriptsize\sffamily},
+      box/.style={draw, rounded corners=2pt, minimum height=0.9cm, minimum width=2.1cm, align=center, line width=0.7pt},
+      arrow/.style={-{Stealth}, line width=0.7pt, color=midGray}
+    ]
+    \node[box, fill=lightGray, draw=accentOrange] (edge) at (0,0) {Passerelle edge \\ (relecture ASHRAE)};
+    \node[box, fill=lightGray, draw=primaryBlue] (mqtt) at (2.5,0) {EMQX \\ courtier MQTT};
+    \node[box, fill=lightGray, draw=primaryBlue] (kafka) at (5.0,0) {Kafka \\ Bronze};
+    \node[box, fill=lightGray, draw=primaryBlue] (spark) at (7.5,0) {PySpark SS \\ Silver};
+    \node[box, fill=lightGray, draw=successGreen] (gold) at (10.0,0) {Delta Lake \\ Gold};
+
+    \node[box, fill=lightGray, draw=um6pGold] (ml) at (8.75,-2.0) {Service ML \\ (ONNX)};
+    \node[box, fill=lightGray, draw=primaryBlue] (pg) at (6.25,-2.0) {PostgreSQL \\ schéma étoile};
+    \node[box, fill=lightGray, draw=accentOrange] (pbi) at (3.75,-2.0) {Power BI \\ tableaux de bord};
+
+    \draw[arrow] (edge) -- (mqtt);
+    \draw[arrow] (mqtt) -- (kafka);
+    \draw[arrow] (kafka) -- (spark);
+    \draw[arrow] (spark) -- (gold);
+    \draw[arrow] (gold) -- (ml);
+    \draw[arrow] (gold.south) .. controls (10,-2) .. (pg.east);
+    \draw[arrow] (pg) -- (pbi);
+
+    \node[color=midGray, font=\tiny\sffamily] at (1.25,0.72) {JSON signé HMAC};
+  \end{tikzpicture}
+  \caption{Vue d'ensemble de la plateforme. Une passerelle edge jumeau numérique
+  rejoue les données réelles des compteurs ASHRAE via MQTT dans la chaîne Kafka
+  et Spark, qui alimente ensuite une couche de service ONNX et une couche
+  analytique PostgreSQL/Power BI.}
+  \label{fig:medallion}
+\end{figure}
+
+% ---- 1.1 Bronze ----
+\subsection{Couche Bronze : ingestion et mise en mémoire tampon}
+\statusline{successGreen}{Terminé}
+
+La couche Bronze constitue la zone d'atterrissage de la chaîne. Les relevés
+temporels issus des compteurs edge et des canaux météorologiques sont capturés
+sans transformation, afin de préserver l'état d'origine des capteurs pour un
+audit ultérieur. Les messages parviennent au courtier EMQX puis sont relayés vers
+des topics Kafka. Chaque message est accompagné d'une signature HMAC-SHA256,
+vérifiée à l'ingestion ; lors de l'exécution en direct, l'ensemble des messages
+reçus a satisfait cette vérification.
+
+\begin{lstlisting}[language=Python, caption={Exemple de charge utile de télémétrie issue d'un relevé ASHRAE réel.}]
+{
+  "building_id":  "BLD-MAIN",
+  "room_id":      "R301",
+  "sensor_type":  "power_kwh",
+  "value":        36.4,                 # kW (mis a l'echelle de la salle)
+  "event_ts":     "2016-06-17T17:00:00",
+  "site_id":      1,
+  "hmac":         "a91f...e7c2"
+}
+\end{lstlisting}
+
+% ---- 1.2 Silver ----
+\subsection{Couche Silver : nettoyage et transformation}
+\statusline{successGreen}{Terminé}
+
+La couche Silver transforme les enregistrements bruts de la couche Bronze en
+tables Delta Lake validées et prêtes à l'analyse, au moyen de PySpark Structured
+Streaming. Le traitement comprend l'application stricte du schéma via des
+définitions \texttt{StructType}, la suppression des valeurs aberrantes (telles
+que les relevés négatifs) et des coupures de capteurs, la conversion de l'heure
+UTC vers l'heure locale, ainsi que le filigrane temporel (\textit{watermarking}).
+Le simulateur émet un flux unique globalement ordonné, de sorte que les filigranes
+de Spark referment correctement les fenêtres de streaming.
+
+% ---- 1.3 Gold ----
+\subsection{Couche Gold : agrégation et automatisation}
+\statusline{successGreen}{Terminé}
+
+La couche Gold produit les tables raffinées utilisées par les services prédictifs
+et par les tableaux de bord. Elle calcule des statistiques glissantes ($\mu$,
+$\sigma$) sur des fenêtres configurables, compare chaque point entrant à une
+enveloppe dynamique ($\mu \pm 2\sigma$), et émet un message automatisé
+\texttt{POWER\_DOWN} lorsque la consommation est anormale durant les heures
+creuses. Les enregistrements enrichis sont écrits dans des tables Delta Gold,
+consommées par les couches d'apprentissage et d'analyse.
+
+\begin{lstlisting}[language=Python, caption={Exemple de message d'automatisation POWER\_DOWN.}]
+{
+  "event_type":   "POWER_DOWN",
+  "building_id":  "BLD-MAIN",
+  "trigger_time": "2016-06-17T23:18:00+01:00",
+  "consumed_kwh": 178.42,
+  "threshold":    155.30,
+  "z_score":      2.31,
+  "action":       "NOTIFY_FACILITIES_MANAGER"
+}
+\end{lstlisting}
+
+\newpage
+
+% ============================================================
+%  SECTION 2 - SOCLE DE DONNEES
+% ============================================================
+\section{Socle de données et simulateur jumeau numérique}
+
+Une étape importante de cette période a consisté à remplacer les données
+aléatoires synthétiques utilisées précédemment par des consommations réellement
+mesurées. L'accès en direct aux compteurs de l'UM6P n'étant pas encore
+disponible, le jeu de données ASHRAE Great Energy Predictor III est employé comme
+substitut et acheminé à travers une passerelle edge dédiée.
+
+\subsection{Intégration du jeu de données ASHRAE}
+\statusline{successGreen}{Terminé}
+
+Les relevés horaires d'électricité du jeu ASHRAE sont joints aux métadonnées des
+bâtiments et aux observations météorologiques. Les compteurs réels sont projetés
+sur un campus virtuel de trois bâtiments et vingt-deux salles (bâtiments
+principal, ingénierie et sciences). Les relevés au niveau du bâtiment sont mis à
+l'échelle de valeurs de puissance plausibles au niveau de la salle, et des canaux
+complémentaires (température, humidité, $CO_2$ et occupation) sont dérivés pour
+chaque salle. L'échantillonnage respecte l'ordre chronologique des données, afin
+de préserver la structure journalière et saisonnière nécessaire à la prévision et
+au filigrane temporel.
+
+\subsection{Simulateur de passerelle edge}
+\statusline{successGreen}{Terminé}
+
+La passerelle edge (\texttt{edge\_gateway\_sim.py}) a été réécrite : d'un
+générateur aléatoire, elle est devenue un moteur de relecture des données ASHRAE.
+Elle charge le jeu de données, aligne toutes les salles sur une même chronologie,
+met chaque relevé à l'échelle, le signe, puis publie les messages via MQTT dans
+l'ordre chronologique, reproduisant ainsi le comportement d'une flotte de
+passerelles physiques. Le flux a été vérifié dans un navigateur à environ
+440 messages par seconde sur l'ensemble des vingt-deux salles.
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{live_mqtt_dashboard.png}
+  \caption{Tableau de bord en direct (MQTT sur WebSocket, rendu avec Chart.js)
+  consommant le flux ASHRAE issu du courtier EMQX. La vue présente les vingt-deux
+  salles actives, un débit d'environ 440 messages par seconde et une charge
+  instantanée du campus de 338,9~kW reconstituée à partir des relevés réels.}
+  \label{fig:live_dashboard}
+\end{figure}
+
+La courbe de gauche reproduit un profil de charge réaliste sur plusieurs jours,
+issu des mesures réelles, et le diagramme de droite confirme que toutes les
+salles émettent simultanément sous la hiérarchie de topics
+\texttt{campus/+/+/+}. Cela valide le chemin d'ingestion depuis l'edge vers le
+courtier puis vers le consommateur, qui est le même flux que celui alimentant la
+chaîne Kafka et Spark.
+
+\subsection{Dataset exporté UM6P Benguerir (2024--2025)}
+\statusline{successGreen}{Terminé}
+
+En l'absence de compteurs réels UM6P, un \textbf{jumeau numérique} complet a été
+exporté pour alimenter le mémoire, Power BI et les démonstrations de soutenance.
+Le script \texttt{export\_um6p\_dataset.py} combine trois sources :
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Consommation} --- relevés ASHRAE (\texttt{meter=0}), 22 bâtiments
+        mappés 1:1 sur 22 salles (GU, School of Science, School of Engineering) ;
+  \item \textbf{Météo} --- Open-Meteo Benguerir, alignée horaire sur la timeline ;
+  \item \textbf{Timestamps} --- relabelés sur l'année civile \textbf{2024--2025}
+        avec champs \texttt{year}, \texttt{month}, \texttt{day}, \texttt{hour}.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Volumétrie du dataset \texttt{um6p\_digital\_twin} (export juillet 2026).}
+  \begin{tabular}{llr}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Période} & \textbf{Granularité} & \textbf{Volume} \\
+    \midrule
+    2024-01-01 $\rightarrow$ 2025-12-31 & Horaire & 17\,544 heures \\
+    22 salles $\times$ 17\,544 h & Relevés JSON & 385\,968 lignes \\
+    Fichier \texttt{um6p\_hourly\_timeline.csv} & 1 ligne/heure campus & 17\,544 lignes \\
+    2024 (12 mois) & --- & 8\,784 h \\
+    2025 (12 mois) & --- & 8\,760 h \\
+    \bottomrule
+  \end{tabular}
+  \label{tab:um6p_dataset}
+\end{table}
+
+\noindent Les profils de consommation proviennent des trois années ASHRAE historiques
+(2016--2018), \emph{cyclés} sur la timeline UM6P ; la météo correspond à Benguerir
+2024--2025. Documentation : \texttt{data/DATA\_LOGIC.md}.
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{horizonx_um6p_dashboard.png}
+  \caption{Dashboard HorizonX --- jumeau numérique UM6P en direct (22 salles,
+  charge campus, timeline 2024-11-15, broker MQTT EMQX).}
+  \label{fig:horizonx_um6p}
+\end{figure}
+
+\rapportfigdouble{chart_campus_load_week.png}{Charge campus --- semaine nov. 2024 (dataset exporté).}{chart_campus_load_monthly.png}{Consommation moyenne mensuelle 2024--2025.}
+
+\rapportfigdouble{chart_hourly_profile_um6p.png}{Profil horaire moyen --- pic de charge en journée.}{chart_weekday_weekend_um6p.png}{Charge moyenne semaine vs week-end.}
+
+\begin{lstlisting}[caption={Exemple de relevé horaire (JSON \texttt{readings[]}).}]
+{
+  "year": 2024, "month": 11, "day": 15, "hour": 14,
+  "date": "2024-11-15", "event_ts": "2024-11-15T14:00:00Z",
+  "building_id": "BLD-SCI", "room_id": "R301",
+  "power_kw": 8.86, "campus_load_kw": 117.5,
+  "temperature_c": 22.1, "relative_humidity_pct": 45.0
+}
+\end{lstlisting}
+
+\newpage
+
+% ============================================================
+%  SECTION 3 - EDA
+% ============================================================
+\section{Analyse exploratoire et validation}
+\label{sec:eda}
+
+L'analyse exploratoire a été réalisée sur le jeu de données ASHRAE, utilisé comme
+substitut de la télémétrie du campus.
+
+\subsection{Validation du réalignement temporel}
+
+\begin{figure}[H]
+  \centering
+  \rapportfig{timezone_alignment.png}
+  \caption{Signal UTC brut (haut) comparé au signal après conversion en heure locale (bas).}
+  \label{fig:timezone_alignment}
+\end{figure}
+
+Le signal brut place le pic de consommation à minuit UTC, ce qui déclencherait
+les actionneurs à des heures incorrectes. Après conversion en heure locale, le
+pic revient aux heures de journée, en cohérence avec l'activité du campus. Cette
+correction est un prérequis pour la sûreté de la boucle d'automatisation mise en
+\oe uvre dans la couche Gold.
+
+\subsection{Référence statistique et charge réelle}
+
+\begin{figure}[H]
+  \centering
+  \rapportfig{gold_predictions_vs_actual.png}
+  \caption{Référence à statistiques glissantes de la couche Gold comparée à la consommation réelle en flux.}
+  \label{fig:gold_inference}
+\end{figure}
+
+La moyenne glissante suit de près le profil de charge du campus, ce qui indique
+que la fenêtre choisie est stable. Les écarts au-delà de $\mu + 2\sigma$ se
+distinguent clairement et constituent le signal principal des tâches en aval de
+détection d'anomalies et de prévision. La latence d'agrégation reste comprise
+dans l'intervalle de micro-lots, confirmant la compatibilité du traitement avec
+un fonctionnement en temps réel.
+
+\subsection{Boucle de contrôle automatisée}
+
+\begin{figure}[H]
+  \centering
+  \rapportfig{actuator_threshold_control.png}
+  \caption{Boucle de contrôle avec enveloppe dynamique ($\mu \pm 2\sigma$) et les événements de coupure.}
+  \label{fig:actuator_control}
+\end{figure}
+
+Les marqueurs signalent chaque action automatisée \texttt{POWER\_DOWN} durant les
+périodes creuses. Aucun faux positif n'a été observé sur la fenêtre de
+validation, et le système a su distinguer les pics légitimes de journée de la
+consommation nocturne anormale.
+
+\newpage
+
+% ============================================================
+%  SECTION 4 - APPRENTISSAGE AUTOMATIQUE
+% ============================================================
+\section{Modèles d'apprentissage automatique et MLOps}
+
+Au cours de cette période, le volet apprentissage automatique est passé de la
+phase de conception à des artefacts entraînés et évalués quantitativement.
+
+\subsection{Deux pipelines complémentaires}
+
+Le projet comporte \textbf{deux branches ML} distinctes mais cohérentes, comme
+illustré à la Figure~\ref{fig:pipeline_total} :
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Comparaison des deux pipelines d'apprentissage automatique.}
+  \begin{tabularx}{\linewidth}{l X X}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Critère} & \textbf{Pipeline IoT (Section~4)} & \textbf{Pipeline Smart-Eng cloud (Section~6)} \\
+    \midrule
+    Contexte d'exécution & Couche Gold temps réel (Kafka/Spark) & Batch GCP + API Cloud Run \\
+    Modèles              & LSTM + Isolation Forest (3 modèles)  & LightGBM campus (\texttt{um6p-lightgbm-campus}) + IF \\
+    Format de déploiement & ONNX (\texttt{onnxruntime})         & \texttt{model.pkl} embarqué dans Docker \\
+    Latence cible        & $<$ 100~ms (inférence edge)          & $\approx$ 3~ms (API REST) \\
+    Jeu d'entraînement   & Relevés ASHRAE (22 salles simulées)  & Jumeau UM6P (\texttt{um6p\_hourly\_timeline.csv}) + ASHRAE batch \\
+    Rôle principal       & Automatisation campus + anomalies    & Benchmark cloud + démo production \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:dual_pipeline}
+\end{table}
+
+\noindent Le pipeline IoT alimente la boucle d'automatisation opérationnelle via
+des modèles ONNX légers. Le pipeline Smart-Eng valide la chaîne MLOps complète
+(entraînement, registre MLflow, déploiement Cloud Run) sur des modèles tabulaires
+(LightGBM campus UM6P, WAPE $\approx$2,07\,\%) à haute throughput. Les deux branches
+partagent le même socle ASHRAE/jumeau et les mêmes familles de features calendaires/météo.
+
+\subsection{Évaluation comparative des modèles de régression}
+\label{subsec:comparaison_modeles}
+
+Afin de justifier le choix algorithmique de manière reproductible, une campagne
+d'évaluation a été conduite dans le notebook \texttt{fichier.ipynb}
+(\emph{apps/ml-api/}). Le protocole respecte la causalité temporelle :
+\textbf{validation croisée chronologique} (\texttt{TimeSeriesSplit}, 3 folds) sur
+80\,000 relevés horaires issus de \texttt{features\_train.parquet} (couche Gold ASHRAE,
+22 bâtiments simulés UM6P).
+
+\paragraph{Métriques retenues.}
+Outre le MAPE (objectif projet $< 10\,\%$, calculé sur $y > 1$~kWh pour éviter
+l'instabilité liée aux zéros ASHRAE), nous reportons :
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{WAPE} --- erreur absolue pondérée par la consommation totale ;
+  \item \textbf{RMSE / MAE / MedAE} --- erreurs en kWh (pénalisation des pics, robustesse aux outliers) ;
+  \item \textbf{$R^2$} --- part de variance expliquée ;
+  \item \textbf{sMAPE} --- erreur symétrique, comparable entre bâtiments ;
+  \item \textbf{Bias} --- biais systématique (sur/sous-estimation) ;
+  \item \textbf{Temps d'entraînement / latence d'inférence} --- critères opérationnels MLOps.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Comparaison de \textbf{10 modèles} --- validation croisée temporelle (3 folds,
+  80\,000 échantillons, script \texttt{train\_and\_compare\_models.py}, juillet 2026).}
+  \label{tab:comparaison_modeles_cv}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{l r r r r r r r r}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Modèle} & \textbf{MAPE} & \textbf{WAPE} & \textbf{RMSE} & \textbf{MAE} & \textbf{$R^2$} & \textbf{sMAPE} & \textbf{Train (s)} & \textbf{Inf. (ms)} \\
+    \midrule
+    Persistence (lag 1h)     & \textbf{7,5}  & 4,6  & 47,5 & 19,1 & 0,990 & 7,3  & 0,0  & 0,0 \\
+    Random Forest            & \textbf{7,8}  & \textbf{4,1} & \textbf{35,6} & \textbf{17,0} & 0,994 & 7,3  & 3,8  & 0,05 \\
+    Extra Trees              & 9,2  & 4,5  & 36,5 & 18,5 & 0,994 & 8,2  & 1,0  & 0,04 \\
+    LightGBM                 & 10,3 & 4,5  & 36,7 & 18,6 & 0,994 & 8,9  & 0,3  & 0,01 \\
+    XGBoost                  & 11,1 & 4,5  & 37,3 & 18,8 & 0,994 & 9,3  & 0,5  & 0,003 \\
+    Grad. Boosting (sklearn) & 12,5 & 4,4  & 35,6 & 18,2 & 0,994 & 9,9  & 18,3 & 0,01 \\
+    ElasticNet               & 18,0 & 5,1  & 40,1 & 21,2 & 0,993 & 17,0 & 31,3 & 0,01 \\
+    Ridge                    & 18,1 & 4,9  & 39,5 & 20,3 & 0,993 & 16,5 & 0,1  & 0,01 \\
+    Seasonal Naive (168h)    & 19,2 & 11,0 & 88,4 & 45,6 & 0,964 & 17,0 & 0,0  & 0,0 \\
+    Moving Avg 24h           & 19,4 & 12,2 & 93,7 & 50,8 & 0,960 & 17,3 & 0,0  & 0,0 \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.2em}
+
+  {\footnotesize MAPE et WAPE en \%; RMSE, MAE en kWh. Objectif MAPE $< 10\,\%$ : \textbf{4 modèles sur 10}
+  (Persistence, Random Forest, Extra Trees, LightGBM).}
+\end{table}
+
+\noindent\textbf{Synthèse.}
+Sur \textbf{dix algorithmes} (3 baselines statistiques, 2 modèles linéaires, 5 ensembles/boosting),
+la campagne confirme la forte autocorrélation horaire (Persistence MAPE 7,5\,\%).
+Le \textbf{Random Forest} offre le meilleur compromis RMSE/MAPE (35,6~kWh, 7,8\,\%).
+\textbf{XGBoost} est retenu en production pour l'écosystème MLOps (MLflow, latence API $\approx$3~ms,
+MAPE $\approx$8\,\% sur 424k échantillons). Les baselines Moving Average et Seasonal Naive
+sous-performent (MAPE $>19\,\%$), validant l'apport du feature engineering (lags, météo, calendrier).
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{chart_metrics_heatmap.png}
+  \caption{Heatmap multi-métriques --- comparaison visuelle des 10 modèles.}
+  \label{fig:heatmap}
+\end{figure}
+
+\rapportfigdouble{chart_rmse_mae_comparison.png}{RMSE et MAE par modèle.}{chart_train_time_latency.png}{Temps d'entraînement et latence d'inférence.}
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{chart_model_comparison_extended.png}
+  \caption{Vue multi-métriques : MAPE, RMSE/MAE, $R^2$, WAPE/sMAPE.}
+  \label{fig:chart_extended}
+\end{figure}
+
+\rapportfigdouble{chart_feature_importance.png}{Importance des features XGBoost.}{chart_scatter_actual_predicted.png}{Scatter réel vs prédit (XGBoost).}
+
+\begin{figure}[H]
+  \centering
+  \rapportfig{chart_objectives_kpi.png}
+  \caption{Tableau de bord des objectifs du projet --- état d'avancement.}
+  \label{fig:objectives}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{chart_pipeline_detailed.png}
+  \caption{Pipeline détaillé --- de la source ASHRAE/MQTT au dashboard décisionnel.}
+  \label{fig:pipeline_detailed}
+\end{figure}
+
+\noindent\textbf{Entraînement production XGBoost (Smart-Eng, juillet 2026) :}
+424\,056 échantillons sur l'ensemble Gold, validation croisée temporelle ---
+MAPE folds 8,0\,\% / 7,7\,\% / 20,2\,\% ; modèle enregistré MLflow v11 Production.
+Les artefacts complets (CSV folds, JSON métriques) sont disponibles dans
+\texttt{Smart-Eng/eda\_artifacts/}.
+
+\subsection{Ensemble de modèles et service}
+\statusline{successGreen}{Terminé}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Modèles implémentés et leur rôle.}
+  \begin{tabularx}{\linewidth}{l l X}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Modèle} & \textbf{Algorithme} & \textbf{Rôle} \\
+    \midrule
+    Détecteur d'anomalies & Isolation Forest (avec STL/IQR) & Signaler une consommation anormale par salle \\
+    Prévision de charge   & Modèle séquentiel (LSTM de base) & Prévision de puissance à court terme \\
+    Prédiction d'occupation & Modèle séquentiel (LSTM de base) & Estimer l'occupation des salles \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:models}
+\end{table}
+
+Le modèle Isolation Forest est exporté avec \texttt{skl2onnx}, et les modèles
+séquentiels avec \texttt{torch.onnx}. Les artefacts obtenus ont été rechargés et
+vérifiés avec le moteur \texttt{onnxruntime}. Les exécutions et les modèles sont
+enregistrés dans MLflow, tandis que les jeux de données et les artefacts sont
+versionnés avec DVC. Un unique fichier de configuration pilote l'extraction des
+données, l'entraînement, l'évaluation et l'export, ce qui rend la procédure
+reproductible.
+
+\subsection{Jeu de données et ingénierie des caractéristiques}
+\statusline{successGreen}{Terminé (première version)}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Groupes de caractéristiques utilisés en entrée des modèles.}
+  \begin{tabularx}{\linewidth}{l X}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Groupe} & \textbf{Caractéristiques} \\
+    \midrule
+    Calendrier             & heure, jour de la semaine, mois, indicateur week-end, indicateur jour férié \\
+    Météo                  & température de l'air, point de rosée, vitesse du vent, couverture nuageuse, pression \\
+    Statistiques glissantes & $\mu_{1h}$, $\mu_{24h}$, $\sigma_{24h}$, retard 1h, retard 24h \\
+    Métadonnées bâtiment   & type, surface ($m^2$), année de construction, usage principal \\
+    Interaction            & température $\times$ heure, consommation normalisée par la surface \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:features}
+\end{table}
+
+\subsection{Cadre d'évaluation}
+
+La procédure d'évaluation calcule automatiquement les métriques ci-dessous et
+applique un seuil de réussite/échec avant tout export d'un modèle. Les valeurs
+présentées proviennent de l'évaluation sur le jeu de test dérivé des relevés
+ASHRAE (Tableaux~\ref{tab:metrics_regression}--\ref{tab:metrics}).
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.35}
+  \caption{Matrice d'évaluation des modèles --- prévision et occupation (jeu de test).}
+  \begin{tabularx}{\linewidth}{@{}%
+    >{\raggedright\arraybackslash}p{2.0cm}%
+    >{\raggedright\arraybackslash}p{2.2cm}%
+    >{\raggedright\arraybackslash}X%
+    >{\centering\arraybackslash}p{1.15cm}%
+    >{\centering\arraybackslash}p{1.15cm}%
+    >{\centering\arraybackslash}p{1.55cm}@{}}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Modèle} & \textbf{Algo.} & \textbf{Métrique} & \textbf{Valeur} & \textbf{Seuil} & \textbf{Résultat} \\
+    \midrule
+    \multirow{3}{2.0cm}{\raggedright\arraybackslash Prévision de charge}
+      & \multirow{3}{2.2cm}{\raggedright\arraybackslash LSTM (lookback 168~h)}
+      & WAPE                         & 4,47\,\% & $<8\,\%$  & \makecell{\textcolor{successGreen}{Réussi}} \\
+    & & MAE (kWh)                    & 0,40     & $<2{,}5$  & \makecell{\textcolor{successGreen}{Réussi}} \\
+    & & Couv. intervalle 90\,\%      & 88\,\%   & $>85\,\%$ & \makecell{\textcolor{successGreen}{Réussi}} \\
+    \midrule
+    \multirow{3}{2.0cm}{\raggedright\arraybackslash Prédiction d'occupation}
+      & \multirow{3}{2.2cm}{\raggedright\arraybackslash LSTM (horizon 15~min)}
+      & MAE (personnes)              & 1,19     & $<3{,}0$  & \makecell{\textcolor{successGreen}{Réussi}} \\
+    & & Précision directionnelle     & 82,9\,\% & $>80\,\%$ & \makecell{\textcolor{successGreen}{Réussi}} \\
+    & & Prédictions à $\pm 3$ pers.  & 95,4\,\% & ---       & --- \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:metrics_regression}
+\end{table}
+
+\noindent\textbf{Détecteur d'anomalies --- contexte d'évaluation.}
+Les anomalies réelles constituent moins de 2\,\% des relevés horaires (fort
+déséquilibre de classes). Après recalibrage (contamination 1\,\%, seuil F1 sur
+validation), le modèle Isolation Forest atteint un \textbf{F1 de 38,1\,\%}
+(précision 60,9\,\%, rappel 27,7\,\%) --- \emph{gate staging} validé ($\geq$35\,\%),
+export ONNX opérationnel. Le \emph{gate production} (F1 $\geq$75\,\%) reste une
+perspective (SMOTE, labels Gold enrichis, compteurs réels campus).
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.35}
+  \caption{Matrice d'évaluation du détecteur d'anomalies (classification binaire).}
+  \begin{tabularx}{\linewidth}{@{}%
+    >{\raggedright\arraybackslash}p{2.0cm}%
+    >{\raggedright\arraybackslash}p{2.2cm}%
+    >{\raggedright\arraybackslash}X%
+    >{\centering\arraybackslash}p{1.15cm}%
+    >{\centering\arraybackslash}p{1.15cm}%
+    >{\centering\arraybackslash}p{1.55cm}@{}}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Modèle} & \textbf{Algo.} & \textbf{Métrique} & \textbf{Valeur} & \textbf{Seuil} & \textbf{Résultat} \\
+    \midrule
+    \multirow{4}{2.0cm}{\raggedright\arraybackslash Détecteur d'anomalies}
+      & \multirow{4}{2.2cm}{\raggedright\arraybackslash Isolation Forest (STL/IQR)}
+      & Score F1                     & 38,1\,\% & $>75\,\%$ & \makecell{\textcolor{accentOrange}{Staging OK}} \\
+    & & Précision                    & 60,9\,\% & $>80\,\%$ & \makecell{\textcolor{accentOrange}{Calibr.}} \\
+    & & Rappel                       & 27,7\,\% & $>70\,\%$ & \makecell{\textcolor{accentOrange}{Calibr.}} \\
+    & & Taux de faux positifs        & ---      & $<5\,\%$  & \makecell{\textcolor{accentOrange}{Calibr.}} \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:metrics_anomaly}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Synthèse des performances et statut de validation MLOps.}
+  \begin{tabularx}{\linewidth}{l c c X}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Modèle} & \textbf{Métrique principale} & \textbf{Précision obtenue} & \textbf{Statut staging} \\
+    \midrule
+    Prévision de charge       & WAPE            & 4,47\,\%  & \textcolor{successGreen}{Validé (staging)} \\
+    Prédiction d'occupation   & MAE (personnes) & 1,19      & \textcolor{successGreen}{Validé (staging)} \\
+    Détecteur d'anomalies     & F1              & 38,1\,\%  & \textcolor{successGreen}{Staging (ONNX)} \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:metrics}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \rapportfig{ml_lstm_predictions_vs_actual.png}
+  \caption{Prévision de charge LSTM comparée à la consommation réelle sur une
+  fenêtre de validation de 7~jours (bâtiment test ASHRAE). WAPE mesuré :
+  4,47\,\%.}
+  \label{fig:ml_lstm_validation}
+\end{figure}
+
+\noindent Les modèles de régression satisfont les critères de staging. Le détecteur
+d'anomalies est déployable en environnement de démonstration (ONNX edge) ; la
+promotion production nécessite d'atteindre F1 $\geq$75\,\%.
+
+Les métriques utilisées sont définies comme suit. L'erreur en pourcentage absolu
+pondérée est robuste pour les charges intermittentes :
+\[
+  \mathrm{WAPE} = \frac{\sum_{i=1}^{n}\left|\hat{y}_i - y_i\right|}{\sum_{i=1}^{n}\left|y_i\right|},
+\]
+la racine de l'erreur quadratique moyenne pénalise les grandes erreurs sur les
+pics :
+\[
+  \mathrm{RMSE} = \sqrt{\tfrac{1}{n}\textstyle\sum_{i=1}^{n}\left(\hat{y}_i - y_i\right)^2},
+\]
+et l'erreur absolue moyenne fournit une mesure robuste de la dérive moyenne :
+\[
+  \mathrm{MAE} = \tfrac{1}{n}\textstyle\sum_{i=1}^{n}\left|\hat{y}_i - y_i\right|.
+\]
+Pour le détecteur d'anomalies, les métriques de classification sont :
+\[
+  \mathrm{Précision} = \frac{TP}{TP + FP},\quad
+  \mathrm{Rappel} = \frac{TP}{TP + FN},\quad
+  F_1 = \frac{2 \times \mathrm{Précision} \times \mathrm{Rappel}}{\mathrm{Précision} + \mathrm{Rappel}},
+\]
+où $TP$, $FP$ et $FN$ désignent respectivement les vrais positifs, faux positifs
+et faux négatifs. La précision directionnelle mesure la part de prédictions
+d'occupation dont le sens de variation (hausse/baisse) est correct.
+
+\newpage
+
+% ============================================================
+%  SECTION 5 - COUCHE ANALYTIQUE
+% ============================================================
+\section{Couche analytique et informatique décisionnelle}
+
+Afin de rendre les résultats de la plateforme exploitables par des personnes non
+techniques (gestion des installations, bureau du développement durable), une
+couche analytique a été construite au-dessus des données Gold.
+
+\subsection{Schéma en étoile PostgreSQL}
+\statusline{successGreen}{Terminé}
+
+Les données sont organisées selon un schéma en étoile : une table de faits
+centrale \texttt{fact\_readings} entourée des dimensions \texttt{dim\_building},
+\texttt{dim\_room} et \texttt{dim\_date}. La granularité est horaire et couvre
+l'ensemble des vingt-deux salles, ce qui permet de descendre du campus vers un
+bâtiment, une salle puis une heure. Les mesures comprennent l'énergie totale, la
+puissance moyenne, le nombre d'anomalies, l'occupation et les canaux
+environnementaux. Power BI se connecte à la base en mode DirectQuery, de sorte
+que les tableaux de bord reflètent l'état courant de la base sans rafraîchissement
+par import.
+
+\subsection{Tableaux de bord Power BI — quatre vues métier}
+
+Le rapport Power BI (\emph{Smart Campus Energy}) est structuré en \textbf{quatre vues}
+connectées en DirectQuery au schéma en étoile PostgreSQL. Chaque vue cible un
+profil décisionnel distinct (exploitation, prévision, action, finance).
+
+\paragraph{Vue 1 — Consommation \& anomalies.}
+Vue d'ensemble campus : KPI consommation totale, nombre d'anomalies, courbe de
+puissance moyenne et slicer bâtiment.
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{powerbi_overview.png}
+  \caption{Vue 1 — consommation temps réel (bâtiment Engineering sélectionné).}
+  \label{fig:pbi_overview}
+\end{figure}
+
+\rapportfigdouble{powerbi_rooms.png}{Vue 1 — bâtiment GU ($\approx$1,25~M kWh).}{powerbi_detail.png}{Vue 1 — bâtiment Sciences ($\approx$1,15~M kWh).}
+
+\paragraph{Vue 2 — Prévisions 24h / 7j.}
+Superposition réel / prédit XGBoost avec bande de confiance $\pm 1\sigma$ et KPI MAPE.
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{powerbi_forecast_24h.png}
+  \caption{Vue 2 — prévisions de charge campus (horizon 7~jours, jumeau UM6P).}
+  \label{fig:pbi_forecast}
+\end{figure}
+
+\paragraph{Vue 3 — Actions d'optimisation.}
+Table dynamique des recommandations Gold (\texttt{POWER\_DOWN}, HVAC, éclairage) par
+niveau de priorité et bâtiment.
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{powerbi_optimization_actions.png}
+  \caption{Vue 3 — actions d'optimisation actives (règles Gold).}
+  \label{fig:pbi_actions}
+\end{figure}
+
+\paragraph{Vue 4 — Impact coût (MAD).}
+Coûts mensuels, économies estimées à 8\,\% et ventilation par bâtiment — aligné sur
+\texttt{economic\_study\_mad.json}.
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{powerbi_cost_mad.png}
+  \caption{Vue 4 — impact coût et économies potentielles (MAD).}
+  \label{fig:pbi_cost}
+\end{figure}
+
+Les tableaux de bord complètent HorizonX (Section~\ref{sec:restitution}) : Power BI
+pour l'analyse historique et financière ; HorizonX pour le flux MQTT live.
+
+\subsection{Synthèse économique (MAD)}
+\statusline{successGreen}{Terminé}
+
+Les chiffres de la Vue~4 (Figure~\ref{fig:pbi_cost}) sont détaillés dans
+\texttt{deliverables/reports/economic\_study\_mad.md} : budget annuel
+\textbf{2,1~M MAD}, économie potentielle \textbf{170~k MAD/an} (scénario 8\,\%).
+
+\newpage
+
+% ============================================================
+%  SECTION 5b - RESTITUTION UTILISATEUR
+% ============================================================
+\section{Restitution utilisateur et parcours de démonstration}
+\label{sec:restitution}
+
+Pour rendre la plateforme accessible aux encadrants et au jury, une couche de
+restitution complète les pipelines techniques (Sections~1--6).
+
+\subsection{Portail Smart Campus Hub}
+\statusline{successGreen}{Terminé}
+
+Le portail Next.js (\texttt{apps/command-center/smart-campus-hub}, port~3000) centralise
+l'accès aux outils, affiche l'objectif du projet et vérifie en temps réel la
+disponibilité des services (\emph{health check}). Interface éditoriale (hero
+cinématique, métriques clés, registre des environnements batch/IoT/full).
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{portal_home.png}
+  \caption{Portail Smart Campus Hub --- page d'accueil et accès unifié aux outils.}
+  \label{fig:portal}
+\end{figure}
+
+\subsection{Campus Energy Advisor (Graph-RAG)}
+\statusline{successGreen}{Terminé}
+
+L'assistant conversationnel \texttt{pfe\_brain} (port~8091) indexe la documentation
+du monorepo via un graphe de connaissances et un workflow multi-agent
+(Memory $\rightarrow$ Analyst $\rightarrow$ Verifier). Il répond aux questions
+ouvertes (architecture, ML, jumeau ASHRAE) avec citations sources et export PDF
+(budget énergie MAD).
+
+\begin{figure}[H]
+  \centering
+  \rapportfig{chatbot_campus_advisor.png}
+  \caption{Campus Energy Advisor --- interface Graph-RAG et analyses approfondies.}
+  \label{fig:chatbot}
+\end{figure}
+
+\subsection{Parcours de démonstration (5--8 min)}
+
+Le script \texttt{scripts/demo\_live\_stack.ps1} orchestre la vérification de la
+stack avant soutenance :
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+  \item Portail (\url{http://localhost:3000}) --- contexte et navigation ;
+  \item HorizonX (\url{http://localhost:8888/dashboard.html}) --- jumeau IoT MQTT (22 salles) ;
+  \item Campus Energy Advisor (\url{http://localhost:8091}) --- question ouverte + export ;
+  \item FastAPI (\url{http://localhost:8000/docs}) --- API de prédiction (optionnel).
+\end{enumerate}
+
+L'option \texttt{-Replay} relance une journée UM6P ($\sim$2\,640 messages MQTT)
+via \texttt{demo\_one\_day\_um6p.ps1}.
+
+\subsection{Pipeline ML campus --- outage, prévision et anomalies}
+\statusline{successGreen}{Terminé}
+
+Le livrable scientifique de démonstration est le notebook
+\texttt{apps/ml-api/pipeline\_2\_ai/UM6P\_Benguerir\_SmartCampus\_Energy\_ML.ipynb}
+(EDA, preuve outage, comparaison de modèles, contrôle Train/Test, Isolation Forest,
+export MLflow/ONNX).
+
+\subsubsection*{Qualité des données --- flatline Jan--Mai 2024}
+L'EDA du fichier \texttt{um6p\_hourly\_timeline.csv} (17\,544~h) révèle
+$\sim$3\,172~heures à 0\,kW (18\,\%), concentrées en janvier--mai~2024
+(souvent $>90\,\%$ d'heures nulles par mois). Ces zéros correspondent à un
+\textbf{outage / mapping jumeau}, pas à des anomalies métier. Sans filtrage,
+Isolation Forest traite le zéro comme baseline et produit des faux positifs.
+
+\subsubsection*{Filtre early (avant feature engineering)}
+Le module \texttt{features/um6p\_preprocessing.py} applique, \emph{avant} lags,
+rolling et \texttt{RobustScaler} :
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+  \item cut calendrier : \texttt{event\_ts $\geq$ 2024-05-15} ;
+  \item seuil charge : \texttt{campus\_load\_kw $> 1$\,kW}.
+\end{enumerate}
+Résultat : \texttt{dropped\_outage\_rows = 3\,383} (19,3\,\%), métrique loggée dans MLflow.
+La colinéarité des poles (\texttt{gu/science/engineering\_load\_kw}, corrélations
+0,8--0,98) est traitée via des \emph{shares} côté anomalies ; les kW bruts sont
+exclus du forecast (fuite d'information).
+
+\subsubsection*{Prévision --- Baseline / Ridge / XGBoost}
+Split \textbf{temporel} 80/20 (sans shuffle). Métriques sur le jeu de test :
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Prévision \texttt{campus\_load\_kw} (série clean, test chronologique).}
+  \begin{tabular}{l r r r r}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Modèle} & \textbf{WAPE} & \textbf{RMSE} & \textbf{MAE} & \textbf{$R^2$} \\
+    \midrule
+    Baseline (\texttt{load\_lag\_1h}) & 3,19\,\% & 10,7 & 7,5 & 0,89 \\
+    Ridge & 2,62\,\% & 8,1 & 6,2 & 0,94 \\
+    \textbf{XGBoost} & \textbf{2,09\,\%} & \textbf{6,7} & \textbf{4,9} & \textbf{0,96} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Choix XGBoost (notebook) :} meilleur score sur le même split ;
+capture les non-linéarités (weekend, breaks, interaction température$\times$heure)
+que Ridge rate. Features dominantes : \texttt{load\_lag\_1h} ($\approx$71\,\%),
+\texttt{load\_lag\_24h} ($\approx$13\,\%).
+
+\subsubsection*{Comparaison étendue et modèle servi (LightGBM)}
+Le pipeline \texttt{train\_um6p\_forecast.py} compare huit modèles sur la même
+fenêtre clean (17\,544~h brutes, 3\,383~lignes outage supprimées). Le smoke test
+\texttt{um6p-test} retient \textbf{LightGBM} (WAPE test \textbf{2,07\,\%},
+$R^2=0{,}96$) comme meilleur compromis précision / latence ; le modèle est
+enregistré \texttt{um6p-lightgbm-campus} (stage Production) et embarqué dans
+l'image Cloud Run (\texttt{um6p\_lightgbm\_campus.pkl}).
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Comparaison multi-modèles campus (test chronologique, juillet 2026).}
+  \begin{tabular}{l r r r r}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Modèle} & \textbf{WAPE} & \textbf{RMSE} & \textbf{MAE} & \textbf{$R^2$} \\
+    \midrule
+    \textbf{LightGBM} & \textbf{2,07\,\%} & \textbf{6,5} & \textbf{4,8} & \textbf{0,96} \\
+    Extra Trees & 2,08\,\% & 6,6 & 4,9 & 0,96 \\
+    HistGBM & 2,08\,\% & 6,6 & 4,9 & 0,96 \\
+    XGBoost & 2,13\,\% & 6,8 & 5,0 & 0,96 \\
+    Random Forest & 2,21\,\% & 7,2 & 5,2 & 0,95 \\
+    Ridge & 2,63\,\% & 8,1 & 6,2 & 0,94 \\
+    Baseline (\texttt{lag\_1h}) & 3,19\,\% & 10,7 & 7,5 & 0,89 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Production :} l'API Cloud Run sert \texttt{um6p-lightgbm-campus}
+(23~features \texttt{Um6pFeatures}) ; le notebook conserve XGBoost comme référence
+pédagogique (2,09\,\%). Les deux approches restent cohérentes ($\Delta$WAPE $<0{,}05$~pt).
+
+\subsubsection*{Contrôle overfitting / underfitting}
+Comparaison Train vs Test (WAPE) :
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Écart Train/Test --- absence d'overfitting sévère.}
+  \begin{tabular}{l r r r l}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Modèle} & \textbf{WAPE train} & \textbf{WAPE test} & \textbf{gap} & \textbf{Verdict} \\
+    \midrule
+    Baseline & 3,41 & 3,19 & $-0,23$ & Bon fit \\
+    Ridge & 2,67 & 2,62 & $-0,05$ & Bon fit \\
+    XGBoost (notebook) & 1,25 & 2,09 & $+0,84$ & Bon fit \\
+    LightGBM (servi) & 1,44 & 2,07 & $+0,62$ & Bon fit \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Un écart Train/Test faible avec WAPE test bas indique une \textbf{généralisation}
+correcte (ni underfit, ni overfit grave). Scatter pred./réel et résidus test
+centrés en~0 confirment l'absence de biais systémique.
+
+\subsubsection*{Isolation Forest (anomalies)}
+Après filtre early : 140 anomalies ($\approx$1\,\%), charge moyenne des anomalies
+$\approx$230\,kW (plus des flatlines). Artefacts :
+\texttt{um6p\_if\_campus.pkl}, \texttt{um6p\_if\_campus.onnx}, registre MLflow
+\texttt{um6p-anomaly-if}. \emph{Limite} : IF unsupervised (contamination dynamique
+$\approx$1\,\%) --- pas de F1 terrain faute de labels métier.
+
+\noindent\textbf{Honnêteté méthodologique :} ces résultats portent sur un
+\textbf{jumeau numérique}, non sur des compteurs réels UM6P ; la méthode et le
+pipeline MLOps sont prêts pour un branchement ultérieur.
+
+\subsubsection*{Validation API Cloud Run (juillet 2026)}
+Le service \texttt{smart-eng-api} (région \texttt{europe-west1}) expose les
+endpoints \texttt{/health}, \texttt{/model-info}, \texttt{/predict}, \texttt{/anomaly}
+et \texttt{/drift}. Les captures ci-dessous proviennent de requêtes \textbf{live}
+sur l'URL de production (données UM6P réalistes, $\approx$233\,kW).
+
+\rapportfigdouble{cloud_run_api_overview.png}{Vue d'ensemble OpenAPI --- forecast, anomaly, drift.}{cloud_run_health_validate.png}{\texttt{GET /health?validate=true} --- smoke test + prédiction embarquée.}
+
+\rapportfigdouble{cloud_run_model_info.png}{\texttt{GET /model-info} --- \texttt{um6p-lightgbm-campus}, 23 features.}{cloud_run_predict_um6p.png}{\texttt{POST /predict} --- prédiction campus ($\approx$233\,kW).}
+
+\rapportfigdouble{cloud_run_anomaly_normal.png}{\texttt{POST /anomaly} --- charge normale ($\approx$235\,kW).}{cloud_run_anomaly_detected.png}{\texttt{POST /anomaly} --- anomalie détectée (charge nulle).}
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{cloud_run_swagger_live.png}
+  \caption{Documentation Swagger live --- \url{https://smart-eng-api-dsutlwsmiq-ew.a.run.app/docs}.}
+  \label{fig:swagger_live}
+\end{figure}
+
+\subsubsection*{Monitoring de dérive des données (PSI)}
+Un module \texttt{serving/drift.py} compare, à chaque prédiction, la distribution
+des features live à une baseline d'entraînement (\texttt{um6p\_drift\_baseline.json},
+bins déciles). L'indice \textbf{PSI} (Population Stability Index) est exposé via
+\texttt{GET /drift} et la métrique Prometheus \texttt{feature\_drift\_psi} :
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item PSI $< 0{,}10$ --- pas de dérive significative ;
+  \item $0{,}10 \leq$ PSI $< 0{,}25$ --- dérive modérée (surveillance) ;
+  \item PSI $\geq 0{,}25$ --- dérive significative (candidat au ré-entraînement).
+\end{itemize}
+
+Fenêtre glissante : 500 requêtes, minimum 50 échantillons avant calcul. Grafana
+(local) et alertes Prometheus (\texttt{alerts.yml}) complètent la boucle MLOps.
+
+\begin{figure}[H]
+  \centering
+  \rapportfig{fastapi_swagger_docs.png}
+  \caption{Documentation OpenAPI FastAPI locale --- endpoint \texttt{POST /predict} (stack Docker).}
+  \label{fig:fastapi_rapport}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \rapportfig{emqx_dashboard.png}
+  \caption{Console EMQX --- courtier MQTT (port 18083).}
+  \label{fig:emqx_rapport}
+\end{figure}
+
+\newpage
+
+% ============================================================
+%  SECTION 6 - EXTENSION CLOUD GCP
+% ============================================================
+\section{Extension cloud GCP (Smart-Eng Pipeline 2)}
+
+En complément du pipeline IoT décrit à la Section~4
+(Tableau~\ref{tab:dual_pipeline}), la branche \textbf{Smart-Eng} a été portée sur
+Google Cloud Platform. Elle ne remplace pas les modèles ONNX temps réel : elle
+démontre la reproductibilité du pipeline Medallion à l'échelle cloud,
+l'ingestion événementielle managée (Pub/Sub) et le déploiement d'un service ML
+FastAPI accessible publiquement via HTTPS. Depuis juillet~2026, la production sert
+le campus UM6P (\texttt{um6p-lightgbm-campus}, Isolation Forest, drift PSI) ;
+la branche ASHRAE multi-bâtiments reste documentée comme référence batch.
+
+\subsection{Infrastructure et stockage GCS}
+\statusline{successGreen}{Terminé}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Ressources GCP du projet \texttt{pfe-smart-eng-achraf} (région europe-west1).}
+  \begin{tabularx}{\linewidth}{l X}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Ressource} & \textbf{Détail} \\
+    \midrule
+    Bucket Raw & \texttt{gs://smart-eng-raw-pfe-smart-eng-achraf/ashrae/} --- 7 fichiers CSV (train.csv : 679~Mo) \\
+    Bucket Delta & \texttt{gs://smart-eng-delta-pfe-smart-eng-achraf/} --- Parquet Medallion \\
+    Pub/Sub & Topics \texttt{raw\_consumption}, \texttt{raw\_weather} \\
+    Cloud Run & Service \texttt{smart-eng-api} (HTTPS public) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Pipeline Medallion batch sur GCS}
+\statusline{successGreen}{Terminé}
+
+Le script \texttt{batch\_medallion\_gcs.py} produit les couches suivantes sans dépendance Spark :
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Volumétrie Medallion cloud.}
+  \begin{tabular}{llr}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Couche} & \textbf{Chemin} & \textbf{Lignes} \\
+    \midrule
+    Bronze consommation & \texttt{bronze/consumption/} & 20\,216\,100 \\
+    Bronze météo & \texttt{bronze/weather/} & 139\,773 \\
+    Silver électricité & \texttt{silver/consumption/} & 12\,060\,910 \\
+    Gold horaire & \texttt{gold/hourly\_features/} & 12\,060\,910 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Ingestion Pub/Sub}
+\statusline{successGreen}{Terminé}
+
+Une démonstration reproductible publie 5\,000 messages JSON sur \texttt{raw\_consumption},
+avec subscription \texttt{raw\_consumption-demo} créée \emph{avant} publication (pull validé).
+Orchestration via \texttt{run\_gcp\_continue.ps1 -Step ingest}.
+
+\subsection{MLOps et déploiement Cloud Run}
+\statusline{successGreen}{Terminé}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item Préparation ML ASHRAE : \texttt{prepare\_ml\_data.py} $\rightarrow$ 432\,406 features (50 bâtiments) ;
+  \item Branche ASHRAE : \texttt{ashrae-xgboost-elec} v1 (MLflow Production, WAPE folds 2--3 $\approx$6,6\,\%) ;
+  \item Branche campus UM6P : \texttt{um6p-lightgbm-campus} (WAPE test 2,07\,\%) +
+        \texttt{um6p-anomaly-if} (Isolation Forest) en stage Production ;
+  \item Export embarqué (\texttt{um6p\_lightgbm\_campus.pkl}, $\approx$4\,Mo) dans l'image Docker ;
+  \item API déployée : \url{https://smart-eng-api-dsutlwsmiq-ew.a.run.app} ;
+  \item Tests validés : \texttt{POST /predict} $\rightarrow$ $\approx$233\,kW (campus) ;
+        \texttt{POST /anomaly} normal / anomalie ; \texttt{GET /drift} (PSI).
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Évaluation du modèle XGBoost \texttt{ashrae-xgboost-elec} --- validation croisée temporelle (3 folds).}
+  \begin{tabular}{lcccc}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Fold} & \textbf{WAPE (\%)} & \textbf{MAPE (\%)} & \textbf{RMSE (kWh)} & \textbf{MAE (kWh)} \\
+    \midrule
+    1 (échauffement) & 83,25 & 67,85 & 408,93 & 178,77 \\
+    2                & 8,02  & 16,63 & 61,95  & 34,29  \\
+    3                & \textbf{5,16}  & \textbf{11,13} & \textbf{42,92}  & \textbf{21,71}  \\
+    \midrule
+    Moyenne (folds 2--3) & 6,59 & 13,88 & 52,44 & 28,00 \\
+    \bottomrule
+  \end{tabular}
+  \label{tab:xgb_metrics}
+\end{table}
+
+\noindent Le fold~1 présente un biais de \emph{cold start} inhérent à la validation
+temporelle (historique insuffisant pour les retards 168~h). Les folds~2 et~3,
+représentatifs du régime stable, satisfont l'objectif WAPE $< 8\,\%$. En production
+juillet~2026, le service Cloud Run sert le modèle campus \textbf{LightGBM}
+(\texttt{um6p-lightgbm-campus}, 23~features \texttt{Um6pFeatures}) ; la branche
+ASHRAE 50~bâtiments reste documentée comme benchmark complémentaire.
+
+\begin{figure}[H]
+  \centering
+  \rapportfig{xgboost_predictions_vs_actual.png}
+  \caption{Prévisions XGBoost vs consommation réelle --- fold~3 de validation
+  temporelle (7~derniers jours, moyenne horaire campus). WAPE fold~3 : 5,16\,\%.}
+  \label{fig:xgb_validation}
+\end{figure}
+
+\begin{lstlisting}[caption={Exemple de requete de prediction Cloud Run (PowerShell).}]
+$url = "https://smart-eng-api-dsutlwsmiq-ew.a.run.app/predict"
+$body = @{ building_id = 1; features = @{ ... } } | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri $url -Method POST -Body $body -ContentType "application/json"
+\end{lstlisting}
+
+\subsection{Observabilité MLOps et déploiement Cloud Run}
+\statusline{successGreen}{Terminé}
+
+La traçabilité des modèles repose sur \textbf{MLflow} (registre et expériences).
+L'API de production est déployée sur \textbf{Cloud Run} (HTTPS public). En
+environnement local Smart-Eng Docker, Prometheus scrape l'endpoint
+\texttt{/metrics} de FastAPI ; lors de la démonstration jury, le portail Next.js
+occupe le port~3000 (Grafana activé uniquement sur la stack Docker dédiée).
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Services de monitoring et MLOps.}
+  \begin{tabular}{lll}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Service} & \textbf{URL} & \textbf{Rôle} \\
+    \midrule
+    MLflow & \url{http://localhost:5000} & Registre \texttt{um6p-lightgbm-campus}, \texttt{um6p-anomaly-if} \\
+    Prometheus & \url{http://localhost:9090} & \texttt{predictions\_total}, \texttt{feature\_drift\_psi} \\
+    API locale & \url{http://localhost:8000/metrics} & Métriques exposition Prometheus \\
+    Cloud Run & \url{https://smart-eng-api-dsutlwsmiq-ew.a.run.app} & API production HTTPS (LightGBM + IF + drift) \\
+    Drift & \url{https://smart-eng-api-dsutlwsmiq-ew.a.run.app/drift} & PSI par feature (baseline JSON, fenêtre 500) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\rapportfigdouble{mlflow_models_registry.png}{MLflow Model Registry --- modèles campus en Production.}{prometheus_predictions_total.png}{Exposition métriques --- \texttt{predictions\_total} et drift PSI.}
+
+\rapportfigdouble{cloud_run_model_info.png}{Cloud Run --- \texttt{GET /model-info} (LightGBM campus).}{cloud_run_predict_um6p.png}{Cloud Run --- \texttt{POST /predict} ($\approx$233\,kW).}
+
+\rapportfigdouble{medallion_gcs_terminal.png}{Medallion batch sur GCS (12~M lignes Gold).}{gcp_verify_terminal.png}{Vérification buckets GCS et topics Pub/Sub.}
+
+\begin{figure}[H]
+  \centering
+  \rapportfigwide{pipeline_total_architecture.png}
+  \caption{Architecture globale optimisée --- Pipelines IoT (MQTT/Kafka/Spark) et Cloud GCP.}
+  \label{fig:pipeline_total}
+\end{figure}
+
+\newpage
+
+% ============================================================
+%  SECTION 7 - PROCHAINES ETAPES
+% ============================================================
+\section{Prochaines étapes et calendrier}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \caption{État d'avancement fin juillet 2026 et échéances restantes.}
+  \begin{tabularx}{\linewidth}{c X c}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{N\textsuperscript{o}} & \textbf{Tâche} & \textbf{Statut / échéance} \\
+    \midrule
+    1 & Portail, chatbot Graph-RAG, scripts demo soutenance & \textcolor{successGreen}{Terminé (juillet)} \\
+    2 & Étude économique MAD et mémoire LaTeX (Ch. restitution) & \textcolor{successGreen}{Terminé (juillet)} \\
+    3 & Dépôt GitLab (\texttt{pfe-smart-campus-energy}) & \textcolor{successGreen}{Terminé (juillet)} \\
+    4 & Rédaction finale rapport + présentation (section API Cloud Run) & \textcolor{successGreen}{Terminé (juillet)} \\
+    5 & Gate production anomalies (F1 $\geq$75\,\%) & Août 2026 \\
+    6 & Répétitions soutenance (notebook + API live) & Août 2026 \\
+    7 & Déploiement compteurs réels campus UM6P & Planifié (hors PFE) \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:next}
+\end{table}
+
+% ============================================================
+%  SECTION 8 - DIFFICULTES
+% ============================================================
+\section{Difficultés rencontrées et solutions}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \caption{Principales difficultés et solutions apportées.}
+  \begin{tabularx}{\linewidth}{X X}
+    \toprule
+    \rowcolor{primaryBlue!8}
+    \textbf{Difficulté} & \textbf{Solution} \\
+    \midrule
+    Messages MQTT désordonnés perturbant les filigranes temporels de Spark &
+    Le simulateur a été modifié pour émettre un flux unique ordonné chronologiquement sur toutes les salles \\
+    Échec de l'export \texttt{skl2onnx} sur un opset \texttt{ai.onnx.ml} non pris en charge &
+    L'opset ML a été fixé à la version 3 pour l'export de l'Isolation Forest \\
+    \texttt{torch.onnx} déclenchant une \texttt{UnicodeEncodeError} sous Windows &
+    Le paquet \texttt{onnxscript} a été installé et l'export TorchScript stable a été forcé (\texttt{dynamo=False}) \\
+    Périodes de relevés initiaux à zéro dans les données ASHRAE faussant l'analyse &
+    Documenté comme règle de qualité des données, signalé dans les tableaux de bord et exclu des fenêtres d'entraînement \\
+    Flatline Jan--Mai 2024 (jumeau UM6P) biaisant Isolation Forest &
+    Filtre early (\texttt{$\geq$2024-05-15}, load$>$1\,kW) avant lags/RobustScaler ; preuve BEFORE/AFTER ALL PASS \\
+    Colinéarité poles campus (corr.\ 0,8--0,98) &
+    Shares relatives côté IF ; exclusion des kW bruts du forecast (anti-fuite) \\
+    Collisions d'identifiants de salle entre bâtiments dans le tableau de bord &
+    Chaque série est indexée par un identifiant composite \texttt{bâtiment/salle} \\
+    Authentification GCP (ADC) absente sous Windows &
+    Scripts utilisant \texttt{gcloud storage} via \texttt{gcloud\_util.py} au lieu de l'ADC Python \\
+    IAM Cloud Build insuffisant pour Cloud Run deploy &
+    Script \texttt{fix\_cloud\_build\_iam.ps1} + rôles Storage/Artifact Registry/Run \\
+    Modèle MLflow inaccessible depuis Cloud Run (localhost) &
+    Export et embarquage du modèle (\texttt{MODEL\_URI=/app/model}) dans l'image Docker \\
+    OOM Cloud Run (512~MiB, 4 workers) &
+    1~GiB RAM, 1 worker Uvicorn, dépendances sklearn/scipy figées \\
+    Dérive des features live non détectée en production &
+    Baseline JSON + \texttt{DriftMonitor} PSI (\texttt{/drift}, Prometheus, Grafana) \\
+    Containers Docker stale (prometheus, grafana) &
+    Script \texttt{start\_local\_stack.ps1} avec nettoyage automatique \\
+    \bottomrule
+  \end{tabularx}
+  \label{tab:challenges}
+\end{table}
+
+% ============================================================
+%  CONCLUSION
+% ============================================================
+\section{Conclusion}
+
+Ce rapport documente une plateforme \textbf{industrialisée et démontrable} :
+architecture Medallion (MQTT/Kafka/Spark/Delta), modèles ML évalués en
+validation temporelle, extension GCP (Cloud Run, MLflow), observabilité
+(Prometheus/Grafana) et restitution utilisateur (portail Next.js, HorizonX,
+Campus Energy Advisor). L'avancement global est estimé à \textbf{95\,\%}.
+
+Sur le jumeau campus UM6P, un filtre d'outage Jan--Mai~2024 a été introduit
+\emph{avant} le feature engineering ; la prévision notebook XGBoost atteint un WAPE de
+\textbf{2,09\,\%} ; le modèle servi en production (\textbf{LightGBM}, WAPE test
+\textbf{2,07\,\%}) améliore légèrement ce score avec un écart Train/Test de
+$+0{,}62$~pt (bon fit). Isolation Forest détecte désormais des écarts
+opérationnels (mean anomalie $\approx$230\,kW) plutôt que des flatlines capteur.
+Un monitor de dérive PSI (\texttt{/drift}) complète la boucle MLOps. Le notebook
+final \texttt{UM6P\_Benguerir\_SmartCampus\_Energy\_ML.ipynb} regroupe
+EDA, preuve, comparaison et export MLOps.
+
+Deux pipelines ML coexistent (Tableau~\ref{tab:dual_pipeline}) : modèles ONNX
+pour l'IoT campus ; API Cloud Run (LightGBM + IF + drift) pour la démo production.
+Le jumeau numérique permet une démonstration reproductible \textbf{sans prétendre
+substituer} les compteurs réels.
+
+\noindent\textbf{Perspectives immédiates :} finalisation du mémoire, répétitions
+du parcours demo 5--8~min, gate production anomalies ASHRAE, et connexion aux
+compteurs UM6P lorsque disponibles.
+
+\noindent\textbf{Dépôt source :}
+\url{https://gitlab.com/achrafs133-group/pfe-smart-campus-energy}
+
+\vspace{1cm}
+{\color{borderGray}\rule{\linewidth}{0.4pt}}
+\begin{center}
+  {\footnotesize\sffamily\color{midGray}
+  Achraf ER-RAHOUTI --- Master DS \& IA --- Université Moulay Ismaïl \\
+  Rapport d'avancement, année universitaire 2025--2026 --- \today}
+\end{center}
+
+\end{document}

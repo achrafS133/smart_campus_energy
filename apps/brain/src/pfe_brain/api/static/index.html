@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIDA — AI Data Advisor | CAMPUS Ω · UM6P</title>
+  <script>
+    (function () {
+      var stored = localStorage.getItem("aida-theme");
+      var dark = stored === "dark" || (stored !== "light");
+      if (dark) document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --brand: #0176D3;
+      --brand-dark: #032D60;
+      --navy-deep: #0B1F3F;
+      --navy-suit: #1A365D;
+      --gold-accent: #C9A227;
+      --brand-light: #EEF4FF;
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --border: #D8DDE6;
+      --text: #181818;
+      --muted: #5C5C5C;
+      --success: #2E844A;
+      --user-bubble: #EEF4FF;
+      --topbar-h: 80px;
+      --avatar-size: 44px;
+      --org-badge-h: 48px;
+      --org-mark-w: 96px;
+      --org-mark-h: 34px;
+    }
+
+    /* ── Dark mode (CAMPUS Ω) ───────────────────────────────────────────── */
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --brand: #22d3ee;
+      --brand-dark: #e2e8f0;
+      --navy-deep: #060810;
+      --navy-suit: #0f172a;
+      --gold-accent: #c9a227;
+      --brand-light: #1e293b;
+      --bg: #060810;
+      --surface: #0f172a;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --success: #4ade80;
+      --user-bubble: #1e3a5f;
+    }
+
+    [data-theme="dark"] .model-picker-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(34, 211, 238, 0.12);
+    }
+    [data-theme="dark"] .model-name,
+    [data-theme="dark"] .conv-header h1,
+    [data-theme="dark"] .energy-charts-title,
+    [data-theme="dark"] .list-item .title,
+    [data-theme="dark"] .model-card h4,
+    [data-theme="dark"] .model-active .value {
+      color: #e2e8f0;
+    }
+    [data-theme="dark"] .inspector-toggle,
+    [data-theme="dark"] .inspector-close,
+    [data-theme="dark"] .agent-rail,
+    [data-theme="dark"] .export-bar,
+    [data-theme="dark"] .agent-info-bar,
+    [data-theme="dark"] .graph-view,
+    [data-theme="dark"] .model-card,
+    [data-theme="dark"] .model-active,
+    [data-theme="dark"] .energy-chart-cap {
+      background: #111827;
+      color: #e2e8f0;
+    }
+    [data-theme="dark"] .agent-info-bar {
+      background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+    }
+    [data-theme="dark"] .agent-step:hover,
+    [data-theme="dark"] .agent-step.selected {
+      background: rgba(34, 211, 238, 0.08);
+      color: #67e8f9;
+    }
+    [data-theme="dark"] .prompt-btn.guided {
+      background: #422006;
+      color: #fcd34d;
+      border-color: #78350f;
+    }
+    [data-theme="dark"] .grounded-badge.ok { background: #064e3b; color: #6ee7b7; }
+    [data-theme="dark"] .grounded-badge.warn { background: #451a03; color: #fdba74; }
+    [data-theme="dark"] .turn.bot .bubble {
+      background: #111827;
+      border-color: #475569;
+      color: #e2e8f0;
+    }
+    [data-theme="dark"] .turn.user .bubble {
+      background: #1e3a5f;
+      border-color: #2563eb;
+      color: #e2e8f0;
+    }
+    [data-theme="dark"] .bubble h3 { color: #67e8f9; }
+    [data-theme="dark"] .composer textarea {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    [data-theme="dark"] .energy-chart-card {
+      background: #111827;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="dark"] .model-card code { background: #0f172a; border-color: #475569; color: #cbd5e1; }
+    [data-theme="dark"] .model-card.active { background: #1e293b; border-color: #22d3ee; }
+    [data-theme="dark"] .graph-bar select {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    [data-theme="dark"] .modal { background: rgba(0, 0, 0, 0.72); }
+    [data-theme="dark"] .modal-card { box-shadow: 0 8px 40px rgba(0, 0, 0, 0.55); }
+
+    .theme-toggle {
+      width: 40px; height: 40px; border-radius: 10px; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.22);
+      color: rgba(255, 255, 255, 0.9);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 17px; line-height: 1; transition: background 0.15s, border-color 0.15s, transform 0.15s;
+      flex-shrink: 0;
+    }
+    .theme-toggle:hover {
+      background: rgba(34, 211, 238, 0.15);
+      border-color: rgba(34, 211, 238, 0.45);
+      transform: translateY(-1px);
+    }
+    .theme-toggle .theme-icon-moon { display: none; }
+    [data-theme="dark"] .theme-toggle .theme-icon-sun { display: none; }
+    [data-theme="dark"] .theme-toggle .theme-icon-moon { display: inline; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+    .topbar {
+      height: var(--topbar-h);
+      background: linear-gradient(135deg, var(--navy-deep) 0%, var(--brand-dark) 55%, var(--navy-suit) 100%);
+      color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      border-bottom: 2px solid var(--gold-accent);
+      box-shadow: 0 2px 12px rgba(3, 45, 96, 0.18);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; height: 100%; flex: 1; }
+    .topbar-portrait {
+      width: var(--avatar-size); height: var(--avatar-size); border-radius: 50%; object-fit: cover;
+      border: 2px solid rgba(34,211,238,0.85);
+      box-shadow: 0 0 12px rgba(34,211,238,0.35), 0 2px 8px rgba(0,0,0,0.25);
+      flex-shrink: 0; background: #032D60;
+    }
+    .topbar-brand {
+      min-width: 0; flex: 1;
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 4px; padding: 6px 0 8px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; min-width: 0; }
+    .brand {
+      font-weight: 700; font-size: 15px; letter-spacing: -0.02em;
+      white-space: nowrap; line-height: 1.15; flex-shrink: 0;
+    }
+    .org-badge {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 4px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+      color: rgba(255,255,255,0.92);
+    }
+    .org-logos {
+      display: inline-flex; align-items: center;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      flex-shrink: 0;
+      height: var(--org-badge-h);
+      margin-left: 4px;
+    }
+    .org-part {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 0 12px 0 10px;
+      height: 100%;
+      flex-shrink: 0;
+    }
+    .org-part + .org-part {
+      border-left: 1px solid rgba(255,255,255,0.16);
+      padding-left: 12px;
+    }
+    .org-mark-wrap {
+      width: auto; height: calc(var(--org-badge-h) - 12px); border-radius: 8px;
+      background: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      padding: 5px 10px;
+      border: 1px solid rgba(255,255,255,0.85);
+      overflow: hidden;
+    }
+    .org-mark-wrap.umi-wrap,
+    .org-mark-wrap.um6p-wrap {
+      width: var(--org-mark-w);
+      min-width: var(--org-mark-w);
+      max-width: var(--org-mark-w);
+      height: var(--org-mark-h);
+      padding: 4px 8px;
+      background: #ffffff;
+      border-color: rgba(255,255,255,0.85);
+    }
+    .org-mark.umi,
+    .org-mark.um6p {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: center;
+      flex-shrink: 0;
+    }
+
+    .org-copy { display: flex; flex-direction: column; justify-content: center; gap: 2px; line-height: 1.1; flex-shrink: 0; }
+    .org-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      color: #ffffff; text-transform: uppercase;
+    }
+    .org-caption {
+      font-size: 9px; font-weight: 500; letter-spacing: 0.02em;
+      color: rgba(255,255,255,0.62); white-space: nowrap;
+    }
+    .brand-sub {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-weight: 500; font-size: 11px; line-height: 1.2;
+      color: rgba(255,255,255,0.75);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub::before {
+      content: '';
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--gold-accent);
+      box-shadow: 0 0 0 1px rgba(201,162,39,0.22);
+      flex-shrink: 0;
+    }
+    .brand-sub-tag, .brand-sub-year {
+      color: var(--gold-accent);
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; color: rgba(255,255,255,0.82);
+      padding: 8px 12px; border-radius: 20px;
+      background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.1);
+      max-height: var(--org-badge-h);
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #4BCA81;
+      box-shadow: 0 0 0 2px rgba(75,202,129,0.25);
+      flex-shrink: 0;
+    }
+    .status-dot.offline { background: #FE9339; box-shadow: 0 0 0 2px rgba(254,147,57,0.25); }
+
+    .model-picker-btn {
+      background: #fff; color: var(--brand-dark);
+      border: 2px solid var(--gold-accent);
+      border-radius: 10px; padding: 8px 12px 8px 10px; font-size: 12px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12), 0 0 0 1px rgba(201,162,39,0.15);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      max-width: 200px;
+      max-height: var(--org-badge-h);
+    }
+    .model-picker-btn:hover {
+      transform: translateY(-1px);
+      border-color: #E0BC3A;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.16), 0 0 0 3px rgba(201,162,39,0.22);
+    }
+    .model-picker-icon {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      color: #fff; font-size: 9px; font-weight: 700; letter-spacing: 0.04em;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(201,162,39,0.35);
+      overflow: hidden;
+    }
+    .model-picker-icon img {
+      width: 18px; height: 18px; object-fit: contain; display: block;
+    }
+    .model-picker-icon.ollama { background: #1a1a1a; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+    .model-picker-icon.nvidia { background: #76B900; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
+    .provider-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted);
+    }
+    .provider-badge img {
+      width: 14px; height: 14px; object-fit: contain; border-radius: 3px;
+    }
+    .provider-badge.local { color: #1a1a1a; }
+    .provider-badge.cloud { color: #2E6B00; }
+    .model-card .provider-row {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+    }
+    .model-active .provider-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .model-active .provider-logo {
+      width: 28px; height: 28px; border-radius: 8px; object-fit: contain;
+      background: #fff; border: 1px solid var(--border); padding: 4px;
+    }
+    .model-active .provider-logo.ollama { background: #1a1a1a; border-color: #333; }
+    .model-active .provider-logo.nvidia { background: #76B900; border-color: #5a9000; }
+    .model-picker-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.2; }
+    .model-provider {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--muted);
+    }
+    .model-name {
+      font-size: 12px; font-weight: 600; color: var(--brand-dark);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px;
+    }
+    .model-picker-btn .chev { color: var(--gold-accent); font-size: 11px; opacity: 0.95; flex-shrink: 0; }
+
+    .shell {
+      padding-top: var(--topbar-h); display: grid; grid-template-columns: 1fr 400px; min-height: 100vh;
+      transition: grid-template-columns 0.25s ease;
+    }
+    .shell.inspector-collapsed { grid-template-columns: 1fr; }
+    .shell.inspector-collapsed .conversation { border-right: none; }
+    .shell.inspector-collapsed .inspector { display: none; }
+
+    .conversation { display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border); min-width: 0; }
+    .conv-header { padding: 20px 28px; border-bottom: 1px solid var(--border); }
+    .conv-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .conv-header h1 { font-size: 20px; font-weight: 600; color: var(--brand-dark); margin-bottom: 4px; }
+    .conv-header p { font-size: 13px; color: var(--muted); }
+
+    .inspector-toggle {
+      display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #FAFBFC; color: var(--brand-dark); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      font-family: inherit;
+    }
+    .inspector-toggle:hover {
+      border-color: var(--brand); background: var(--brand-light);
+      box-shadow: 0 2px 8px rgba(1,118,211,0.1);
+    }
+    .inspector-toggle .toggle-icon {
+      width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
+      color: var(--brand); font-size: 14px; line-height: 1;
+    }
+    .inspector-reopen {
+      position: fixed; right: 22px; bottom: 26px; z-index: 80;
+      display: none; align-items: center; gap: 8px;
+      padding: 11px 16px; border-radius: 24px; border: none;
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(3,45,96,0.28);
+      font-family: inherit;
+    }
+    .inspector-reopen:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(3,45,96,0.34); }
+    .shell.inspector-collapsed .inspector-reopen { display: inline-flex; }
+
+    .inspector { background: var(--surface); display: flex; flex-direction: column; min-width: 0; }
+    .inspector-head { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); }
+    .inspector-close {
+      width: 44px; flex-shrink: 0; border: none; border-left: 1px solid var(--border);
+      background: #FAFBFC; color: var(--muted); font-size: 20px; line-height: 1;
+      cursor: pointer; transition: color 0.15s, background 0.15s;
+    }
+    .inspector-close:hover { color: var(--brand-dark); background: var(--brand-light); }
+    .inspector-backdrop {
+      display: none; position: fixed; top: var(--topbar-h); left: 0; right: 0; bottom: 0;
+      background: rgba(3,45,96,0.32); z-index: 94; border: none; padding: 0; cursor: pointer;
+    }
+
+    .agent-rail { display: flex; gap: 0; padding: 0 28px; border-bottom: 1px solid var(--border); background: #FAFBFC; overflow-x: auto; }
+    .agent-step {
+      flex: 1; min-width: 100px; padding: 12px 8px; text-align: center; font-size: 11px;
+      color: var(--muted); border-bottom: 2px solid transparent; transition: all 0.2s;
+      background: none; border-top: none; border-left: none; border-right: none;
+      cursor: pointer; font-family: inherit;
+    }
+    .agent-step:hover { color: var(--brand-dark); background: rgba(1,118,211,0.04); }
+    .agent-step .label { display: block; font-weight: 600; margin-top: 4px; }
+    .agent-step .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); margin: 0 auto; transition: background 0.2s; }
+    .agent-step.active { color: var(--brand); border-bottom-color: var(--brand); background: rgba(1,118,211,0.06); }
+    .agent-step.active .dot { background: var(--brand); }
+    .agent-step.done .dot { background: var(--success); }
+    .agent-step.selected { color: var(--brand-dark); border-bottom-color: var(--gold-accent); background: var(--brand-light); }
+    .agent-info-bar {
+      padding: 10px 28px 12px; border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #FAFBFC 0%, #fff 100%);
+      font-size: 12px; color: var(--muted); line-height: 1.45;
+    }
+    .agent-info-bar strong { color: var(--brand-dark); font-weight: 600; }
+    .agent-info-bar .agent-objective { color: var(--brand); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .prompts { padding: 10px 28px 14px; border-bottom: 1px solid var(--border); }
+    .prompts-label {
+      display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px;
+    }
+    .prompts-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .prompts-row:last-child { margin-bottom: 0; }
+    .prompt-btn.guided { background: #FFF8E6; color: #8C6B00; border: 1px solid #F5E6B8; }
+    .prompt-btn.guided:hover { border-color: var(--gold-accent); color: var(--brand-dark); }
+
+    .export-bar {
+      display: flex; gap: 8px; padding: 0 28px 12px; border-bottom: 1px solid var(--border);
+      background: #FAFBFC; flex-wrap: wrap;
+    }
+    .grounded-badge {
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px;
+      border-radius: 10px; margin-left: 6px; vertical-align: middle;
+    }
+    .grounded-badge.ok { background: #E8F5EC; color: var(--success); }
+    .grounded-badge.warn { background: #FFF4E5; color: #B65C00; }
+    .prompt-btn {
+      padding: 8px 14px; font-size: 12px; font-weight: 500; color: var(--brand);
+      background: var(--brand-light); border: 1px solid transparent; border-radius: 20px; cursor: pointer;
+    }
+    .prompt-btn:hover { border-color: var(--brand); }
+
+    .thread { flex: 1; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+    .turn { display: flex; gap: 12px; max-width: 100%; }
+    .turn.user { flex-direction: row-reverse; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600;
+    }
+    .avatar.bot.advisor-avatar {
+      position: relative; width: 42px; height: 42px;
+      background: transparent; padding: 0; overflow: visible;
+      border: none; box-shadow: none;
+    }
+    .avatar.bot.advisor-avatar .avatar-photo {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+      border: 2px solid rgba(255,255,255,0.95); background: #032D60;
+      box-shadow: 0 0 0 2px #22d3ee, 0 0 14px rgba(34,211,238,0.35), 0 3px 10px rgba(3,45,96,0.28);
+    }
+    .avatar.bot.advisor-avatar .avatar-status {
+      position: absolute; bottom: 1px; right: 1px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #4BCA81; border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .avatar.bot.advisor-avatar.is-offline .avatar-status { background: #FE9339; }
+    .avatar.bot.advisor-avatar.fallback .avatar-photo { display: none; }
+    .avatar.bot.advisor-avatar.fallback {
+      background: linear-gradient(145deg, #005293, #060810);
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #22d3ee, 0 0 12px rgba(34,211,238,0.3);
+    }
+    .avatar.bot.advisor-avatar.fallback .avatar-fallback-icon {
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 100%; color: #fff;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    }
+    .avatar.bot.advisor-avatar.fallback .avatar-fallback-icon svg {
+      display: none;
+    }
+    .avatar.bot.advisor-avatar .avatar-fallback-icon { display: none; }
+    .avatar.user {
+      background: linear-gradient(145deg, var(--brand-dark), var(--navy-suit));
+      color: #fff; border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(3,45,96,0.18);
+    }
+    .bubble { max-width: 78%; padding: 14px 18px; border-radius: 8px; font-size: 14px; }
+    .turn.user .bubble { background: var(--user-bubble); border: 1px solid #C9DBF7; }
+    .turn.bot .bubble { background: var(--bg); border: 1px solid var(--border); }
+    .bubble h3 { font-size: 13px; font-weight: 600; color: var(--brand-dark); margin: 12px 0 6px; }
+    .bubble h3:first-child { margin-top: 0; }
+    .meta-line { font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .typing { color: var(--muted); font-style: italic; }
+
+    .composer { padding: 16px 28px 24px; border-top: 1px solid var(--border); background: var(--surface); }
+    .composer-box { display: flex; gap: 10px; align-items: flex-end; }
+    .composer textarea {
+      flex: 1; resize: none; min-height: 44px; max-height: 120px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 14px;
+    }
+    .composer textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+    .btn-primary {
+      background: var(--brand); color: #fff; border: none; border-radius: 8px;
+      padding: 12px 20px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface); color: var(--brand); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 12px; font-size: 12px; cursor: pointer;
+    }
+
+
+    .inspector-tabs { display: flex; flex: 1; min-width: 0; }
+    .itab {
+      flex: 1; padding: 14px; font-size: 12px; font-weight: 500; color: var(--muted);
+      background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .itab.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .ipanel { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+    .ipanel.active { display: flex; }
+
+    .graph-bar { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; }
+    .graph-bar select { flex: 1; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+    .graph-view { flex: 1; overflow: auto; padding: 16px; background: #FAFBFC; }
+    .graph-view svg { max-width: 100%; }
+
+    .energy-charts { margin-top: 14px; display: grid; gap: 12px; }
+    .energy-charts-title {
+      font-size: 12px; font-weight: 700; color: var(--brand-dark);
+      letter-spacing: 0.04em; text-transform: uppercase;
+      border-left: 3px solid var(--gold-accent); padding-left: 8px;
+    }
+    .energy-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .energy-chart-card {
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      background: #fff; box-shadow: 0 1px 4px rgba(3,45,96,0.06);
+    }
+    .energy-chart-card img { width: 100%; display: block; }
+    .energy-chart-cap {
+      font-size: 11px; color: var(--muted); padding: 6px 10px;
+      border-top: 1px solid var(--border); background: #FAFBFC;
+    }
+    .brand-banner {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy-deep), var(--brand-dark));
+      color: #fff; font-size: 11px; line-height: 1.5;
+    }
+    .brand-banner strong { color: var(--gold-accent); }
+    .poster-preview {
+      margin-top: 12px; border-radius: 12px; overflow: hidden;
+      border: 2px solid var(--gold-accent); box-shadow: 0 4px 16px rgba(3,45,96,0.12);
+    }
+    .poster-preview img { width: 100%; display: block; }
+    .poster-dl {
+      display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600;
+      color: var(--brand); text-decoration: none;
+    }
+    .poster-dl:hover { text-decoration: underline; }
+
+    .list-panel { overflow-y: auto; padding: 16px; flex: 1; }
+    .list-item { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .list-item .title { font-weight: 600; color: var(--brand-dark); margin-bottom: 4px; }
+    .list-item .body { color: var(--muted); line-height: 1.4; }
+    .list-item.agent .title { color: var(--brand); font-family: ui-monospace, monospace; font-size: 11px; }
+
+    .model-panel { overflow-y: auto; padding: 16px; flex: 1; }
+    .model-card {
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+      margin-bottom: 10px; background: #FAFBFC;
+    }
+    .model-card.active { border-color: var(--brand); background: var(--brand-light); }
+    .model-card h4 { font-size: 12px; font-weight: 600; color: var(--brand-dark); margin-bottom: 6px; }
+    .model-card p { font-size: 11px; color: var(--muted); line-height: 1.45; margin-bottom: 6px; }
+    .model-card code { font-size: 10px; background: #fff; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+    .model-active { padding: 12px 14px; border-bottom: 1px solid var(--border); background: #FAFBFC; }
+    .model-active .row { font-size: 12px; margin-bottom: 4px; }
+    .model-active .label { color: var(--muted); }
+    .model-active .value { font-weight: 600; color: var(--brand-dark); }
+    .model-link { font-size: 11px; color: var(--brand); text-decoration: none; }
+    .model-link:hover { text-decoration: underline; }
+    .status-dot.offline { background: #FE9339; box-shadow: 0 0 0 2px rgba(254,147,57,0.25); }
+
+    .model-card { cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; position: relative; }
+    .model-card:hover { border-color: var(--brand); box-shadow: 0 2px 8px rgba(1,118,211,0.12); }
+    .model-card.unavailable { opacity: 0.72; cursor: pointer; }
+    .model-card.unavailable:hover { border-color: #FE9339; }
+    .model-card.active { cursor: default; }
+    .model-card .unavail-hint {
+      font-size: 10px; color: #BA0517; margin-top: 4px; line-height: 1.35;
+    }
+    .model-picker-hint {
+      font-size: 12px; color: var(--muted); margin-bottom: 12px; padding: 10px 12px;
+      background: var(--brand-light); border-radius: 8px; border: 1px solid var(--border);
+    }
+    .model-toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #032D60; color: #fff; padding: 10px 16px; border-radius: 8px;
+      font-size: 12px; z-index: 300; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      max-width: min(92vw, 480px); text-align: center; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .model-toast.show { opacity: 1; pointer-events: auto; }
+    .model-card .badge {
+      display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px;
+      border-radius: 10px; background: var(--brand-light); color: var(--brand); margin-left: 6px;
+    }
+    .model-card .select-btn {
+      margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--brand);
+      background: none; border: none; padding: 0; cursor: pointer;
+    }
+    .model-card.active .select-btn { color: var(--success); }
+
+    .model-modal-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;
+    }
+    .model-modal-grid .model-card { margin-bottom: 0; }
+
+    .modal { position: fixed; inset: 0; background: rgba(3,45,96,0.6); z-index: 200; display: none; align-items: center; justify-content: center; padding: 32px; }
+    .modal.open { display: flex; }
+    .modal-card { background: var(--surface); border-radius: 12px; width: min(95vw, 1100px); max-height: 90vh; overflow: auto; padding: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+
+    @media (max-width: 1200px) {
+      :root {
+        --org-mark-w: 88px;
+        --org-mark-h: 30px;
+      }
+      .org-caption { display: none; }
+      .org-part { gap: 6px; padding: 0 8px 0 6px; }
+      .status-chip { font-size: 10px; padding: 7px 10px; }
+      .model-picker-btn { max-width: 170px; }
+      .model-name { max-width: 100px; }
+    }
+
+    @media (max-width: 960px) {
+      :root {
+        --topbar-h: 64px;
+        --avatar-size: 38px;
+        --org-badge-h: 38px;
+        --org-mark-w: 76px;
+        --org-mark-h: 26px;
+      }
+      .shell { grid-template-columns: 1fr; }
+      .shell.inspector-collapsed .inspector { display: none; }
+      .shell:not(.inspector-collapsed) .inspector {
+        display: flex; position: fixed; top: var(--topbar-h); right: 0; bottom: 0;
+        width: min(92vw, 380px); z-index: 95;
+        box-shadow: -8px 0 32px rgba(3,45,96,0.18);
+      }
+      .shell:not(.inspector-collapsed) .inspector-backdrop { display: block; }
+      .inspector { display: none; }
+      .status-chip { display: none; }
+      .brand-sub { display: none; }
+      .org-label { font-size: 8px; }
+      .topbar { padding: 0 16px; }
+      .brand { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <img class="topbar-portrait" src="/static/assets/aida-avatar.png?v=2" alt="AIDA">
+      <div class="topbar-brand">
+        <div class="brand-row">
+          <span class="brand">AIDA</span>
+          <span class="brand-sub">AI Data Advisor · CAMPUS Ω</span>
+          <div class="org-logos" aria-label="Partenaires academiques UMI et UM6P">
+            <div class="org-part" title="Universite Moulay Ismail — FSDM">
+              <span class="org-mark-wrap umi-wrap">
+                <img class="org-mark umi" src="/static/assets/umi-wordmark.png?v=2" alt="Logo UMI">
+              </span>
+              <span class="org-copy">
+                <span class="org-label">UMI</span>
+                <span class="org-caption">FSDM · Meknès</span>
+              </span>
+            </div>
+            <div class="org-part" title="Mohammed VI Polytechnic University">
+              <span class="org-mark-wrap um6p-wrap">
+                <img class="org-mark um6p" src="/static/assets/um6p-mark.svg?v=2" alt="Logo UM6P"
+                  onerror="this.onerror=null;this.src='/static/assets/um6p-logo-hd.png?v=1'">
+              </span>
+              <span class="org-copy">
+                <span class="org-label">UM6P</span>
+                <span class="org-caption">Benguerir</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="brand-sub">
+          Smart Campus Energy <span class="brand-sub-tag">PFE</span> · <span class="brand-sub-year">2025–2026</span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="theme-toggle" id="themeToggle" type="button" title="Mode clair / sombre" aria-label="Changer le theme">
+        <span class="theme-icon theme-icon-sun" aria-hidden="true">&#9728;</span>
+        <span class="theme-icon theme-icon-moon" aria-hidden="true">&#9790;</span>
+      </button>
+      <div class="status-chip">
+        <span class="status-dot" id="dot"></span>
+        <span id="statusLine">Initialisation...</span>
+      </div>
+      <button class="model-picker-btn" id="openModelPicker" type="button" title="Changer de modele LLM">
+        <span class="model-picker-icon" id="modelPickerIcon">LLM</span>
+        <span class="model-picker-text">
+          <span class="model-provider" id="modelProviderLabel">Provider</span>
+          <span class="model-name" id="modelPickerLabel">Modele</span>
+        </span>
+        <span class="chev">&#9662;</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell" id="appShell">
+    <section class="conversation">
+      <div class="conv-header">
+        <div class="conv-header-top">
+          <div>
+            <h1>Assistant d'analyse projet</h1>
+            <p>RAG multi-agent avec graphe de connaissances et verification des sources documentaires.</p>
+          </div>
+          <button class="inspector-toggle" id="toggleInspector" type="button" aria-expanded="true" title="Afficher ou masquer le panneau lateral">
+            <span class="toggle-icon" id="toggleInspectorIcon">&#9776;</span>
+            <span class="toggle-label" id="toggleInspectorLabel">Masquer panneau</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="agent-rail" id="agentRail">
+        <button type="button" class="agent-step" data-agent="0" data-agent-id="orchestrator" title="Classifie le type de question">
+          <span class="dot"></span><span class="label">Orchestrator</span>
+        </button>
+        <button type="button" class="agent-step" data-agent="1" data-agent-id="memory" title="Retrieval documentaire RAG">
+          <span class="dot"></span><span class="label">Memory</span>
+        </button>
+        <button type="button" class="agent-step" data-agent="2" data-agent-id="graph" title="Expansion graphe de connaissances">
+          <span class="dot"></span><span class="label">Graph</span>
+        </button>
+        <button type="button" class="agent-step" data-agent="3" data-agent-id="planner" title="Synthese LLM specialisee">
+          <span class="dot"></span><span class="label">Planner</span>
+        </button>
+        <button type="button" class="agent-step" data-agent="4" data-agent-id="critic" title="Verification des sources">
+          <span class="dot"></span><span class="label">Critic</span>
+        </button>
+      </div>
+      <div class="agent-info-bar" id="agentInfoBar">
+        <span class="agent-objective">Pipeline multi-agent</span> —
+        Cliquez sur un agent pour voir son role. Pendant une reponse, la barre affiche la progression en direct.
+      </div>
+
+      <div class="export-bar">
+        <button class="btn-secondary" id="exportPdfBtn" type="button">Export PDF professionnel</button>
+        <button class="btn-secondary" id="exportPosterBtn" type="button">Export affiche haute definition</button>
+        <button class="btn-secondary" id="exportPngBtn" type="button">Export diagramme systeme</button>
+      </div>
+
+      <div class="thread" id="thread"></div>
+
+      <div class="composer">
+        <div class="composer-box">
+          <textarea id="input" placeholder="Saisissez votre question sur l'architecture, l'analyse ML ou l'optimisation energetique du campus..." rows="1"></textarea>
+          <button class="btn-primary" id="sendBtn">Envoyer</button>
+        </div>
+      </div>
+    </section>
+
+    <button class="inspector-backdrop" id="inspectorBackdrop" type="button" aria-label="Fermer le panneau lateral"></button>
+
+    <aside class="inspector" id="inspectorPanel">
+      <div class="inspector-head">
+        <div class="inspector-tabs">
+          <button class="itab active" data-tab="graph">Diagramme</button>
+          <button class="itab" data-tab="trace">Execution</button>
+          <button class="itab" data-tab="sources">Sources</button>
+          <button class="itab" data-tab="model">Modele</button>
+        </div>
+        <button class="inspector-close" id="closeInspector" type="button" title="Fermer le panneau" aria-label="Fermer le panneau">&times;</button>
+      </div>
+
+      <div class="ipanel active" id="panel-graph">
+        <div class="graph-bar">
+          <select id="diagramSelect"></select>
+          <button class="btn-secondary" id="fullscreenBtn">Plein ecran</button>
+        </div>
+        <div class="graph-view" id="graphView">Chargement...</div>
+      </div>
+
+      <div class="ipanel" id="panel-trace">
+        <div class="list-panel" id="traceList"></div>
+      </div>
+
+      <div class="ipanel" id="panel-sources">
+        <div class="list-panel" id="sourcesList"></div>
+      </div>
+
+      <div class="ipanel" id="panel-model">
+        <div class="model-active" id="modelActive">
+          <div class="provider-row" id="modelActiveProviderRow"></div>
+          <div class="row"><span class="label">Provider : </span><span class="value" id="llmProvider">-</span></div>
+          <div class="row"><span class="label">Modele : </span><span class="value" id="llmModel">-</span></div>
+          <div class="row"><span class="label">Statut : </span><span class="value" id="llmStatus">-</span></div>
+          <a class="model-link" href="https://ollama.com/download" target="_blank" rel="noopener" id="ollamaLink">Ollama (local)</a>
+          &nbsp;·&nbsp;
+          <a class="model-link" href="https://build.nvidia.com/" target="_blank" rel="noopener" id="nvidiaLink">NVIDIA NIM</a>
+        </div>
+        <div class="model-panel" id="modelPresets"></div>
+      </div>
+    </aside>
+  </div>
+
+  <button class="inspector-reopen" id="reopenInspector" type="button" title="Ouvrir diagramme, sources et execution">
+    <span>&#9783;</span> Panneau lateral
+  </button>
+
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+        <strong>Diagramme systeme</strong>
+        <button class="btn-secondary" id="closeModal">Fermer</button>
+      </div>
+      <div id="modalGraph"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modelModal">
+    <div class="modal-card" style="width:min(95vw,900px)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <strong style="font-size:16px;color:var(--brand-dark)">Choisir un modele LLM</strong>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px">Selection instantanee — sans redemarrer l'API.</p>
+        </div>
+        <button class="btn-secondary" id="closeModelModal">Fermer</button>
+      </div>
+      <div class="model-picker-hint" id="modelPickerHint" hidden></div>
+      <div class="model-modal-grid" id="modelModalGrid"></div>
+    </div>
+  </div>
+
+  <div class="model-toast" id="modelToast" role="status" aria-live="polite"></div>
+
+  <script>
+    function isDarkTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark";
+    }
+
+    function applyMermaidTheme() {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDarkTheme() ? "dark" : "base",
+        securityLevel: "loose",
+      });
+    }
+
+    function setTheme(mode) {
+      var dark = mode === "dark";
+      if (dark) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+      }
+      localStorage.setItem("aida-theme", dark ? "dark" : "light");
+      applyMermaidTheme();
+      if (currentMermaid) {
+        var host = document.getElementById("modalGraph");
+        if (host) {
+          host.removeAttribute("data-processed");
+          mermaid.run({ nodes: [host] }).catch(function () {});
+        }
+      }
+    }
+
+    function toggleTheme() {
+      setTheme(isDarkTheme() ? "light" : "dark");
+    }
+
+    applyMermaidTheme();
+    document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+
+    const SESSION = 'sess-' + Math.random().toString(36).slice(2, 11);
+    const AGENTS = ['Orchestrator', 'Memory Manager', 'Graph Navigator', 'Planner', 'Critic'];
+    const AGENT_INFO = {
+      orchestrator: {
+        label: 'Orchestrator',
+        objective: 'Classer la question',
+        detail: 'Detecte le type de tache : architecture systeme, analyse ML, description projet, ou exploration graphe.',
+        match: /Orchestrator/i,
+      },
+      memory: {
+        label: 'Memory Manager',
+        objective: 'Retrouver les preuves',
+        detail: 'RAG hybride : recherche dans README, DESCRIPTION_PROJET, metriques ML et documents indexes.',
+        match: /Memory/i,
+      },
+      graph: {
+        label: 'Graph Navigator',
+        objective: 'Explorer le graphe',
+        detail: 'Etend le sous-graphe (28 entites) : stacks, pipelines, modeles, livrables, relations PART_OF/USES.',
+        match: /Graph/i,
+      },
+      planner: {
+        label: 'Planner',
+        objective: 'Synthetiser la reponse',
+        detail: 'Appelle le LLM actif avec un prompt specialise selon le type de tache detecte.',
+        match: /Planner/i,
+      },
+      critic: {
+        label: 'Critic',
+        objective: 'Verifier l\'ancrage',
+        detail: 'Controle que la reponse cite les sources ; boucle revise si necessaire (max 2 iterations).',
+        match: /Critic/i,
+      },
+    };
+    let busy = false, currentMermaid = '', modelCatalog = null, switchingModel = false, lastTraceData = null;
+    let lastExportData = null, lastUserQuestion = '';
+
+    function modelShortName(model) {
+      return (model || '').split('/').pop() || 'N/A';
+    }
+
+    function providerBrand(provider) {
+      const p = (provider || '').toLowerCase();
+      if (p === 'ollama') {
+        return {
+          label: 'Local · Ollama',
+          short: 'Ollama',
+          logo: '/static/assets/ollama.svg',
+          cls: 'ollama local',
+        };
+      }
+      if (p === 'nvidia') {
+        return {
+          label: 'Cloud · NVIDIA NIM',
+          short: 'NVIDIA',
+          logo: '/static/assets/nvidia.svg',
+          cls: 'nvidia cloud',
+        };
+      }
+      return {
+        label: provider || 'LLM',
+        short: provider || 'LLM',
+        logo: '',
+        cls: '',
+      };
+    }
+
+    function providerIconHtml(provider, sizeClass) {
+      const brand = providerBrand(provider);
+      if (!brand.logo) return 'LLM';
+      const cls = 'model-picker-icon' + (sizeClass ? ' ' + sizeClass : '') + (brand.cls ? ' ' + brand.cls.split(' ')[0] : '');
+      return '<img src="' + brand.logo + '" alt="' + brand.short + '">';
+    }
+
+    function providerBadgeHtml(provider) {
+      const brand = providerBrand(provider);
+      if (!brand.logo) return brand.label;
+      return '<span class="provider-badge ' + brand.cls + '"><img src="' + brand.logo + '" alt="">' + brand.label + '</span>';
+    }
+
+    function updateProviderUI(provider) {
+      const brand = providerBrand(provider);
+      const iconEl = document.getElementById('modelPickerIcon');
+      iconEl.className = 'model-picker-icon' + (brand.cls ? ' ' + brand.cls.split(' ')[0] : '');
+      iconEl.innerHTML = brand.logo
+        ? '<img src="' + brand.logo + '" alt="' + brand.short + '">'
+        : 'LLM';
+      document.getElementById('modelProviderLabel').innerHTML = providerBadgeHtml(provider);
+      document.getElementById('modelActiveProviderRow').innerHTML = brand.logo
+        ? '<img class="provider-logo ' + (brand.cls ? brand.cls.split(' ')[0] : '') + '" src="' + brand.logo + '" alt="' + brand.short + '">' +
+          '<span class="provider-badge ' + brand.cls + '">' + brand.label + '</span>'
+        : '';
+    }
+
+    function renderModelCard(m, clickable) {
+      const cls = 'model-card' + (m.active ? ' active' : '') + (m.available ? '' : ' unavailable');
+      const badge = m.badge ? '<span class="badge">' + m.badge + '</span>' : '';
+      const providerRow = '<div class="provider-row">' + providerBadgeHtml(m.provider) + '</div>';
+      const btn = m.active
+        ? '<span class="select-btn">Actif</span>'
+        : (m.available ? '<span class="select-btn">Selectionner</span>' : '<span class="select-btn">Configurer cle API</span>');
+      const unavailHint = !m.available
+        ? '<p class="unavail-hint">' + unavailableReason(m) + '</p>'
+        : '';
+      const click = clickable ? ' data-preset="' + m.id + '" data-available="' + (m.available ? 'true' : 'false') + '" data-active="' + (m.active ? 'true' : 'false') + '"' : '';
+      const title = !m.available ? ' title="' + unavailableReason(m).replace(/"/g, '&quot;') + '"' : '';
+      return '<div class="' + cls + '"' + click + title + '>' +
+        providerRow +
+        '<h4>' + m.title + badge + '</h4>' +
+        '<p><code>' + m.provider + ' / ' + m.model + '</code></p>' +
+        '<p>' + m.description + '</p>' + unavailHint + btn + '</div>';
+    }
+
+    function unavailableReason(m) {
+      const p = (m.provider || '').toLowerCase();
+      if (p === 'nvidia') return 'Ajoutez NVIDIA_API_KEY=nvapi-... dans apps/brain/.env puis redemarrez Brain.';
+      if (p === 'openai') return 'Ajoutez OPENAI_API_KEY dans apps/brain/.env puis redemarrez Brain.';
+      if (p === 'openrouter') return 'Ajoutez OPENROUTER_API_KEY dans apps/brain/.env puis redemarrez Brain.';
+      if (p === 'ollama') return 'Lancez ollama serve et verifiez qu\'un modele est installe (ollama pull llama3.2).';
+      return 'Cle API manquante pour ce fournisseur.';
+    }
+
+    let modelToastTimer = null;
+    function showModelToast(msg) {
+      const el = document.getElementById('modelToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(modelToastTimer);
+      modelToastTimer = setTimeout(function () { el.classList.remove('show'); }, 4200);
+    }
+
+    function handleModelCardClick(presetId, available, active) {
+      if (active) {
+        showModelToast('Ce modele est deja actif.');
+        return;
+      }
+      if (!available) {
+        const catalog = modelCatalog || {};
+        const m = (catalog.models || []).find(function (x) { return x.id === presetId; });
+        showModelToast(m ? unavailableReason(m) : 'Cle API manquante pour ce modele.');
+        return;
+      }
+      selectModel(presetId);
+    }
+
+    async function fetchModels() {
+      const res = await fetch('/models');
+      modelCatalog = await res.json();
+      return modelCatalog;
+    }
+
+    function updateModelUI(data) {
+      const provider = data.llm_provider || '';
+      const model = data.llm_model || '';
+      const configured = data.llm_configured;
+      const activeId = data.active_id || data.active_preset_id || '';
+
+      document.getElementById('llmProvider').textContent = providerBrand(provider).label;
+      document.getElementById('llmModel').textContent = model;
+      document.getElementById('llmStatus').textContent = configured ? 'Pret' : 'Hors-ligne (cle manquante)';
+      document.getElementById('dot').classList.toggle('offline', !configured);
+      document.querySelectorAll('.advisor-avatar').forEach(el => {
+        el.classList.toggle('is-offline', !configured);
+      });
+      updateProviderUI(provider);
+      document.getElementById('modelPickerLabel').textContent = modelShortName(model);
+      const docs = data.knowledge_chunks != null ? data.knowledge_chunks + ' documents' : '';
+      const ents = data.graph_entities != null ? data.graph_entities + ' entites' : '';
+      document.getElementById('statusLine').textContent =
+        [configured ? 'Service actif' : 'LLM hors-ligne', docs, ents].filter(Boolean).join(' · ');
+
+      const models = data.models || [];
+      const availableCount = models.filter(function (m) { return m.available; }).length;
+      const hint = document.getElementById('modelPickerHint');
+      if (hint) {
+        if (availableCount === 0) {
+          hint.hidden = false;
+          hint.textContent = 'Aucun modele LLM disponible. Lancez Ollama (ollama serve) ou configurez une cle API cloud dans apps/brain/.env.';
+        } else if (availableCount === 1) {
+          hint.hidden = false;
+          hint.textContent = 'Un seul modele disponible localement (Ollama). Nemotron est grise sans NVIDIA_API_KEY — cliquez pour voir comment l\'activer.';
+        } else {
+          hint.hidden = true;
+          hint.textContent = '';
+        }
+      }
+
+      document.getElementById('modelPresets').innerHTML = models.map(m => renderModelCard(m, true)).join('') ||
+        '<p style="font-size:12px;color:var(--muted)">Chargement...</p>';
+      document.getElementById('modelModalGrid').innerHTML = models.map(m => renderModelCard(m, true)).join('');
+
+      bindModelSelectors();
+    }
+
+    function bindModelSelectors() {
+      document.querySelectorAll('[data-preset]').forEach(function (el) {
+        el.onclick = function (e) {
+          e.stopPropagation();
+          handleModelCardClick(el.dataset.preset, el.dataset.available === 'true', el.dataset.active === 'true');
+        };
+      });
+    }
+
+    async function selectModel(presetId) {
+      if (switchingModel || !presetId) return;
+      switchingModel = true;
+      try {
+        const res = await fetch('/models/select', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ preset_id: presetId }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          const msg = typeof err.detail === 'string' ? err.detail : 'Impossible de changer de modele.';
+          showModelToast(msg);
+          return;
+        }
+        const data = await res.json();
+        const catalog = await fetchModels();
+        catalog.active_id = data.active_id;
+        catalog.llm_provider = data.llm_provider;
+        catalog.llm_model = data.llm_model;
+        catalog.llm_configured = data.llm_configured;
+        updateModelUI(catalog);
+        document.getElementById('modelModal').classList.remove('open');
+        addTurn('bot', 'Modele actif : ' + providerBadgeHtml(data.llm_provider) + ' · <strong>' + modelShortName(data.llm_model) + '</strong>.',
+          'Changement de modele');
+      } catch (e) {
+        showModelToast('Erreur lors du changement de modele.');
+      } finally {
+        switchingModel = false;
+      }
+    }
+
+    async function showModelConfig() {
+      const catalog = await fetchModels();
+      const h = await fetch('/health').then(r => r.json());
+      catalog.knowledge_chunks = h.knowledge_chunks;
+      catalog.graph_entities = h.graph_entities;
+      updateModelUI(catalog);
+    }
+
+    document.querySelectorAll('.itab').forEach(t => {
+      t.onclick = () => {
+        document.querySelectorAll('.itab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.ipanel').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+      };
+    });
+
+    function setAgentProgress(step) {
+      document.querySelectorAll('.agent-step').forEach((el, i) => {
+        el.classList.remove('active', 'done');
+        if (i < step) el.classList.add('done');
+        else if (i === step) el.classList.add('active');
+      });
+    }
+
+    function selectAgent(agentId) {
+      const info = AGENT_INFO[agentId];
+      if (!info) return;
+      document.querySelectorAll('.agent-step').forEach(el => {
+        el.classList.toggle('selected', el.dataset.agentId === agentId);
+      });
+      document.getElementById('agentInfoBar').innerHTML =
+        '<span class="agent-objective">' + info.objective + '</span> — <strong>' + info.label + '</strong> : ' + info.detail;
+      if (lastTraceData) {
+        showTrace(lastTraceData, info.match);
+        document.querySelector('[data-tab="trace"]').click();
+      }
+    }
+
+    document.querySelectorAll('.agent-step').forEach(btn => {
+      btn.addEventListener('click', () => selectAgent(btn.dataset.agentId));
+    });
+
+    async function renderMermaid(el, code) {
+      if (!code) { el.textContent = 'Aucun diagramme disponible.'; return; }
+      try {
+        const id = 'g' + Date.now();
+        const { svg } = await mermaid.render(id, code);
+        el.innerHTML = svg;
+      } catch (e) {
+        el.innerHTML = '<pre style="font-size:11px;overflow:auto">' + code + '</pre>';
+      }
+    }
+
+    const PORTRAIT = '/static/assets/aida-avatar.png?v=2';
+    const ADVISOR_SVG = 'AIDA';
+
+    function botAvatarMarkup(offline) {
+      const cls = 'avatar bot advisor-avatar' + (offline ? ' is-offline' : '');
+      return '<div class="' + cls + '" title="AIDA — AI Data Advisor">' +
+        '<img class="avatar-photo" src="' + PORTRAIT + '" alt="" onerror="this.closest(\'.advisor-avatar\').classList.add(\'fallback\')">' +
+        '<span class="avatar-fallback-icon">' + ADVISOR_SVG + '</span>' +
+        '<span class="avatar-status"></span></div>';
+    }
+
+    function refreshBotAvatars(offline) {
+      document.querySelectorAll('.turn.bot .avatar').forEach(el => {
+        el.outerHTML = botAvatarMarkup(offline);
+      });
+    }
+
+    function addTurn(role, html, meta) {
+      const thread = document.getElementById('thread');
+      const div = document.createElement('div');
+      div.className = 'turn ' + role;
+      const offline = document.getElementById('dot')?.classList.contains('offline');
+      const avatar = role === 'user'
+        ? '<div class="avatar user" title="Vous">U</div>'
+        : botAvatarMarkup(offline);
+      div.innerHTML = avatar +
+        '<div class="bubble">' + html + (meta ? '<div class="meta-line">' + meta + '</div>' : '') + '</div>';
+      thread.appendChild(div);
+      thread.scrollTop = thread.scrollHeight;
+      return div.querySelector('.bubble');
+    }
+
+    function formatText(t) {
+      return t
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+        .replace(/^## (.+)$/gm, '<h3>$1</h3>')
+        .replace(/^- (.+)$/gm, '<li>$1</li>')
+        .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>')
+        .replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+    }
+
+    function renderEnergyCharts(analysis) {
+      if (!analysis || !(analysis.charts || []).length) return '';
+      const labels = { consumption: 'Consommation et temperature', loss: 'Repartition des pertes', savings: 'Potentiel d\'economie' };
+      const cards = analysis.charts.map(c =>
+        '<div class="energy-chart-card"><img src="' + c.url + '" alt="' + (labels[c.kind] || c.kind) + '">' +
+        '<div class="energy-chart-cap">' + (labels[c.kind] || c.kind) + '</div></div>'
+      ).join('');
+      const brand = analysis.branding || {};
+      const banner = brand.author
+        ? '<div class="brand-banner"><strong>' + brand.project + '</strong> · ' + brand.product +
+          '<br>' + brand.author + ' · ' + (brand.institutions || 'UMI / UM6P') + ' · ' + (brand.academic_year || '') + '</div>'
+        : '';
+      return '<div class="energy-charts"><div class="energy-charts-title">Visualisations energetiques</div>' +
+        '<div class="energy-chart-grid">' + cards + '</div>' + banner + '</div>';
+    }
+
+    async function loadImageDataUrl(url) {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function showTrace(data, agentFilter) {
+      lastTraceData = data;
+      const el = document.getElementById('traceList');
+      let html = `<div class="list-item"><div class="title">Classification</div><div class="body">${data.task_type || 'N/A'} | Critic: ${data.critic_verdict || 'N/A'}</div></div>`;
+      (data.trace || []).forEach(t => {
+        const highlight = agentFilter && agentFilter.test(t);
+        const style = highlight ? ' style="background:var(--brand-light);border-radius:6px;padding:8px;margin:4px 0"' : '';
+        html += '<div class="list-item agent"' + style + '><div class="title">' + t + '</div></div>';
+      });
+      if (!(data.trace || []).length) {
+        html += '<div class="list-item"><div class="body">Posez une question pour voir l\'execution des agents.</div></div>';
+      }
+      el.innerHTML = html;
+    }
+
+    function showSources(cites) {
+      document.getElementById('sourcesList').innerHTML = (cites || []).map((c, i) =>
+        `<div class="list-item"><div class="title">[${i+1}] ${c.title}</div><div class="body">${(c.excerpt||'').slice(0,200)}</div></div>`
+      ).join('') || '<div class="list-item"><div class="body">Aucune source</div></div>';
+    }
+
+    async function loadDiagram(id) {
+      const g = await fetch('/graph?diagram=' + id).then(r => r.json());
+      const sel = document.getElementById('diagramSelect');
+      if (!sel.options.length) {
+        (g.diagrams || []).forEach(d => {
+          const o = document.createElement('option');
+          o.value = d.id; o.textContent = d.title; sel.appendChild(o);
+        });
+        sel.onchange = () => loadDiagram(sel.value);
+      }
+      sel.value = g.diagram_id || id;
+      currentMermaid = g.mermaid;
+      await renderMermaid(document.getElementById('graphView'), g.mermaid);
+    }
+
+    function groundedBadge(data) {
+      if (data.grounded || data.critic_verdict === 'accept') {
+        return '<span class="grounded-badge ok">Ancre</span>';
+      }
+      return '<span class="grounded-badge warn">Revue</span>';
+    }
+
+    async function svgToPngDownload(svgEl, filename) {
+      const svg = svgEl.querySelector ? svgEl.querySelector('svg') : svgEl;
+      if (!svg) { alert('Aucun diagramme a exporter.'); return; }
+      const clone = svg.cloneNode(true);
+      const bbox = svg.getBBox();
+      const w = Math.max(bbox.width + bbox.x + 40, 800);
+      const h = Math.max(bbox.height + bbox.y + 40, 600);
+      clone.setAttribute('width', w);
+      clone.setAttribute('height', h);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const svgData = new XMLSerializer().serializeToString(clone);
+      const url = URL.createObjectURL(new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' }));
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = url;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = w * 2;
+      canvas.height = h * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    function fmtNum(n, dec) {
+      if (n == null || isNaN(n)) return '-';
+      return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+    }
+
+    async function generateHdPoster() {
+      if (!lastUserQuestion && !lastExportData) return null;
+      try {
+        const res = await fetch('/report/poster', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: lastUserQuestion || 'Analyse campus energie',
+            answer: (lastExportData && lastExportData.answer) || '',
+            task_type: (lastExportData && lastExportData.task_type) || 'energy_creative',
+            session_id: SESSION,
+          }),
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.url;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function exportHdPoster() {
+      const url = await generateHdPoster();
+      if (!url) {
+        alert('Veuillez d\'abord lancer une analyse energetique contextualisee, puis relancer l\'export.');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = url + '?t=' + Date.now();
+      a.download = 'affiche-campus-energy-hd.png';
+      a.click();
+    }
+
+    function renderPosterPreview(posterUrl) {
+      if (!posterUrl) return '';
+      return '<div class="poster-preview"><img src="' + posterUrl + '?t=' + Date.now() + '" alt="Affiche Campus Energy Advisor"></div>' +
+        '<a class="poster-dl" href="' + posterUrl + '" download="affiche-campus-energy.png">Telecharger l\'affiche haute definition</a>';
+    }
+
+    async function exportAnswerPdf() {
+      try {
+        const url = lastExportData ? '/report/pdf' : '/report/pdf/daily';
+        const opts = lastExportData
+          ? {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                question: lastUserQuestion,
+                answer: lastExportData.answer || '',
+                model: lastExportData.model || '',
+                task_type: lastExportData.task_type || '',
+                critic_verdict: lastExportData.critic_verdict || '',
+                grounded: lastExportData.grounded,
+                citations: lastExportData.citations || [],
+                session_id: SESSION,
+              }),
+            }
+          : { method: 'GET' };
+        const res = await fetch(url, opts);
+        if (!res.ok) throw new Error('pdf failed');
+        const blob = await res.blob();
+        const dl = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        dl.href = URL.createObjectURL(blob);
+        dl.download = 'export-details-um6p-' + stamp + '.pdf';
+        dl.click();
+        URL.revokeObjectURL(dl.href);
+      } catch (e) {
+        alert('Impossible d\'exporter le PDF. Verifiez que le serveur est demarre.');
+      }
+    }
+
+    async function streamQuery(text, bubble) {
+      const res = await fetch('/query/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: text, session_id: SESSION, language: 'fr' }),
+      });
+      if (!res.ok || !res.body) throw new Error('stream failed');
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let data = null;
+      setAgentProgress(0);
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop() || '';
+        for (const part of parts) {
+          const line = part.split('\n').find(l => l.startsWith('data: '));
+          if (!line) continue;
+          const evt = JSON.parse(line.slice(6));
+          if (evt.event === 'agent' && evt.step != null) {
+            setAgentProgress(Math.min(evt.step + 1, 5));
+            document.getElementById('agentInfoBar').innerHTML =
+              '<span class="agent-objective">En cours</span> — <strong>' + evt.agent + '</strong> : ' + (evt.action || '');
+          }
+          if (evt.event === 'complete') data = evt;
+        }
+      }
+      return data;
+    }
+
+    async function send(text) {
+      if (!text.trim() || busy) return;
+      busy = true;
+      document.getElementById('sendBtn').disabled = true;
+      lastUserQuestion = text;
+      addTurn('user', text.replace(/</g, '&lt;'));
+      document.getElementById('input').value = '';
+      const bubble = addTurn('bot', '<span class="typing">Pipeline multi-agent en cours...</span>');
+      setAgentProgress(0);
+
+      try {
+        const data = await streamQuery(text, bubble);
+        if (!data) throw new Error('empty');
+
+        setAgentProgress(5);
+        lastExportData = data;
+
+        const meta = 'Modele: ' + ((data.model || '').split('/').pop() || 'N/A') +
+          ' | Sources: ' + (data.citations || []).length + groundedBadge(data);
+        const chartsHtml = renderEnergyCharts(data.energy_analysis);
+        let posterHtml = '';
+        if (data.task_type === 'energy_creative' || data.energy_analysis) {
+          const posterUrl = await generateHdPoster();
+          if (posterUrl) posterHtml = renderPosterPreview(posterUrl);
+        }
+        bubble.innerHTML = formatText(data.answer || 'Reponse vide.') + chartsHtml + posterHtml + '<div class="meta-line">' + meta + '</div>';
+
+        showTrace(data);
+        showSources(data.citations);
+        if (data.graph_mermaid) {
+          currentMermaid = data.graph_mermaid;
+          await renderMermaid(document.getElementById('graphView'), data.graph_mermaid);
+        }
+        document.getElementById('agentInfoBar').innerHTML =
+          data.energy_analysis && (data.energy_analysis.charts || []).length
+            ? '<span class="agent-objective">Analyse terminee</span> — Exports disponibles : <strong>PDF professionnel</strong> et <strong>affiche haute definition</strong> (UMI / UM6P).'
+            : '<span class="agent-objective">Termine</span> — <strong>Export PDF professionnel</strong> disponible (consommation, budget, conclusion).';
+      } catch (e) {
+        bubble.innerHTML = '<span style="color:#BA0517">Erreur de communication avec le service. Verifiez qu\'Ollama tourne (<code>ollama serve</code>) ou relancez Brain (<code>apps/brain/scripts/start.ps1</code>).</span>';
+      }
+
+      busy = false;
+      document.getElementById('sendBtn').disabled = false;
+    }
+
+    async function init() {
+      initInspectorPanel();
+      await showModelConfig();
+      await loadDiagram('architecture');
+      addTurn('bot',
+        'Bienvenue. Je suis <strong>AIDA</strong> (<em>AI Data Advisor</em>), assistant d\'analyse pour CAMPUS~Ω — jumeau numérique énergétique UM6P Benguerir.<br><br>' +
+        'Posez votre question ci-dessous — architecture, ML, drift, énergie campus — ou exportez la réponse en <strong>PDF</strong> / <strong>affiche HD</strong>.',
+        'Achraf ER-RAHOUTI · Multi-agent Graph-RAG | UMI/UM6P'
+      );
+    }
+
+    document.getElementById('sendBtn').onclick = () => send(document.getElementById('input').value);
+    document.getElementById('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(e.target.value); } };
+    document.getElementById('exportPdfBtn').onclick = exportAnswerPdf;
+    document.getElementById('exportPosterBtn').onclick = exportHdPoster;
+    document.getElementById('exportPngBtn').onclick = () => svgToPngDownload(document.getElementById('graphView'), 'pfe-diagramme.png');
+    document.getElementById('fullscreenBtn').onclick = async () => {
+      document.getElementById('modal').classList.add('open');
+      await renderMermaid(document.getElementById('modalGraph'), currentMermaid);
+    };
+    document.getElementById('closeModal').onclick = () => document.getElementById('modal').classList.remove('open');
+    document.getElementById('modal').onclick = e => { if (e.target.id === 'modal') e.target.classList.remove('open'); };
+    document.getElementById('openModelPicker').onclick = async () => {
+      try { await showModelConfig(); } catch (e) { console.error('model config', e); }
+      document.getElementById('modelModal').classList.add('open');
+    };
+    document.getElementById('closeModelModal').onclick = () => document.getElementById('modelModal').classList.remove('open');
+    document.getElementById('modelModal').onclick = e => { if (e.target.id === 'modelModal') e.target.classList.remove('open'); };
+    document.querySelector('[data-tab="model"]').addEventListener('click', () => showModelConfig());
+
+    const INSPECTOR_KEY = 'cea-inspector-open';
+
+    function setInspectorOpen(open) {
+      const shell = document.getElementById('appShell');
+      const label = document.getElementById('toggleInspectorLabel');
+      const toggle = document.getElementById('toggleInspector');
+      shell.classList.toggle('inspector-collapsed', !open);
+      if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (label) label.textContent = open ? 'Masquer panneau' : 'Afficher panneau';
+      try { localStorage.setItem(INSPECTOR_KEY, open ? '1' : '0'); } catch (e) {}
+    }
+
+    function toggleInspectorPanel() {
+      const collapsed = document.getElementById('appShell').classList.contains('inspector-collapsed');
+      setInspectorOpen(collapsed);
+    }
+
+    function initInspectorPanel() {
+      const mobile = window.matchMedia('(max-width: 960px)').matches;
+      let open = true;
+      try {
+        const saved = localStorage.getItem(INSPECTOR_KEY);
+        if (saved === '0' || saved === '1') open = saved === '1';
+        else if (mobile) open = false;
+      } catch (e) {
+        if (mobile) open = false;
+      }
+      setInspectorOpen(open);
+      document.getElementById('toggleInspector').onclick = toggleInspectorPanel;
+      document.getElementById('closeInspector').onclick = () => setInspectorOpen(false);
+      document.getElementById('reopenInspector').onclick = () => setInspectorOpen(true);
+      document.getElementById('inspectorBackdrop').onclick = () => setInspectorOpen(false);
+    }
+
+    init();
+  </script>
+</body>
+</html>

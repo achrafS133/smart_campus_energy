@@ -1,0 +1,12 @@
+\frametitle{Structure d'un relevé JSON}
+\footnotesize
+  \begin{verbatim}
+{
+  "year": 2024, "month": 11, "day": 15, "hour": 14,
+  "building_id": "BLD-SCI", "room_id": "R301",
+  "power_kw": 8.86, "campus_load_kw": 117.5,
+  "temperature_c": 22.1
+}
+  \end{verbatim}
+  \vspace{0.15cm}
+  \scriptsize Export : \texttt{python scripts/export\_um6p\_dataset.py --full-calendar-years}

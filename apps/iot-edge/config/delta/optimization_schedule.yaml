@@ -1,0 +1,52 @@
+optimization_schedule:
+  optimize:
+    frequency: "every_2h"
+    cron: "0 */2 * * *"
+    tables:
+      - "delta.`/silver/sensors_enriched`"
+      - "delta.`/silver/occupancy_enriched`"
+      - "delta.`/gold/realtime_metrics`"
+      - "delta.`/gold/analytics_hourly`"
+      - "delta.`/gold/analytics_daily`"
+    zorder_by:
+      - "building_id"
+      - "room_id"
+
+  vacuum:
+    bronze:
+      cron: "0 2 * * *"
+      retention_hours: 48
+      tables:
+        - "delta.`/bronze/sensors_raw`"
+        - "delta.`/bronze/occupancy_raw`"
+    silver_gold:
+      cron: "0 3 * * 0"
+      retention_hours: 168
+      tables:
+        - "delta.`/silver/sensors_enriched`"
+        - "delta.`/silver/occupancy_enriched`"
+        - "delta.`/gold/realtime_metrics`"
+        - "delta.`/gold/analytics_hourly`"
+        - "delta.`/gold/analytics_daily`"
+
+  convert_to_parquet:
+    cron: "0 3 * * *"
+    source_age_days: 7
+    source_tables:
+      - "delta.`/bronze/sensors_raw`"
+      - "delta.`/bronze/occupancy_raw`"
+    destination_prefix: "s3a://smart-campus-cold/"
+    partition_by:
+      - "building_id"
+      - "year"
+      - "month"
+      - "day"
+    compression: "snappy"
+
+  describe_history:
+    cron: "0 * * * *"
+    alert_if_older_than_minutes: 120
+    tables:
+      - "delta.`/bronze/sensors_raw`"
+      - "delta.`/silver/sensors_enriched`"
+      - "delta.`/gold/realtime_metrics`"

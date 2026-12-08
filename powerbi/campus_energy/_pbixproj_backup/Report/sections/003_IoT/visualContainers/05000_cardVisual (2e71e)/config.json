@@ -1,0 +1,67 @@
+{
+  "name": "2e71e25ac877d2421cc6",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 1010,
+        "y": 60,
+        "z": 5000,
+        "width": 258,
+        "height": 130,
+        "tabOrder": 5000
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "cardVisual",
+    "projections": {
+      "Data": [
+        {
+          "queryRef": "KPIs.Latence Anomalie Moy ms"
+        }
+      ]
+    },
+    "prototypeQuery": {
+      "Version": 2,
+      "From": [
+        {
+          "Name": "k",
+          "Entity": "KPIs",
+          "Type": 0
+        }
+      ],
+      "Select": [
+        {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Source": "k"
+              }
+            },
+            "Property": "Latence Anomalie Moy ms"
+          },
+          "Name": "KPIs.Latence Anomalie Moy ms",
+          "NativeReferenceName": "Latence Anomalie Moy ms"
+        }
+      ],
+      "OrderBy": [
+        {
+          "Direction": 2,
+          "Expression": {
+            "Measure": {
+              "Expression": {
+                "SourceRef": {
+                  "Source": "k"
+                }
+              },
+              "Property": "Latence Anomalie Moy ms"
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "hasDefaultSort": true
+  }
+}

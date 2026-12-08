@@ -1,0 +1,832 @@
+================================================================================
+  PFE — PLATEFORME D'ANALYSE ÉNERGÉTIQUE DYNAMIQUE & AUTOMATISATION INTELLIGENTE
+  Guide de présentation : outils, structure, exécution et pipeline
+  UMI | UM6P — Année universitaire 2025–2026
+================================================================================
+
+
+TABLE DES MATIÈRES
+------------------
+  1. Contexte et objectif du projet
+  2. Outils et technologies utilisés (et pourquoi)
+  3. Structure des dossiers et rôle du code
+  4. Comment lancer le projet (pas à pas)
+  5. Explication détaillée du pipeline
+  6. Modèles Machine Learning
+  7. Couche analytique (PostgreSQL + Power BI)
+  8. Points clés pour la soutenance
+
+
+================================================================================
+1. CONTEXTE ET OBJECTIF DU PROJET
+================================================================================
+
+Le projet vise à construire une plateforme intelligente de supervision et
+d'optimisation énergétique pour un smart campus universitaire.
+
+Problème :
+  - Pas d'accès direct aux compteurs intelligents réels du campus UM6P.
+  - Besoin d'une démonstration bout-en-bout : capteurs → streaming → ML → BI.
+
+Solution retenue :
+  - Utiliser les données RÉELLES du concours ASHRAE Great Energy Predictor III
+    (relevés horaires de consommation énergétique 2016–2018).
+  - Simuler un campus virtuel (3 bâtiments, 22 salles) via un jumeau numérique
+    qui rejoue ces données comme si elles venaient de capteurs IoT en temps réel.
+  - Alimenter un pipeline distribué : MQTT → Kafka → Spark → Delta Lake → ML →
+    PostgreSQL → Power BI.
+
+Résultat attendu :
+  - Détection d'anomalies de consommation.
+  - Prévision de charge énergétique.
+  - Prédiction d'occupation des salles.
+  - Tableaux de bord opérationnels (Power BI DirectQuery).
+
+
+================================================================================
+2. OUTILS ET TECHNOLOGIES UTILISÉS (ET POURQUOI)
+================================================================================
+
+--- INGESTION & MESSAGERIE ---
+
+  MQTT v5 (broker EMQX)
+    → Protocole standard IoT, faible latence, léger pour les capteurs edge.
+    → Topics hiérarchiques : campus/{bâtiment}/{étage}/{salle}/sensor
+    → Choisi car c'est le protocole réel des capteurs de bâtiment.
+
+  Apache Kafka
+    → Buffer durable entre ingestion et traitement.
+    → Découple producteurs (MQTT) et consommateurs (Spark).
+    → Garantit l'ordre et la résilience (exactly-once, partitions).
+    → Choisi car le volume horaire × 22 salles nécessite un bus scalable.
+
+  HMAC-SHA256
+    → Signature cryptographique sur chaque message capteur.
+    → Garantit l'intégrité et la traçabilité (zero-trust edge).
+    → Choisi pour simuler une sécurité industrielle réaliste.
+
+  paho-mqtt + confluent-kafka (Python)
+    → Clients Python production pour MQTT et Kafka.
+
+--- TRAITEMENT & STOCKAGE ---
+
+  Apache Spark 3.5 (Structured Streaming)
+    → Traitement temps réel à grande échelle.
+    → Fenêtres glissantes, watermarking, déduplication.
+    → Choisi car le pipeline Medallion nécessite des transformations
+      complexes en flux continu.
+
+  Delta Lake 3.1
+    → Tables ACID sur object storage (time travel, upsert, schéma).
+    → Architecture Medallion : Bronze (brut) → Silver (nettoyé) → Gold (agrégé).
+    → Choisi car les données IoT arrivent en continu et doivent être
+      versionnées et rejouables.
+
+  MinIO (compatible S3)
+    → Stockage objet local pour Delta Lake et artefacts MLflow.
+    → Choisi pour simuler un data lake cloud sans dépendre d'Azure/AWS
+      pendant le développement.
+
+  Redis Stack
+    → Feature store online (Feast) et état des salles en temps réel.
+    → Choisi pour alimenter l'inférence ML avec des features à jour.
+
+--- MACHINE LEARNING & MLOPS ---
+
+  scikit-learn (Isolation Forest)
+    → Détection d'anomalies non supervisée sur séries énergétiques.
+    → Choisi car pas de labels d'anomalie disponibles en production.
+
+  PyTorch + LightGBM + XGBoost
+    → Prévision de charge (séries temporelles) et baseline tabulaire.
+    → Choisi pour couvrir modèles séquentiels et tabulaires.
+
+  ONNX Runtime
+    → Export des modèles entraînés en format portable (.onnx).
+    → Inférence < 100 ms en conteneur Docker.
+    → Choisi pour découpler entraînement (Python) et serving (production).
+
+  MLflow 2.x
+    → Tracking des expériences, métriques, artefacts.
+    → Model Registry (Staging → Production).
+    → Choisi pour la traçabilité MLOps exigée en PFE.
+
+  Feast (Feature Store)
+    → Synchronisation features offline (Delta) et online (Redis).
+    → Choisi pour garantir la cohérence entre entraînement et inférence.
+
+  Evidently AI
+    → Monitoring de dérive des modèles en production.
+    → Choisi pour la surveillance continue post-déploiement.
+
+  DVC (Data Version Control)
+    → Versionnement des pipelines de données et des datasets.
+    → Choisi pour reproduire les expériences ML.
+
+  Ultralytics YOLOv8
+    → Détection de personnes via caméras RTSP (module occupation).
+    → Choisi car standard open-source pour la computer vision edge.
+
+--- API, CONTRÔLE & OBSERVABILITÉ ---
+
+  FastAPI + Uvicorn
+    → API REST pour prédictions ML et commandes actuateurs HVAC.
+    → Choisi pour sa performance async et sa documentation auto (OpenAPI).
+
+  Prometheus + Grafana
+    → Métriques pipeline (throughput, latence, erreurs).
+    → Dashboards opérationnels pour l'équipe technique.
+
+  structlog
+    → Logs JSON structurés, exploitables par ELK/Loki en production.
+
+  Terraform (Azure)
+    → Infrastructure as Code pour déploiement cloud (AKS, PostgreSQL).
+    → Prévu pour la phase de déploiement sur le campus réel.
+
+--- ANALYTICS MÉTIER ---
+
+  PostgreSQL
+    → Schéma en étoile relationnel (fact_readings + dimensions).
+    → Choisi car Power BI DirectQuery nécessite une base SQL performante.
+
+  Power BI Desktop (DirectQuery)
+    → Tableaux de bord métier sans duplication de données.
+    → Connexion directe à PostgreSQL (granularité horaire, 22 salles).
+    → Choisi car outil standard BI en entreprise/université.
+
+--- DONNÉES ---
+
+  ASHRAE Great Energy Predictor III (leak dataset)
+    → Données réelles horaires 2016–2018, compteur électricité (meter==0).
+    → Choisi faute d'accès aux compteurs UM6P réels.
+
+  building_metadata.csv + weather_train.csv
+    → Métadonnées bâtiments (surface, usage) et température extérieure.
+    → Enrichissent les features ML et la couche Silver.
+
+
+================================================================================
+3. STRUCTURE DES DOSSIERS ET RÔLE DU CODE
+================================================================================
+
+PFE_IDEA/
+│
+├── apps/iot-edge/     ★ PROJET PRINCIPAL (pipeline IoT temps réel)
+│   │
+│   ├── src/
+│   │   ├── ingestion/               Entrée des données
+│   │   │   ├── edge_gateway_sim.py  Simulateur jumeau numérique (ASHRAE → MQTT)
+│   │   │   ├── mqtt_consumer.py     Pont MQTT → Kafka
+│   │   │   ├── hmac_validator.py    Validation signatures HMAC
+│   │   │   └── schema_registry.py   Création des topics Kafka
+│   │   │
+│   │   ├── processing/              Pipeline Medallion Spark
+│   │   │   ├── bronze_writer.py     Kafka → Delta Bronze
+│   │   │   ├── silver_enricher.py   Bronze → Silver (nettoyage, enrichissement)
+│   │   │   ├── gold_aggregator.py   Silver → Gold (agrégats temps réel)
+│   │   │   ├── dimension_loader.py  Tables dim_building, dim_room, dim_device
+│   │   │   ├── feature_publisher.py Publie features vers Feast/Kafka
+│   │   │   └── quarantine_handler.py Gestion enregistrements invalides
+│   │   │
+│   │   ├── ml/                      Machine Learning
+│   │   │   ├── pipeline/
+│   │   │   │   ├── dataset_builder.py  Construction dataset d'entraînement
+│   │   │   │   ├── trainer.py          Entraînement des 3 modèles
+│   │   │   │   ├── registrar.py        Enregistrement MLflow Registry
+│   │   │   │   └── evaluator.py        Évaluation et métriques
+│   │   │   ├── models/
+│   │   │   │   ├── anomaly_detector.py   Isolation Forest → ONNX
+│   │   │   │   ├── load_forecaster.py    Prévision charge → ONNX
+│   │   │   │   └── occupancy_predictor.py Prédiction occupation → ONNX
+│   │   │   └── serving/
+│   │   │       └── inference_server.py   Serveur ONNX Runtime (port 8000)
+│   │   │
+│   │   ├── analytics/               Couche BI
+│   │   │   ├── load_to_postgres.py  Chargement schéma étoile PostgreSQL
+│   │   │   └── verify.py            Vérification requêtes SQL
+│   │   │
+│   │   ├── api/                     API REST FastAPI (prédictions, commandes)
+│   │   ├── actuator/                Commandes HVAC automatisées (POWER_DOWN)
+│   │   ├── cv/                      Computer vision YOLOv8 (occupation caméra)
+│   │   └── monitoring/              Logs structurés, Prometheus, health checks
+│   │
+│   ├── infra/
+│   │   ├── docker/
+│   │   │   ├── docker-compose.yml   Stack complète (17 services)
+│   │   │   ├── Dockerfile.ingestion  Conteneur pont MQTT→Kafka
+│   │   │   ├── Dockerfile.processor  Jobs Spark Bronze/Silver/Gold
+│   │   │   ├── Dockerfile.ml-serving Serveur inférence ONNX
+│   │   │   └── Dockerfile.actuator   Commandes HVAC
+│   │   ├── terraform/               Déploiement Azure (AKS, PostgreSQL)
+│   │   └── .mqtt-test/              Tests locaux (mosquitto, dashboard HTML)
+│   │
+│   ├── config/
+│   │   ├── ml/training_config.yaml  Config entraînement 3 modèles
+│   │   ├── kafka/topics.yaml        Définition topics Kafka
+│   │   ├── delta/bronze_schemas/    Schémas JSON capteurs/occupation
+│   │   ├── feast/feature_repo/      Feature store Feast
+│   │   └── prometheus/prometheus.yml Scraping métriques
+│   │
+│   ├── docs/ARCHITECTURE_BLUEPRINT.md  Architecture complète documentée
+│   ├── tests/                       Tests unitaires, intégration, e2e
+│   ├── metrics/                     Métriques JSON des modèles entraînés
+│   ├── Makefile                     Commandes : install, test, spark-*, docker
+│   └── pyproject.toml               Dépendances Python 3.11+
+│
+├── Smart-Eng/                       ★ PIPELINE ASHRAE ALTERNATIF
+│   ├── project/
+│   │   ├── workflow.py              Orchestrateur maître (toutes les étapes)
+│   │   ├── smart_campus_medallion_pipeline.py  Pipeline Medallion unifié
+│   │   ├── docker-compose.yml       Kafka, MLflow, FastAPI, Grafana
+│   │   ├── pipeline_1_data/
+│   │   │   ├── producers/
+│   │   │   │   ├── consumption_producer.py  Producteur Kafka consommation
+│   │   │   │   ├── weather_producer.py      Producteur Kafka météo
+│   │   │   │   └── stream_file_producer.py  Alternative CSV (sans Kafka)
+│   │   │   └── spark_jobs/
+│   │   │       ├── bronze_ingest.py         Kafka → Delta Bronze
+│   │   │       ├── silver_transform.py      Nettoyage + enrichissement
+│   │   │       └── gold_aggregate.py        Agrégats métier
+│   │   ├── pipeline_2_ai/
+│   │   │   ├── features/feature_engineering.py  23 features ASHRAE
+│   │   │   ├── training/
+│   │   │   │   ├── train_xgboost.py         Baseline XGBoost + MLflow
+│   │   │   │   └── train_lstm.py            Modèle séquentiel LSTM
+│   │   │   └── serving/main.py              FastAPI /predict
+│   │   └── pipeline_3_analytics/
+│   │       └── grafana/                     Dashboards Grafana
+│   ├── eda.ipynb                    Analyse exploratoire
+│   ├── eda_artifacts/               Métriques baseline, VIF, feature importance
+│   └── memoire/                     Mémoire LaTeX (chapitres 01–09)
+│
+├── data/                            TOUS LES JEUX DE DONNÉES
+│   ├── kaggle_kernel_output/leak.feather   Source principale (~513 Mo)
+│   ├── leak.feather                        Sous-ensemble filtré (~55 Mo)
+│   ├── ashrae-energy-prediction/           Métadonnées + météo Kaggle
+│   ├── ashrae-site15-cornell/              Leak site 15
+│   ├── ucb-data-leakage-site-4/            Leak site 4
+│   ├── asu-buildings-energy-consumption/   Leak site 2
+│   ├── site0.pkl, site1.pkl               Données sites 0 et 1
+│   └── building_metadata_external.csv      Métadonnées enrichies
+│
+├── notebooks/                       Notebooks Jupyter
+│   ├── ashrae-leak-data-station.ipynb      Préparation leak.feather
+│   ├── ucl-data-leakage-episode-2.ipynb    Traitement leak UCL
+│   └── ashrae-ucf-spider-and-eda-full-test-labels.ipynb  EDA ASHRAE
+│
+├── assets/
+│   ├── logos/                       Logos UM6P, UMI, logos technologiques
+│   ├── screenshots/                 Captures MQTT dashboard, Power BI
+│   └── figures/                     Figures rapports (EDA, prédictions, actuateur)
+│
+├── deliverables/
+│   ├── reports/                     Rapports LaTeX + PDF (rapport_avancement.tex)
+│   └── presentation/                Présentation PFE + diagramme architecture
+│
+├── scripts/
+│   ├── _build_ppt.py                Génération présentation PowerPoint
+│   └── _build_diagram.py            Génération diagramme architecture
+│
+└── TODO.md                          Plan fusion multi-sites → leak.feather
+
+
+================================================================================
+4. COMMENT LANCER LE PROJET (PAS À PAS)
+================================================================================
+
+--- PRÉREQUIS ---
+
+  - Windows 10/11 (ou Linux/macOS)
+  - Python >= 3.11
+  - Docker Desktop (WSL2 recommandé sur Windows)
+  - Java 8 ou 11 + Apache Spark 3.5 (pour spark-submit local)
+  - Données ASHRAE extraites dans data/
+  - PostgreSQL sur port 5433 pour Power BI (optionnel)
+  - Power BI Desktop pour les tableaux de bord (optionnel)
+
+
+--- ÉTAPE 0 : INSTALLATION ---
+
+  # Projet principal smart-campus-iot
+  cd C:\Users\MSI\Desktop\PFE_IDEA\apps\iot-edge
+  copy .env.example .env
+  pip install -e ".[dev]"
+
+  # Pipeline Smart-Eng (alternative)
+  cd C:\Users\MSI\Desktop\PFE_IDEA\apps\ml-api
+  pip install -r requirements.txt
+
+
+--- ÉTAPE 1 : DÉMARRER L'INFRASTRUCTURE (Docker) ---
+
+  cd C:\Users\MSI\Desktop\PFE_IDEA\apps\iot-edge
+  docker compose -f infra/docker/docker-compose.yml up -d
+
+  Services démarrés :
+  ┌─────────────────┬──────────┬──────────────────────────────────────┐
+  │ Service         │ Port     │ Rôle                                 │
+  ├─────────────────┼──────────┼──────────────────────────────────────┤
+  │ EMQX (MQTT)     │ 1883     │ Broker capteurs IoT                  │
+  │ EMQX WebSocket  │ 8083     │ Dashboard MQTT live                  │
+  │ EMQX Dashboard  │ 18083    │ Interface admin EMQX                 │
+  │ Kafka           │ 9092     │ Bus de streaming                     │
+  │ Spark Master    │ 8080     │ Interface Spark UI                   │
+  │ MinIO (S3)      │ 9000     │ Object storage Delta Lake            │
+  │ Redis           │ 6379     │ Feature store online                 │
+  │ PostgreSQL      │ 5432     │ Backend MLflow                       │
+  │ MLflow          │ 5000     │ Tracking modèles                     │
+  │ Inference ONNX  │ 8000     │ Serving modèles                      │
+  │ Prometheus      │ 9090     │ Métriques pipeline                   │
+  │ Grafana         │ 3000     │ Dashboards ops (admin/admin)         │
+  └─────────────────┴──────────┴──────────────────────────────────────┘
+
+  Arrêter : make down
+            ou docker compose -f infra/docker/docker-compose.yml down
+
+
+--- ÉTAPE 2 : SIMULATEUR EDGE (jumeau numérique ASHRAE) ---
+
+  # Preview sans MQTT (affiche les messages dans la console)
+  cd C:\Users\MSI\Desktop\PFE_IDEA\apps\iot-edge
+  python -m src.ingestion.edge_gateway_sim --dry-run
+
+  # Publication MQTT réelle (22 salles, données ASHRAE horaires)
+  $env:ASHRAE_LEAK_PATH="C:\Users\MSI\Desktop\PFE_IDEA\data\kaggle_kernel_output\leak.feather"
+  $env:EMQX_HOST="localhost"
+  $env:SIM_MODE="ashrae"
+  $env:SIM_INTERVAL="1.0"
+  python -m src.ingestion.edge_gateway_sim
+
+
+--- ÉTAPE 3 : PONT MQTT → KAFKA ---
+
+  # Terminal séparé
+  $env:EMQX_HOST="localhost"
+  $env:KAFKA_BOOTSTRAP_SERVERS="localhost:9092"
+  python -m src.ingestion.mqtt_consumer
+
+
+--- ÉTAPE 4 : PIPELINE SPARK (Medallion) ---
+
+  # Configurer MinIO/S3
+  $env:KAFKA_BOOTSTRAP_SERVERS="localhost:9092"
+  $env:DELTA_BASE="s3a://smart-campus-delta/"
+  $env:S3_ENDPOINT="http://localhost:9000"
+  $env:MINIO_ACCESS_KEY="minioadmin"
+  $env:MINIO_SECRET_KEY="minioadmin"
+
+  # Bronze : Kafka → Delta (données brutes)
+  make spark-bronze
+
+  # Silver : nettoyage, HMAC, enrichissement
+  make spark-silver
+
+  # Gold : agrégats temps réel (fenêtres 1/5/15 min)
+  make spark-gold
+
+
+--- ÉTAPE 5 : ENTRAÎNEMENT ML ---
+
+  cd C:\Users\MSI\Desktop\PFE_IDEA\apps\iot-edge
+
+  # Construire le dataset depuis ASHRAE
+  python -m src.ml.pipeline.dataset_builder --source ashrae
+
+  # Entraîner les 3 modèles (export ONNX automatique)
+  python -m src.ml.pipeline.trainer --model anomaly_detector
+  python -m src.ml.pipeline.trainer --model load_forecaster
+  python -m src.ml.pipeline.trainer --model occupancy_predictor
+
+
+--- ÉTAPE 6 : CHARGEMENT POSTGRESQL → POWER BI ---
+
+  # Créer une instance PostgreSQL sur port 5433 (base smartcampus)
+  python -m src.analytics.load_to_postgres `
+    --host localhost --port 5433 `
+    --dbname smartcampus --user campus --password campus `
+    --start-date 2016-01-01 --max-steps 17544
+
+  # Vérifier les données
+  python -m src.analytics.verify
+
+  # Power BI Desktop : connexion DirectQuery → PostgreSQL
+  # Tables : fact_readings, dim_building, dim_room, dim_date
+
+
+--- ÉTAPE 7 : DASHBOARD MQTT LIVE (démo navigateur) ---
+
+  # Ouvrir le dashboard HTML local
+  cd C:\Users\MSI\Desktop\PFE_IDEA\apps\iot-edge\infra\.mqtt-test
+  python -m http.server 8888
+  # Ouvrir http://localhost:8888/dashboard.html dans Chrome
+  # (nécessite simulateur edge + EMQX actifs)
+
+
+--- ALTERNATIVE : PIPELINE Smart-Eng (sans IoT simulé) ---
+
+  cd C:\Users\MSI\Desktop\PFE_IDEA\apps\ml-api
+  docker compose up -d
+  python workflow.py --step all
+
+  Étapes individuelles :
+    python workflow.py --step stream-produce   # CSV → streaming_landing/
+    python workflow.py --step medallion        # Pipeline Medallion unifié
+    python workflow.py --step features         # Feature engineering
+    python workflow.py --step train            # XGBoost + LSTM + MLflow
+    python workflow.py --step serve            # FastAPI :8000
+
+
+--- TESTS ---
+
+  cd C:\Users\MSI\Desktop\PFE_IDEA\apps\iot-edge
+  make test              # tests unitaires
+  make test-integration  # tests avec services externes
+  make test-e2e          # pipeline bout-en-bout
+
+
+--- VARIABLES D'ENVIRONNEMENT CLÉS ---
+
+  EMQX_HOST              = localhost          (broker MQTT)
+  KAFKA_BOOTSTRAP_SERVERS = localhost:9092    (Kafka)
+  ASHRAE_LEAK_PATH       = chemin/leak.feather (données ASHRAE)
+  DELTA_BASE             = s3a://smart-campus-delta/  (Delta Lake)
+  S3_ENDPOINT            = http://localhost:9000      (MinIO)
+  EDGE_HMAC_SECRET       = default-dev-secret           (signature simulateur)
+  MLFLOW_TRACKING_URI    = http://localhost:5000        (MLflow)
+  PGHOST/PGPORT          = localhost:5433               (PostgreSQL Power BI)
+  SIM_MODE               = ashrae                       (mode simulateur)
+
+
+================================================================================
+5. EXPLICATION DÉTAILLÉE DU PIPELINE
+================================================================================
+
+Le pipeline principal (smart-campus-iot) suit une architecture en 8 étapes.
+Chaque étape est un composant Python indépendant, connecté par MQTT/Kafka/Delta.
+
+
+--- ÉTAPE 1 : SIMULATION EDGE (edge_gateway_sim.py) ---
+
+  Rôle :
+    Simule une passerelle IoT edge qui lit des capteurs réels et publie
+    sur MQTT. Ici, les "capteurs" sont alimentés par le dataset ASHRAE.
+
+  Classes principales :
+    AshraeReplaySource
+      - Charge leak.feather (consommation horaire réelle ASHRAE).
+      - Mappe chaque salle campus (22 salles, 3 bâtiments) à un bâtiment ASHRAE.
+      - Réindexe toutes les séries sur une timeline horaire partagée.
+      - Met à l'échelle les kWh bâtiment → kW salle (plage réaliste 0.1–50 kW).
+      - Joint la température extérieure réelle (weather_train.csv).
+
+    EdgeGatewaySimulator
+      - Pour chaque pas de temps (1 heure ASHRAE = 1 seconde simulée) :
+        * Génère un message capteur JSON par salle (power_kwh, temperature_c,
+          humidity_pct, co2_ppm).
+        * Génère un message occupation (person_count dérivé de la consommation).
+        * Signe chaque message avec HMAC-SHA256 (EDGE_HMAC_SECRET).
+        * Publie sur MQTT : campus/{building}/{floor}/{room}/sensor
+
+  Modes :
+    --dry-run    : affiche les messages sans MQTT (test rapide)
+    --mode ashrae : rejoue ASHRAE (défaut)
+    --mode random : valeurs aléatoires (test infrastructure)
+
+  Exemple de message publié :
+    Topic : campus/BLD-MAIN/F1/R101/sensor
+    Payload : {
+      "device_id": "DEV-BLD-MAIN-F1-R101",
+      "event_ts": "2016-01-01T00:00:00Z",
+      "building_id": "BLD-MAIN",
+      "room_id": "R101",
+      "sensor_type": "power_kwh",
+      "value": 12.45,
+      "unit": "kwh",
+      "hmac_signature": "a3f8c2..."
+    }
+
+
+--- ÉTAPE 2 : PONT MQTT → KAFKA (mqtt_consumer.py) ---
+
+  Rôle :
+    Consomme les messages MQTT et les route vers les topics Kafka appropriés.
+    C'est le "pont" entre le protocole IoT (MQTT) et le bus de streaming (Kafka).
+
+  Classe principale :
+    MQTTKafkaBridge
+      - S'abonne à campus/+/+/+/+ (tous les topics campus).
+      - _on_message() : parse le topic, identifie le type (sensor/occupancy).
+      - Route vers :
+        * campus/.../sensor    → topic Kafka campus.sensors.raw
+        * campus/.../occupancy → topic Kafka campus.occupancy.raw
+      - Clé Kafka = building_id (partitionnement par bâtiment).
+      - Configuration : acks=all, idempotence, compression lz4.
+
+  Pourquoi cette étape :
+    MQTT est optimisé pour l'edge (faible latence, léger).
+    Kafka est optimisé pour le traitement (durabilité, replay, partitions).
+    Le pont découple les deux mondes.
+
+
+--- ÉTAPE 3 : BRONZE — INGESTION BRUTE (bronze_writer.py) ---
+
+  Rôle :
+    Lit les topics Kafka en streaming Spark et écrit les données brutes
+    dans Delta Lake (couche Bronze = zone d'atterrissage).
+
+  Fonctions principales :
+    build_sensor_bronze_stream()
+      - readStream.format("kafka") sur campus.sensors.raw
+      - Parse JSON avec SENSOR_SCHEMA (device_id, event_ts, value, hmac...)
+      - Ajoute colonnes ingestion_ts et bronze_partition
+      - writeStream.format("delta") → s3a://smart-campus-delta/bronze/sensors_raw/
+
+    build_occupancy_bronze_stream()
+      - Même logique pour campus.occupancy.raw → bronze/occupancy_raw/
+
+  Checkpoint : s3a://smart-campus-delta/checkpoints/bronze/
+  (permet de reprendre le streaming après un crash)
+
+  Pourquoi Bronze :
+    - Conserve les données brutes telles qu'elles arrivent (audit, replay).
+    - Aucune transformation : si Silver échoue, on peut relire Bronze.
+
+
+--- ÉTAPE 4 : SILVER — NETTOYAGE & ENRICHISSEMENT (silver_enricher.py) ---
+
+  Rôle :
+    Transforme les données brutes en données propres, enrichies et validées.
+
+  Fonctions principales :
+    build_sensor_silver_stream()
+      1. Lit Delta Bronze (sensors_raw).
+      2. Validation HMAC : sépare valid_records / quarantine_records.
+      3. Watermark 5 minutes + dropDuplicates (event_ts, device_id).
+      4. Jointures avec tables dimension :
+         - dim_building (surface, usage, site_id)
+         - dim_room (capacité, étage)
+         - dim_device (type capteur, firmware)
+      5. Features dérivées :
+         - energy_per_m2 = value / surface_m2
+         - occupancy_density = person_count / room_capacity
+         - thermal_delta = temperature_c - outdoor_temp
+      6. Écrit → silver/sensors_enriched/
+
+  Pourquoi Silver :
+    - Données fiables (HMAC validé, doublons supprimés).
+    - Enrichies (métadonnées bâtiment, features calculées).
+    - Prêtes pour ML et agrégation Gold.
+
+
+--- ÉTAPE 5 : GOLD — AGRÉGATS TEMPS RÉEL (gold_aggregator.py) ---
+
+  Rôle :
+    Calcule des agrégats statistiques sur fenêtres glissantes pour
+    alimenter les dashboards et l'inférence ML.
+
+  Fonctions principales :
+    build_streaming_gold()
+      - Fenêtres : 1 minute, 5 minutes, 15 minutes.
+      - Agrégats par (building_id, room_id, window) :
+        * avg_power_kw, max_power_kw, stddev_value
+        * count_readings, anomaly_flag_count
+      - Écrit → gold/aggregates_1min/, gold/aggregates_5min/
+      - Publie vers Feast (feature store) pour inférence online.
+
+  Pourquoi Gold :
+    - Données prêtes pour la BI (Power BI, Grafana).
+    - Features temps réel pour l'inférence ML (Redis via Feast).
+    - Seuils d'alerte calculés (μ ± 2σ → action POWER_DOWN).
+
+
+--- ÉTAPE 6 : DATASET ML (dataset_builder.py) ---
+
+  Rôle :
+    Construit le dataset d'entraînement à partir d'ASHRAE ou de Delta Lake.
+
+  Classe principale :
+    DatasetBuilder
+      build_from_ashrae()
+        - Charge leak.feather, filtre meter==0 (électricité).
+        - Sélectionne 6 salles cibles (training_config.yaml).
+        - Features calendaires : hour_sin, hour_cos, day_of_week, is_weekend.
+        - Labels anomalie : flags robustes (median + MAD, seuil 3.5σ).
+        - Sortie : data/processed/training_dataset.parquet
+
+      build_from_delta()
+        - Lit la couche Silver/Gold live depuis Delta Lake.
+        - Même schéma de features pour cohérence entraînement/inférence.
+
+  Pourquoi deux sources :
+    - ashrae : entraînement offline (historique complet 2016–2018).
+    - delta  : réentraînement online (données live du simulateur).
+
+
+--- ÉTAPE 7 : ENTRAÎNEMENT & SERVING ML (trainer.py + inference_server.py) ---
+
+  Rôle :
+    Entraîne 3 modèles, les exporte en ONNX et les sert en production.
+
+  trainer.py :
+    train_anomaly_detector()
+      → Isolation Forest (contamination=0.05)
+      → Métrique cible : F1 >= 0.75
+      → Export : models/anomaly_detector.onnx
+
+    train_load_forecaster()
+      → TFT/LSTM (placeholder PyTorch)
+      → Quantiles 0.1 / 0.5 / 0.9
+      → Métrique cible : WAPE <= 8%
+      → Export : models/load_forecaster.onnx
+
+    train_occupancy_predictor()
+      → LSTM + attention
+      → Métrique cible : MAE <= 3 personnes
+      → Export : models/occupancy_predictor.onnx
+
+  inference_server.py :
+    - Charge les 3 modèles ONNX via ONNX Runtime.
+    - Expose POST /predict/anomaly, /predict/load, /predict/occupancy.
+    - Latence cible : < 100 ms par inférence.
+    - Features online depuis Redis (Feast).
+
+  MLflow :
+    - Chaque entraînement logue métriques, artefacts, params.
+    - Model Registry : Staging → Production.
+
+
+--- ÉTAPE 8 : ANALYTICS BI (load_to_postgres.py) ---
+
+  Rôle :
+    Charge un schéma en étoile PostgreSQL pour Power BI DirectQuery.
+
+  Fonctions principales :
+    build_dims()
+      - dim_building : 3 bâtiments (BLD-MAIN, BLD-SCI, BLD-ENG)
+      - dim_room     : 22 salles avec capacité, étage, bâtiment
+      - dim_date     : calendrier 2016–2018 (heure, jour, mois, weekend)
+
+    build_rows()
+      - Réutilise AshraeReplaySource (même logique que le simulateur).
+      - Génère fact_readings : (date_key, room_key, power_kwh, is_anomaly, ...).
+      - Détection anomalies : _robust_outlier_flags() (median + MAD).
+
+    DDL + bulk insert via psycopg2.execute_values().
+
+  Power BI :
+    - Connexion DirectQuery → PostgreSQL (port 5433).
+    - Granularité : horaire, 22 salles, toutes les mesures.
+    - Pas de duplication de données (requête live).
+
+
+--- FLUX GLOBAL (résumé visuel) ---
+
+  ASHRAE leak.feather
+        │
+        ▼
+  edge_gateway_sim.py ──MQTT──► EMQX :1883
+        │                              │
+        │                              ▼
+        │                    mqtt_consumer.py
+        │                              │
+        │                              ▼
+        │                         Kafka :9092
+        │                         ├─ campus.sensors.raw
+        │                         └─ campus.occupancy.raw
+        │                              │
+        │                              ▼
+        │                    bronze_writer.py (Spark)
+        │                              │
+        │                              ▼
+        │                    Delta Bronze (MinIO S3)
+        │                              │
+        │                              ▼
+        │                    silver_enricher.py (Spark)
+        │                    [HMAC, dedup, enrichissement]
+        │                              │
+        │                              ▼
+        │                    Delta Silver
+        │                              │
+        │                              ▼
+        │                    gold_aggregator.py (Spark)
+        │                    [fenêtres 1/5/15 min]
+        │                              │
+        │                    ┌─────────┴──────────┐
+        │                    ▼                    ▼
+        │              Delta Gold            Feast → Redis
+        │                    │                    │
+        │                    ▼                    ▼
+        │           dataset_builder.py    inference_server.py
+        │                    │              (ONNX :8000)
+        │                    ▼
+        │               trainer.py
+        │              (3 modèles ONNX)
+        │                    │
+        └────────────────────┼──────────────────────┐
+                             ▼                      ▼
+                    load_to_postgres.py      MLflow :5000
+                             │               (tracking)
+                             ▼
+                    PostgreSQL :5433
+                    (schéma étoile)
+                             │
+                             ▼
+                    Power BI DirectQuery
+                    (22 salles, horaire)
+
+
+================================================================================
+6. MODÈLES MACHINE LEARNING
+================================================================================
+
+  ┌──────────────────────┬─────────────────────┬──────────────────┬─────────────┐
+  │ Modèle               │ Algorithme          │ Métrique cible   │ Sortie      │
+  ├──────────────────────┼─────────────────────┼──────────────────┼─────────────┤
+  │ Détection anomalies  │ Isolation Forest    │ F1 >= 0.75       │ .onnx       │
+  │                      │ + STL/IQR           │                  │             │
+  ├──────────────────────┼─────────────────────┼──────────────────┼─────────────┤
+  │ Prévision charge     │ TFT/LSTM (PyTorch)  │ WAPE <= 8%       │ .onnx       │
+  │                      │ quantiles 0.1/0.5/0.9│                 │             │
+  ├──────────────────────┼─────────────────────┼──────────────────┼─────────────┤
+  │ Prédiction occupation│ LSTM + attention    │ MAE <= 3 pers.   │ .onnx       │
+  ├──────────────────────┼─────────────────────┼──────────────────┼─────────────┤
+  │ Smart-Eng baseline   │ XGBoost 23 features │ MAPE, RMSE       │ MLflow      │
+  ├──────────────────────┼─────────────────────┼──────────────────┼─────────────┤
+  │ Smart-Eng avancé     │ LSTM PyTorch        │ RMSE             │ MLflow      │
+  └──────────────────────┴─────────────────────┴──────────────────┴─────────────┘
+
+  Métriques enregistrées dans :
+    apps/iot-edge/metrics/*.json
+
+
+================================================================================
+7. COUCHE ANALYTIQUE (POSTGRESQL + POWER BI)
+================================================================================
+
+  Schéma en étoile :
+    fact_readings (table centrale)
+      - date_key, room_key, building_key
+      - power_kwh, temperature_c, humidity_pct, co2_ppm
+      - is_anomaly, anomaly_score
+      - person_count
+
+    dim_building : id, name, site_id, surface_m2, primary_use
+    dim_room     : id, building_id, floor, capacity, room_name
+    dim_date     : date_key, timestamp, hour, day_of_week, month, is_weekend
+
+  Power BI :
+    - Mode : DirectQuery (requête live, pas de cache).
+    - Granularité : horaire, 22 salles, toutes les mesures.
+    - Dashboards : vue globale campus, détail par salle, alertes anomalies.
+
+  Grafana (Smart-Eng) :
+    - Monitoring technique : MAPE modèle, latence pipeline, throughput Kafka.
+    - Complémentaire à Power BI (ops vs métier).
+
+
+================================================================================
+8. POINTS CLÉS POUR LA SOUTENANCE
+================================================================================
+
+  1. DEUX PIPELINES COEXISTENT
+     - smart-campus-iot : simulation IoT campus (MQTT/Kafka/Spark/Delta/ONNX).
+     - Smart-Eng : pipeline ASHRAE classique (Kafka/Spark/XGBoost/FastAPI).
+     Même dataset source, architectures différentes, objectifs complémentaires.
+
+  2. JUMEAU NUMÉRIQUE
+     - edge_gateway_sim.py rejoue des données RÉELLES ASHRAE comme flux IoT.
+     - 22 salles, 3 bâtiments, ~440 msg/s, signature HMAC sur chaque message.
+     - Permet de valider toute la chaîne avant déploiement sur le campus réel.
+
+  3. ARCHITECTURE MEDALLION
+     - Bronze : données brutes (audit, replay).
+     - Silver : données propres (HMAC, dedup, enrichissement).
+     - Gold : agrégats temps réel (BI, ML features).
+     - Delta Lake ACID garantit la cohérence à chaque couche.
+
+  4. MLOPS COMPLET
+     - 3 modèles entraînés, exportés ONNX, servis en conteneur.
+     - MLflow pour tracking, Feast pour features, Evidently pour dérive.
+     - DVC pour versionnement des pipelines de données.
+
+  5. COHÉRENCE STREAMING ↔ BI
+     - edge_gateway_sim.py et load_to_postgres.py partagent AshraeReplaySource.
+     - Les mêmes 22 salles, la même timeline, les mêmes anomalies.
+     - Power BI reflète exactement ce que le simulateur produit.
+
+  6. EXTENSIBILITÉ VERS LE CAMPUS RÉEL
+     - Remplacer AshraeReplaySource par des capteurs MQTT réels UM6P.
+     - Aucun changement dans le pipeline Spark/Kafka/ML/BI.
+     - Terraform prêt pour déploiement Azure (AKS + PostgreSQL flexible).
+
+  7. PROGRESSION ACTUELLE : ~85%
+     - Pipeline streaming : opérationnel (simulateur + MQTT + Kafka + Spark).
+     - Modèles ML : entraînés et exportés ONNX.
+     - Power BI : connecté en DirectQuery, dashboards créés.
+     - Reste : fusion multi-sites leak (TODO.md), déploiement cloud Azure.
+
+
+================================================================================
+  Fin du guide — Bonne soutenance !
+================================================================================

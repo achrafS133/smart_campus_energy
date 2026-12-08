@@ -1,0 +1,60 @@
+% =============================================================================
+
+% DÉDICACE — page i (numérotation romaine, front matter)
+
+% Style : titre centré um6pblue + trait bleu + corps (placeholder)
+
+% =============================================================================
+
+\thispagestyle{plain}
+
+
+
+% Lignes décoratives haut / bas (comme la référence)
+
+\begin{tikzpicture}[remember picture, overlay]
+
+  \draw[black!18, line width=0.4pt]
+
+    ([yshift=-8mm]current page.north west) -- ([yshift=-8mm]current page.north east);
+
+  \draw[black!18, line width=0.4pt]
+
+    ([yshift=12mm]current page.south west) -- ([yshift=12mm]current page.south east);
+
+\end{tikzpicture}
+
+
+
+\vspace*{2.2cm}
+
+\begin{center}
+
+  {\fontsize{18}{22}\selectfont\bfseries\color{um6pblue} Dédicace\par}
+
+  \vspace{1em}%
+
+  {\color{um6pblue}\rule{5cm}{1.2pt}}%
+
+\end{center}
+
+
+
+\addcontentsline{toc}{chapter}{Dédicace}
+
+\markboth{Dédicace}{Dédicace}
+
+
+
+Je dédie ce modeste travail à \textbf{mes parents}, qui n'ont jamais cessé de croire en moi. Leurs sacrifices silencieux et leurs encouragements ont été le socle sur lequel j'ai construit chacune de mes réussites.
+
+À \textbf{ma famille}, pour sa présence constante et son soutien indéfectible tout au long de ce parcours académique.
+
+À \textbf{mes amis}, pour leur écoute, leur patience et les moments partagés qui ont allégé les périodes les plus exigeantes de ce projet.
+
+Enfin, à \textbf{tous mes enseignants}, qui ont façonné, étape après étape, les connaissances et la rigueur que je porte aujourd'hui.
+
+
+
+\cleardoublepage
+

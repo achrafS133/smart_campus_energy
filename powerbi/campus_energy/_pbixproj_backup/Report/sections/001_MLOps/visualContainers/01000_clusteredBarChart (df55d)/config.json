@@ -1,0 +1,94 @@
+{
+  "name": "df55d2fb0b6fad7d602d",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 11,
+        "y": 60,
+        "z": 1000,
+        "width": 620,
+        "height": 300,
+        "tabOrder": 1000
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "clusteredBarChart",
+    "projections": {
+      "Category": [
+        {
+          "queryRef": "um6p_model_comparison.model",
+          "active": true
+        }
+      ],
+      "Y": [
+        {
+          "queryRef": "Sum(um6p_model_comparison.WAPE_%)"
+        }
+      ]
+    },
+    "prototypeQuery": {
+      "Version": 2,
+      "From": [
+        {
+          "Name": "t",
+          "Entity": "um6p_model_comparison",
+          "Type": 0
+        }
+      ],
+      "Select": [
+        {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Source": "t"
+              }
+            },
+            "Property": "model"
+          },
+          "Name": "um6p_model_comparison.model",
+          "NativeReferenceName": "model"
+        },
+        {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Source": "t"
+                  }
+                },
+                "Property": "WAPE_%"
+              }
+            },
+            "Function": 0
+          },
+          "Name": "Sum(um6p_model_comparison.WAPE_%)",
+          "NativeReferenceName": "Sum of WAPE_%"
+        }
+      ],
+      "OrderBy": [
+        {
+          "Direction": 1,
+          "Expression": {
+            "Aggregation": {
+              "Expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Source": "t"
+                    }
+                  },
+                  "Property": "WAPE_%"
+                }
+              },
+              "Function": 0
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

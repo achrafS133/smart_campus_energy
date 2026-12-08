@@ -1,0 +1,5 @@
+# Extra deps for cloud pipeline (install on top of project/requirements.txt)
+google-cloud-pubsub>=2.21
+google-cloud-storage>=2.16
+azure-storage-blob>=12.19
+azure-eventhub>=5.12

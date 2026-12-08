@@ -1,0 +1,856 @@
+% Fiche jury CAMPUS Ω — features / métriques / modèles (FR + AR)
+% Compile : xelatex (MiKTeX). Police arabe : Tahoma (Windows).
+% Source de vérité : FEATURES_METRICS_MODELS.md — ne pas inventer de chiffres.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{french}
+\setotherlanguage[numerals=western]{arabic}
+
+\setmainfont{Calibri}[
+  Ligatures=TeX,
+  BoldFont={Calibri Bold},
+  ItalicFont={Calibri Italic},
+  BoldItalicFont={Calibri Bold Italic}
+]
+\setsansfont{Segoe UI}[
+  BoldFont={Segoe UI Bold},
+  ItalicFont={Segoe UI Italic}
+]
+\setmonofont{Consolas}[Scale=0.86]
+
+% Tahoma : couverture arabe Windows (Amiri / Noto Naskh / Traditional Arabic absents)
+\newfontfamily\arabicfont{Tahoma}[
+  Script=Arabic,
+  Scale=1.08,
+  BoldFont={Tahoma Bold},
+  ItalicFont={Tahoma},
+  BoldItalicFont={Tahoma Bold}
+]
+\newfontfamily\arabicfontsf{Tahoma}[Script=Arabic,Scale=1.06,BoldFont={Tahoma Bold}]
+\newfontfamily\arabicfonttt{Consolas}[Scale=0.86]
+
+\usepackage[a4paper,left=1.55cm,right=1.55cm,top=1.7cm,bottom=1.75cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+
+\definecolor{umiblue}{RGB}{0,82,147}
+\definecolor{umiteal}{RGB}{0,110,110}
+\definecolor{rowalt}{RGB}{242,247,252}
+\definecolor{coverbg}{RGB}{8,32,58}
+\definecolor{accentgold}{RGB}{196,154,58}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=umiblue,
+  urlcolor=umiteal,
+  pdftitle={CAMPUS Ω — Fiche jury features, métriques, modèles (FR/AR)},
+  pdfauthor={Achraf ER-RAHOUTI}
+}
+
+\setstretch{1.07}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.38em}
+\setlist[itemize]{leftmargin=1.15em,itemsep=0.12em,topsep=0.2em,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.25em,itemsep=0.12em,topsep=0.2em,parsep=0pt}
+
+\titleformat{\section}{\sffamily\large\bfseries\color{umiblue}}{\thesection.}{0.5em}{}[\vspace{-0.4em}{\color{umiblue}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{umiteal}}{\thesubsection}{0.45em}{}
+\titleformat{\subsubsection}{\sffamily\small\bfseries\color{umiblue}}{\thesubsubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{0.85em}{0.35em}
+\titlespacing*{\subsection}{0pt}{0.65em}{0.2em}
+\titlespacing*{\subsubsection}{0pt}{0.45em}{0.12em}
+
+\newcommand{\feat}[1]{\texttt{\detokenize{#1}}}
+% bidi \lr n'est pas toujours défini ; Latin dans un contexte arabe
+\newcommand{\lr}[1]{\text{\textfrench{#1}}}
+\newcommand{\srcnote}{\footnotesize\textit{Sources :} \feat{feature_contract.py} (\feat{um6p-features-v1}), \feat{um6p_preprocessing.py}, \feat{serving/main.py} (\feat{Um6pFeatures}/\feat{AnomalyFeatures}), \feat{train_um6p_forecast.py}, \feat{train_um6p_anomaly.py}, \texttt{chapitre3.tex}, \texttt{ch4\_mlops\_models.tex}, \feat{um6p_model_comparison.csv}.}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\rowcolors{2}{rowalt}{white}
+
+\newcommand{\jurybox}[1]{%
+\begin{LTR}
+\noindent
+\colorbox{umiblue!8}{%
+\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+\vspace{2pt}\sffamily\small #1\vspace{2pt}
+\end{minipage}}\\[4pt]
+\end{LTR}}
+
+\newcommand{\warnbox}[1]{%
+\begin{LTR}
+\noindent
+\colorbox{accentgold!14}{%
+\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+\vspace{2pt}\sffamily\small #1\vspace{2pt}
+\end{minipage}}\\[4pt]
+\end{LTR}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{umiblue}CAMPUS $\Omega$ · fiche jury}
+\fancyhead[R]{\sffamily\small Achraf ER-RAHOUTI}
+\fancyfoot[C]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\begin{document}
+
+% =============================================================================
+% COUVERTURE
+% =============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[coverbg] (current page.south west) rectangle (current page.north east);
+  \fill[umiblue] (current page.north west) rectangle ([yshift=-3.35cm]current page.north east);
+  \fill[accentgold] ([yshift=-3.35cm]current page.north west) rectangle ([yshift=-3.48cm]current page.north east);
+  \node[anchor=south east,inner sep=0] at ([xshift=-0.4cm,yshift=0.4cm]current page.south east) {%
+    \begin{tikzpicture}
+      \fill[white!8] (0,0) -- (-7.2,0) -- (-4.1,3.4) -- (0,1.1) -- cycle;
+      \fill[umiblue!50] (0,0) -- (-4.6,0) -- (-2.4,2.1) -- cycle;
+    \end{tikzpicture}};
+\end{tikzpicture}
+
+\vspace*{0.15cm}
+{\color{white}\sffamily
+\begin{center}
+{\Large Université Moulay Ismaïl · UM6P Benguerir}\\[0.35em]
+{\small Master Data Science \& Intelligence Artificielle \quad·\quad 2025--2026}
+\end{center}
+}
+
+\vspace{2.55cm}
+\begin{center}
+{\color{accentgold}\sffamily\fontsize{13}{16}\selectfont PFE \quad·\quad Jumeau numérique énergétique}\\[0.55em]
+{\color{white}\sffamily\fontsize{32}{36}\selectfont\bfseries CAMPUS $\Omega$}\\[0.7em]
+{\color{white}\sffamily\fontsize{16}{20}\selectfont Fiche jury}\\[0.35em]
+{\color{accentgold}\sffamily\fontsize{15}{19}\selectfont Features · Métriques · Modèles · Matrices}\\[1.1em]
+{\color{white!85}\sffamily\large بطاقة لجنة المناقشة}\\[0.2em]
+{\color{accentgold}\sffamily\large الميزات · المقاييس · النماذج · المصفوفات}
+\end{center}
+
+\vspace{1.6cm}
+\begin{center}
+{\color{white}\sffamily\Large\bfseries Achraf ER-RAHOUTI}\\[0.45em]
+{\color{white!80}\sffamily\small Encadrants : Pr.\ Ali Oubelkacem (UMI) \quad·\quad M.\ Khalid Baba (UM6P)}\\[0.9em]
+{\color{white!70}\sffamily\small Document bilingue FR / AR \quad·\quad chiffres du dépôt uniquement}\\[0.2em]
+{\color{white!70}\sffamily\small WAPE 2,066\,\% \quad·\quad RMSE 6,529\,kW \quad·\quad MAE 4,848\,kW \quad·\quad $R^2$ 0,9603}\\[0.15em]
+{\color{white!70}\sffamily\small 23 \feat{Um6pFeatures} \quad·\quad 8 modèles \quad·\quad LightGBM Production \quad·\quad IF non supervisé}
+\end{center}
+
+\vfill
+\begin{center}
+{\color{white!55}\sffamily\small Source : \texttt{FEATURES\_METRICS\_MODELS.md} \quad·\quad ne pas mélanger \feat{Um6pFeatures} / \feat{AshraeFeatures}}
+\end{center}
+\vspace{0.6cm}
+\end{titlepage}
+
+% =============================================================================
+% PARTIE FRANÇAISE
+% =============================================================================
+\part*{\sffamily Partie française}
+\addcontentsline{toc}{part}{Partie française}
+
+\noindent\textit{Usage.} Fiche de soutenance : chaque bloc tient en 20--40\,s. Les chiffres proviennent du dépôt (contrat Gold, artefacts d'entraînement), pas d'un cours générique.\\
+\srcnote
+
+\jurybox{\textbf{Honnêteté (à dire tôt).} Les résultats portent sur un \textbf{jumeau} : profils ASHRAE GEP~III cyclés + météo réelle Open-Meteo Benguerir. Ce ne sont \textbf{pas} des compteurs campus certifiés. Le schéma servi est \feat{Um6pFeatures}, jamais \feat{AshraeFeatures} (\feat{square_feet}).}
+
+\section{Ce que le modèle voit}
+
+Le contrat de prévision \feat{um6p-features-v1} expose \textbf{23} colonnes \feat{Um6pFeatures} vers LightGBM Production. L'anomalie utilise un schéma distinct (\textbf{16} \feat{AnomalyFeatures}). Les lags sont construits \emph{après} le filtre d'outage, avec \texttt{shift(1)} : pas de fuite de \(y_t\) dans \(X_t\).
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\footnotesize
+\begin{tabular}{@{}L{2.4cm}L{4.6cm}L{8.4cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Contrat} & \color{white}\textbf{Compte} & \color{white}\textbf{Rôle} \\
+\midrule
+Cible & \feat{campus_load_kw} & Charge horaire agrégée du campus (kW). \\
+Prévision & \textbf{23} colonnes \feat{Um6pFeatures} & Entrées LightGBM Production (\texttt{POST /predict}). \\
+Gold Parquet & 23 features + \feat{event_ts} + cible = \textbf{25} & \feat{GOLD_KEEP_COLUMNS}. \\
+Anomalie & \textbf{16} colonnes \feat{AnomalyFeatures} & Isolation Forest --- schéma \emph{différent}. \\
+Fenêtre & \feat{operational_start = 2024-05-15} & Filtre \textbf{avant} lags / rolling. \\
+Volume & 17\,544\,h brutes \(\to\) \textbf{3\,383}\,h outage écartées \(\to\) \textbf{13\,993}\,h Gold & Dont 168\,h de warm-up lags. \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\jurybox{Le Gold a 23 features de prévision. L'Isolation Forest en a 16, plus compactes, avec les \textbf{shares} de pôles et le résidu --- des grandeurs \textbf{interdites} en prévision pour ne pas fuiter la cible.}
+
+\section{Features --- une par une}
+
+Ordre du contrat \feat{UM6P_FORECAST_FEATURES}. Construction : \feat{add_temporal_load_features()} \textbf{après} \feat{filter_sensor_outages()}.
+
+\subsection{Cible}
+
+\textbf{\feat{campus_load_kw}} --- kW, charge horaire du jumeau (pôles GU + Science + Engineering). C'est la grandeur prévue (\texttt{POST /predict}) et l'état courant lu par l'IF (\texttt{POST /anomaly}).
+
+\textbf{Impact.} Moyenne opérationnelle \(\approx 223\)\,kW ; pics \(> 300\)\,kW. Sans le filtre janvier--mai (zéros), LightGBM et l'IF apprennent que « normal = 0\,kW ».
+
+\subsection{Calendrier cyclique (sin / cos)}
+
+On n'envoie \textbf{pas} l'heure brute 0--23 : 23\,h et 0\,h seraient « loin » pour un modèle linéaire. On mappe la période sur un cercle : \(\sin(2\pi x / P)\), \(\cos(2\pi x / P)\).
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{2.55cm}C{1.15cm}L{2.55cm}L{4.55cm}L{4.55cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Feature} & \color{white}\textbf{Unité} & \color{white}\textbf{Construction} & \color{white}\textbf{Utilité} & \color{white}\textbf{Signe / impact} \\
+\midrule
+\feat{hour_sin}/\feat{hour_cos} & \([-1,1]\) & heure / 24 & Cycle journalier (creux nuit, rampe matin, plateau) & Forts après les lags. Notebook XGBoost : \feat{hour_sin} 0,024 · \feat{hour_cos} 0,022 --- 3\textsuperscript{e} et 4\textsuperscript{e} importances. \\
+\feat{dow_sin}/\feat{dow_cos} & \([-1,1]\) & jour semaine / 7 & Semaine universitaire \(\neq\) week-end & \feat{dow_sin} 0,017. Distingue lun.--ven.\ vs sam.--dim.\ sans casser dimanche\(\to\)lundi. \\
+\feat{month_sin}/\feat{month_cos} & \([-1,1]\) & mois / 12 & Saison (chaud Benguerir \(\to\) clim) & Plus faible que l'heure : le jumeau a déjà \feat{doy_*} et la météo. \\
+\feat{doy_sin}/\feat{doy_cos} & \([-1,1]\) & jour année / 365,25 & Saison plus fine (équinoxes, rentrée) & Spécifique \feat{Um6pFeatures} (absent d'\feat{AshraeFeatures}). Complète HDD/CDD. \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\jurybox{\(\sin\) et \(\cos\) évitent le saut artificiel à minuit. L'heure cyclique est le premier signal \textbf{non-lag} : le campus a un profil horaire très marqué.}
+
+\subsection{Indicateurs calendaires}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\footnotesize
+\begin{tabular}{@{}L{2.3cm}C{1.2cm}L{3.2cm}L{4.4cm}L{4.3cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Feature} & \color{white}\textbf{Unité} & \color{white}\textbf{Construction} & \color{white}\textbf{Pourquoi} & \color{white}\textbf{Impact} \\
+\midrule
+\feat{is_weekend} & 0/1 & \texttt{dayofweek \(\geq 5\)} & Occupation week-end plus basse & Signe \textbf{négatif} attendu (moins d'amphis / labos). \\
+\feat{is_break} & 0/1 & \texttt{academic\_term == "break"} & Vacances / rupture pédagogique du calendrier jumeau & Signe \textbf{négatif}. L'IF le garde (régime « campus vide » \(\neq\) anomalie). \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\jurybox{\feat{is_break} n'est pas un jour férié ASHRAE : c'est le calendrier académique du jumeau. Le retirer fait prendre une vacance pour une panne.}
+
+\subsection{Lags et rolling --- le cœur du jumeau}
+
+Tous \textbf{causaux} : calculés sur la série \textbf{déjà filtrée} (pas de zéros janvier--mai dans le lag).
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{2.85cm}C{0.85cm}L{3.35cm}L{4.0cm}L{4.3cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Feature} & \color{white}\textbf{Unité} & \color{white}\textbf{Construction} & \color{white}\textbf{Pourquoi} & \color{white}\textbf{Impact} \\
+\midrule
+\feat{load_lag_1h} & kW & charge à \(t-1\) & Inertie horaire (un campus ne saute pas de 80\,kW en une heure hors incident) & \textbf{Prédicteur n\textsuperscript{o}1.} Pearson \(r \approx 0{,}93\). Gain XGBoost notebook \textbf{0,71}. La baseline Production \textbf{est} ce lag. \\
+\feat{load_lag_24h} & kW & charge à \(t-24\) & Même heure la veille (profil journalier) & \textbf{n\textsuperscript{o}2.} Pearson \(r \approx 0{,}90\). Gain \textbf{0,13}. Fort, mais \textbf{moins} que le lag 1\,h (jumeau très persistant). \\
+\feat{load_lag_168h} & kW & charge à \(t-168\) & Même heure la semaine précédente & Pearson \(r \approx 0{,}77\). Gain \textbf{0,021}. Rythme hebdo (lundi vs dimanche). \\
+\feat{rolling_mean_24h} & kW & moyenne des 24\,h \textbf{précédentes} (\texttt{shift(1).rolling(24)}) & Niveau récent (régime haut / bas) & Pearson \(r \approx 0{,}69\). Gain \textbf{0,012}. Lisse le bruit sans copier \(y_t\). \\
+\feat{rolling_std_24h} & kW & écart-type 24\,h passé & Volatilité récente & Faible en prévision ; \textbf{critique} pour l'IF (z-score). \\
+\feat{rolling_mean_168h} & kW & moyenne 168\,h passée & Tendance hebdomadaire & Faible gain isolé ; ancre le niveau de saison. \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\warnbox{\textbf{Piège.} « Le lag 24\,h domine toujours. » \textbf{Réponse.} Sur l'\textbf{ancien} ASHRAE (\feat{square_feet}), oui : \feat{lag_24h} était n\textsuperscript{o}1 (gain 0,64). Sur \textbf{ce} jumeau, Pearson et le notebook XGBoost disent \feat{load_lag_1h} d'abord, puis 24\,h. Persistence horaire \(>\) cycle quotidien.\\[0.25em]
+\textbf{Fuite.} Les rolling sont en \texttt{shift(1)} : l'heure courante n'entre \textbf{pas} dans la moyenne. Sinon WAPE truqué.}
+
+\subsection{Météo Benguerir (Open-Meteo, jointure event\_ts)}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{3.15cm}C{1.3cm}L{2.9cm}L{3.7cm}L{4.3cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Feature} & \color{white}\textbf{Unité} & \color{white}\textbf{Construction} & \color{white}\textbf{Pourquoi} & \color{white}\textbf{Impact} \\
+\midrule
+\feat{temperature_c} & °C & météo réelle Benguerir & HVAC campus (clim surtout) & Pearson \textbf{faible} \(r \approx 0{,}08\) en linéaire. LightGBM s'en sert via \textbf{non-linéarité} + interactions. \\
+\feat{relative_humidity_pct} & \% & idem & Confort / enthalpie, clim & Lien linéaire faible ; utile avec \feat{temp_x_humidity}. \\
+\feat{wind_speed} & Open-Meteo (km/h ou m/s selon CSV) & \feat{merge_benguerir_weather} & Infiltration, ressenti, parfois refroidissement naturel & Optionnelle si la fusion réussit ; contrat v1 l'inclut. Impact secondaire. \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\jurybox{La météo seule corrèle peu (\(0{,}08\)). Ce n'est pas que la température ne compte pas : l'effet passe par \textbf{CDD, HDD et les interactions}, et par les arbres, pas par une droite.}
+
+\subsection{Interactions et degrés-jours (base 18 °C)}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{2.7cm}C{1.55cm}L{2.85cm}L{3.7cm}L{4.55cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Feature} & \color{white}\textbf{Unité} & \color{white}\textbf{Construction} & \color{white}\textbf{Pourquoi} & \color{white}\textbf{Impact} \\
+\midrule
+\feat{temp_x_hour} & °C·h & \feat{temperature_c} \(\times\) \texttt{hour} & 35\,°C à 15\,h \(\neq\) 35\,°C à 3\,h (occupation \(\times\) clim) & Gain XGBoost notebook \textbf{0,011} (8\textsuperscript{e}). Chaleur \textbf{en journée} pousse la charge. \\
+\feat{HDD} & °C & \(\max(18-T,0)\) & Degré-heure \textbf{chauffage} & \(T<18\)\,°C \(\to\) chauffage (hivers / nuits Benguerir). Moins dominant qu'en Europe. \\
+\feat{CDD} & °C & \(\max(T-18,0)\) & Degré-heure \textbf{climatisation} & \(T>18\)\,°C \(\to\) \textbf{hausse} de charge. Signal météo le plus lisible à Benguerir. \\
+\feat{temp_x_humidity} & °C (\(T\times\)HR/100) & interaction confort & Chaud + humide \(\to\) clim plus dure (enthalpie) & Spécifique Um6p. Pearson linéaire modeste ; les arbres s'en servent pour les \textbf{pics d'été}. \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\jurybox{CDD monte au-dessus de 18\,°C : on attend \textbf{plus} de kW. HDD est l'inverse (froid). \feat{temp_x_humidity} est le combo étouffant. On ne mélange pas cela avec \feat{dew_temperature} ASHRAE.}
+
+\subsection{Features uniquement Isolation Forest (hors prévision)}
+
+Interdites en forecast : elles \textbf{contiennent} \(y_t\) ou une décomposition quasi égale à \(y_t\).
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{2.85cm}C{1.4cm}L{3.15cm}L{3.7cm}L{4.25cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Feature} & \color{white}\textbf{Unité} & \color{white}\textbf{Construction} & \color{white}\textbf{Pourquoi l'IF} & \color{white}\textbf{Impact} \\
+\midrule
+\feat{campus_load_kw} & kW & charge \textbf{courante} & L'IF juge l'heure actuelle, il ne prévoit pas & Pic 320\,kW isolé vs plateau 223\,kW. \\
+\feat{load_residual_24h} & kW & \(y_t - \) \feat{rolling_mean_24h} & Écart au régime des 24\,h & Gros résidu = candidat anomalie (pic ou creux). \\
+\feat{load_zscore_24h} & --- & résidu / (\texttt{std\_24h}+\(\varepsilon\)) & Résidu \textbf{normalisé} (+20\,kW \(\neq\) si \(\sigma=5\) ou \(30\)) & Seuil d'étrangeté indépendant du niveau. \\
+\feat{gu_share} & fraction & \feat{gu_load_kw}/\texttt{campus} & Mix pôle gouvernance (\(\sim 40\,\%\) design) & Déséquilibre de mix \textbf{sans} recopier l'amplitude. \\
+\feat{science_share} & fraction & idem Science (\(\sim 35\,\%\)) & Labos vs services & Mix atypique (ex.\ Science à 70\,\% vs design \(\sim 35\,\%\)). \\
+\feat{engineering_share} & fraction & idem Engineering (\(\sim 25\,\%\)) & Ateliers / salles de cours & Power BI affiche 37/34/28\,\% par arrondi visuel --- le \textbf{contrat} reste les shares Gold. \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\jurybox{Les kW bruts des pôles recopient presque la cible trois fois. On les remplace par des \textbf{parts}. L'IF voit un mix bizarre ; LightGBM ne les voit pas, sinon il tricherait.}
+
+\subsection{Ce qu'on ne met pas dans Um6pFeatures}
+
+\begin{itemize}
+  \item \feat{square_feet}, \feat{air_temperature}, \feat{dew_temperature}, \feat{cloud_coverage}, \feat{lag_1h} (nom ASHRAE) \(\to\) \textbf{autre schéma}.
+  \item Shares de pôles \(\to\) fuite.
+  \item \feat{load_residual_24h} / z-score \(\to\) fuite (utilisent \(y_t\)).
+  \item Heures \(\feat{campus_load_kw} \leq 1\) et tout \(\feat{event_ts} < 2024\textrm{-}05\textrm{-}15\).
+\end{itemize}
+
+\section{Métriques --- formules en mots, seuils de ce campus}
+
+Toutes calculées dans \feat{eval_reg()} sur le \textbf{test temporel 80/20} (queue sept.--déc.\ 2025, \textbf{pas} de shuffle). Prédictions clipées à \(\geq 0\)\,kW.
+
+\subsection{WAPE --- la métrique qui décide}
+
+\textbf{En mots.} Somme des erreurs absolues, divisée par la somme des charges observées, multipliée par 100. Une heure à 250\,kW pèse plus qu'une heure à 80\,kW --- c'est voulu.
+
+\textbf{Sur ce campus.} LightGBM \textbf{2,066\,\%}. Gate CI \feat{DEFAULT_WAPE_MAX = 3.0} (\feat{gates.py}). Baseline lag 1\,h = \textbf{3,185\,\%} \(\to\) elle \textbf{raterait} la gate. Marge \(\approx 1{,}12\) point (\(\sim 35\,\%\) d'erreur en moins vs naïve).
+
+\textbf{Pourquoi pas MAPE.} MAPE divise \textbf{heure par heure} par \(y_t\). Une heure à 5\,kW avec 2\,kW d'erreur = 40\,\% et explose la moyenne. Après outage on a filtré les zéros, mais il reste des creux. Le \textbf{WAPE} agrège le dénominateur : « 2\,\% de la charge totale », pas une moyenne de pourcentages instables.
+
+\jurybox{On gate à 3\,\%. La naïve est à 3,19\,\%, donc le feature engineering \textbf{sert} : sans Gold, on ne passe pas. LightGBM à 2,07\,\% n'est pas un WAPE de compteurs live.}
+
+\subsection{RMSE --- 6,529\,kW}
+
+\textbf{En mots.} Racine de la moyenne des carrés d'erreur. Punit les \textbf{gros} écarts (un pic raté de 40\,kW coûte plus que dix écarts de 4\,kW).
+
+\textbf{Lecture campus.} \(\sim 6{,}5\)\,kW d'erreur RMS sur une charge \(\sim 223\)\,kW. Complément du WAPE ; \textbf{ne décide pas} la promotion seul.
+
+\subsection{MAE --- 4,848\,kW}
+
+\textbf{En mots.} Moyenne des valeurs absolues d'erreur, même poids pour chaque heure. Plus « médian » que le RMSE. L'écart RMSE--MAE (6,53 vs 4,85) signale des queues (pics).
+
+\subsection{R² --- 0,9603}
+
+\textbf{En mots.} Part de variance de la charge expliquée, par rapport à prédire la moyenne. \(0{,}96\) = le modèle suit le profil, pas seulement le niveau moyen. La baseline lag 1\,h est déjà à \(0{,}89\) : la série est autocorrélée ; le gain LightGBM est le \textbf{reste} (calendrier + météo + non-linéarité).
+
+\subsection{Contrôle train / test (um6p\_train\_test\_fit.csv)}
+
+LightGBM : WAPE train 1,443\,\% / test 2,066\,\% / gap 0,623 \(\to\) verdict script \textbf{BON FIT} (gap \(< 1{,}5\) et test \(< 5\,\%\)). ExtraTrees gap 1,113 : un peu plus collé au train, WAPE test quasi identique --- on garde LightGBM pour le packaging Docker (\(\sim 2\)\,ms).
+
+\subsection{Isolation Forest --- pas de F1}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\footnotesize
+\begin{tabular}{@{}L{3.5cm}L{4.2cm}L{7.7cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Métrique IF} & \color{white}\textbf{Valeur} & \color{white}\textbf{Utilité} \\
+\midrule
+\feat{contamination} & \(\sim 1\,\%\) (dynamique \feat{suggest_contamination}) & Budget d'alertes : viser \(\sim 1\,\%\) des heures. \\
+\feat{n_anomalies} & \textbf{140} / 13\,993 & Volume de triage, \textbf{pas} une vérité terrain. \\
+\feat{anomaly_rate} & \(\approx 1{,}00\,\%\) & Cohérent avec la contamination --- \textbf{pas une preuve de qualité}. \\
+\feat{mean_load_normal} & \(\approx 223\)\,kW & Après filtre : les « normaux » sont opérationnels. \\
+\feat{mean_load_anomaly} & \(\approx 229{,}5\)\,kW & Avant filtre : \textbf{6,2\,kW} (les zéros). Le filtre a changé \textbf{ce} que l'IF signale. \\
+F1 / précision / rappel & \textbf{absents} & Pas de labels d'anomalies métier. Dire « unsupervised, triage ». \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\warnbox{Je n'ai \textbf{pas} de matrice de confusion. L'IF n'a pas d'étiquettes. Les 140 points sont un \textbf{triage} à 1\,\%, pas une F1. Inventer une précision serait mensonger.}
+
+\subsection{PSI --- moniteur, pas note du modèle}
+
+\textbf{En mots.} On découpe chaque feature (déciles d'\textbf{entraînement}) ; on compare la part actuelle \(q\) à la part attendue \(p\) : somme \((q-p)\ln(q/p)\).
+
+Features monitorées (\feat{build_drift_baseline.py}) : \feat{temperature_c}, \feat{relative_humidity_pct}, \feat{load_lag_1h}, \feat{rolling_mean_24h}. Fenêtre serving : 500 points, min.\ 50.
+
+\textbf{Seuils} (\feat{drift.py} / \texttt{GET /drift}) : \(< 0{,}10\) stable · \(0{,}10\)--\(0{,}25\) modéré · \(\mathbf{> 0{,}25}\) significatif.
+
+\textbf{Démo replay.} PSI max \(\approx \mathbf{6{,}97}\) = \textbf{significatif}. Ce n'est pas « le modèle est faux » : le replay IoT n'a pas la même distribution que le Gold d'entraînement. Un PSI élevé ici, c'est le \textbf{moniteur qui marche}. Avant des meters réels, on re-baseline.
+
+Pas de SHAP versionné sur le LightGBM Production. L'importance disponible est (1)~Pearson Gold, (2)~gain \textbf{XGBoost} du notebook (jeu un peu plus maigre, avant \feat{doy_*}/HDD/CDD/\feat{wind_speed}/\feat{temp_x_humidity}). Ne pas citer \feat{platform/eda/feature_importance.csv} : c'est le \textbf{legacy ASHRAE} (\feat{square_feet}).
+
+\section{Modèles --- les 8 + Isolation Forest + CatBoost}
+
+Même Gold, même split temporel, expérience MLflow \feat{UM6P-Campus-Energy}. Zoo : \feat{train_um6p_forecast.py} \feat{_model_zoo()}.
+
+\subsection{Tableau champion (test)}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}c L{2.55cm} L{2.55cm} r r r r L{3.35cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Rang} & \color{white}\textbf{Modèle} & \color{white}\textbf{Famille} & \color{white}\textbf{WAPE \%} & \color{white}\textbf{RMSE} & \color{white}\textbf{MAE} & \color{white}\(\boldsymbol{R^2}\) & \color{white}\textbf{Verdict dépôt} \\
+\midrule
+1 & \textbf{LightGBM} & Boosting histogrammes & \textbf{2,066} & \textbf{6,529} & \textbf{4,848} & \textbf{0,9603} & \textbf{Production} \feat{um6p-lightgbm-campus} \\
+2 & ExtraTrees & Forêt (splits aléatoires) & 2,077 & 6,624 & 4,875 & 0,9591 & Évalué, non servi \\
+3 & HistGBM & Boosting sklearn & 2,077 & 6,555 & 4,875 & 0,9600 & Évalué, artefact pkl \\
+4 & XGBoost & Boosting & 2,130 & 6,754 & 4,999 & 0,9575 & Longtemps candidat ; pas le défaut Docker \\
+5 & RandomForest & Bagging & 2,206 & 7,153 & 5,178 & 0,9523 & Évalué \\
+6 & Ridge & Linéaire L2 + scaler & 2,629 & 8,096 & 6,171 & 0,9390 & Baseline savante \\
+7 & ElasticNet & Linéaire L1+L2 + scaler & 2,668 & 8,264 & 6,262 & 0,9364 & Évalué \\
+8 & Baseline (\feat{load_lag_1h}) & Naïf & 3,185 & 10,653 & 7,475 & 0,8943 & Plancher ; \textbf{au-dessus} de la gate 3\,\% \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+Gain LightGBM vs naïve : \(\approx -1{,}12\) pt WAPE, RMSE \(-39\,\%\). Inférence LightGBM \(\approx 2\)\,ms (ch.~3).
+
+\subsection{Comment chacun prédit}
+
+\begin{description}[style=nextline,leftmargin=1.1em,font=\sffamily\bfseries\color{umiblue},itemsep=0.28em]
+\item[Baseline (\feat{load_lag_1h})] Copie la charge d'il y a une heure. Zéro apprentissage. Sert à prouver que le Gold \textbf{ajoute} quelque chose : 3,185\,\% \(>\) gate 3\,\%.
+\item[Ridge] Droite après \feat{StandardScaler} : \(\hat y = w^\top x\), pénalité L2 (\texttt{alpha=1}). Capture l'essentiel des lags (d'où 2,63\,\%, déjà sous 3\,\%) mais \textbf{rate} clim \(\times\) heure \(\times\) break. Le problème n'est pas 100\,\% linéaire.
+\item[ElasticNet] Comme Ridge, plus un peu de L1 (\texttt{l1\_ratio=0.3}) qui peut mettre des poids à zéro. Ici \textbf{légèrement pire} que Ridge (2,668 vs 2,629) : on n'avait pas besoin d'un sparse brutal, les 23 colonnes servent.
+\item[RandomForest] Moyenne de 250 arbres (\texttt{max\_depth=14}). Chaque arbre partitionne lags / calendrier / météo. Robuste, plus lent (\(\sim 8\)\,ms), un peu moins précis que le boosting (2,21\,\%).
+\item[ExtraTrees] Comme une forêt, mais seuils de split \textbf{tirés au hasard} (moins de variance, souvent plus de biais). Ici \textbf{quasi champion} (2,077\,\%). Non retenu : artefact LightGBM déjà dans l'image, latence, écosystème MLflow du PFE.
+\item[HistGBM] \feat{HistGradientBoostingRegressor}, boosting sklearn par histogrammes (cousin de LightGBM). \texttt{max\_iter=350}, \texttt{max\_depth=6}. WAPE 2,077\,\%, \(R^2\) 0,960. Témoin « sklearn pur » ; pas le pkl Docker par défaut.
+\item[XGBoost] Boosting régularisé (\texttt{n\_estimators=400}, \texttt{max\_depth=6}, \texttt{lr=0.05}). Fit avec \texttt{eval\_set} test. WAPE 2,13\,\%. Très bon ; cédé à LightGBM pour le WAPE et le bundle \feat{um6p_lightgbm_campus.pkl}. Les importances du \textbf{notebook} viennent de lui (jeu à 17 colonnes, avant contrat 23).
+\item[LightGBM (Production)] Boosting par histogrammes, croissance leaf-wise (\texttt{n\_estimators=400}, \texttt{max\_depth=6}, \texttt{lr=0.05}, \texttt{subsample=0.85}). Enchaîne des arbres qui corrigent l'erreur du précédent. C'est lui qui capte CDD \(\times\) occupation sans qu'on écrive la formule. Servi \feat{MODEL_KIND=um6p}, registre \feat{um6p-lightgbm-campus}.
+\item[CatBoost] \textbf{Pas dans les 8.} Comparé \textbf{conceptuellement} au ch.~2 (catégorielles natives). Non entraîné : LightGBM / XGBoost / HistGBM couvrent déjà le boosting, packaging MLOps plus direct. Si le jury demande « pourquoi pas CatBoost ? » : évalué dans l'état de l'art, \textbf{pas} dans \feat{_model_zoo()}.
+\item[Isolation Forest] \feat{RobustScaler} \(\to\) 300 arbres d'isolation. Une observation « facile à isoler » (peu de coupes) = score atypique. Contamination \(\sim 1\,\%\) \(\to\) \(\sim 140\) flags. Export ONNX \feat{um6p_if_campus.onnx}. \textbf{Pas} un classifieur supervisé.
+\item[Pôles (hors les 8)] XGBoost séparés \feat{gu_load_kw} / science / engineering si colonnes présentes (pas dans le Gold contrat). Option \texttt{--skip-poles}.
+\end{description}
+
+\subsection{Pourquoi LightGBM et pas ExtraTrees ?}
+
+ExtraTrees est à 2,077\,\%, LightGBM à 2,066\,\% --- l'écart est petit. On retient LightGBM parce que c'est le \textbf{meilleur WAPE}, l'artefact déjà \textbf{intégré} dans Docker, et \(\sim 2\)\,ms. Ce n'est pas un écart scientifique énorme ; c'est un choix \textbf{MLOps}.
+
+\section{« La matrice » --- ce qui existe vraiment}
+
+Il n'y a \textbf{pas} une seule matrice. Trois objets dans le mémoire / le code ; un quatrième que le jury attend souvent \textbf{n'existe pas}.
+
+\subsection{Matrice de corrélation Pearson (celle du mémoire)}
+
+\textbf{Où.} \texttt{chapitre3.tex}, fig.~\texttt{correlation\_matrix\_gold.png}, générée par \texttt{latex\_report/scripts/generate\_correlation\_matrix.py} sur le Gold (13\,993\,h).
+
+\textbf{Lecture.} Chaque case est \(r\) entre \(-1\) et \(1\). La première ligne / colonne utile est \feat{campus_load_kw}. Les lags sont \textbf{rouges foncés} (\(0{,}93\) / \(0{,}90\) / \(0{,}77\)) : le campus d'à l'heure d'avant ressemble à maintenant --- d'où la baseline forte. Température et humidité sont \textbf{pâles} (\(\sim 0{,}08\)) : pas de droite météo\(\to\)kW. \feat{is_weekend} / \feat{is_break} ne sont pas colinéaires avec la cible au point d'exploser Ridge. Les shares de pôles ne sont \textbf{pas} dans cette heatmap forecast : elles sont réservées à l'IF. Si deux lags sont très corrélés entre eux, ce n'est pas un bug : LightGBM s'en arrange ; Ridge le sent (écart 2,63 vs 2,07).
+
+\subsection{Tableau d'importance (notebook XGBoost, pas SHAP)}
+
+Top 8 (jeu notebook, 17 features) : \feat{load_lag_1h} 0,71 · \feat{load_lag_24h} 0,13 · \feat{hour_sin} 0,024 · \feat{hour_cos} 0,023 · \feat{load_lag_168h} 0,021 · \feat{dow_sin} 0,017 · \feat{rolling_mean_24h} 0,012 · \feat{temp_x_hour} 0,011.
+
+Le gain mesure à quel point un split sur cette colonne \textbf{réduit l'erreur}. Ici 84\,\% du gain est dans \textbf{deux lags}. Le calendrier et \feat{temp_x_hour} jouent en \textbf{complément} (le 1,12 point WAPE au-dessus de la naïve). Ce n'est \textbf{pas} l'importance LightGBM Production 23 colonnes ; c'est le diagnostic du notebook. Pas de SHAP dans le dépôt UM6P.
+
+\subsection{Tableau de comparaison des 8 modèles}
+
+\feat{um6p_model_comparison.csv} + \texttt{tab:huit-modeles} (ch.~4). C'est une \textbf{matrice de ranking}, pas une corrélation. Lire \textbf{en colonnes} : WAPE pour la gate, RMSE pour les pics, \(R^2\) pour le suivi de forme. La ligne 8 au-dessus de 3\,\% justifie tout le Gold.
+
+\subsection{Matrice de confusion --- n'existe pas}
+
+Aucune \emph{confusion matrix} dans le code, le mémoire ou les notebooks UM6P. L'Isolation Forest est \textbf{non supervisé} : pas de \(y\) « anomalie métier ». Inventer TP/FP serait une faute. On montre les \textbf{140} scores, le before/after outage (6,2\,kW \(\to\) 229,5\,kW), et on s'arrête.
+
+\section{Enchaînement oral 90 secondes}
+
+\begin{enumerate}
+  \item 23 features Um6p, pas Ashrae. Gold après le 15 mai 2024, 13\,993 heures.
+  \item Les lags dominent : lag 1\,h à \(r=0{,}93\) (inertie). Lag 24\,h = profil journalier. Sans ça, WAPE 3,19\,\%, gate ratée.
+  \item Calendrier en \(\sin/\cos\) + \feat{is_break} pour les vacances. Météo Benguerir via CDD / interaction, pas via une corrélation linéaire (\(r=0{,}08\)).
+  \item LightGBM 2,07\,\% WAPE, RMSE 6,53\,kW, \(R^2=0{,}96\). ExtraTrees est collé ; on sert LightGBM. CatBoost n'est pas dans les 8.
+  \item IF 140 points, 1\,\%, pas de F1. Matrice du mémoire = Pearson Gold. Pas de confusion matrix.
+  \item PSI 6,97 en replay = moniteur, pas échec du WAPE. Jumeau, pas meters.
+\end{enumerate}
+
+\section{Anti-pièges}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\footnotesize
+\begin{tabular}{@{}L{4.6cm}L{10.8cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{Piège} & \color{white}\textbf{Réponse} \\
+\midrule
+Compteurs live UM6P & Confidentialité \(\to\) jumeau ASHRAE + météo Benguerir. \\
+MAPE 2\,\% & On reporte \textbf{WAPE} ; MAPE explose sur creux. \\
+F1 de l'IF & Pas de labels \(\to\) pas de F1. \\
+CatBoost meilleur & Pas entraîné ; boosting déjà couvert. \\
+Mélanger \texttt{/predict} ASHRAE & \feat{square_feet} vs \feat{doy_*}/\feat{temp_x_humidity} \(\to\) contrat cassé. \\
+PSI élevé = modèle mort & Replay \(\neq\) baseline train ; seuils 0,10 / 0,25. \\
+Importance \feat{square_feet} & Fichier EDA \textbf{legacy}, pas le campus. \\
+Lag 24\,h toujours n\textsuperscript{o}1 & Vrai ASHRAE historique ; \textbf{ici} lag 1\,h n\textsuperscript{o}1. \\
+Shares en prévision & Fuite (somme des pôles \(\approx\) campus). \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\clearpage
+% =============================================================================
+% PARTIE ARABE
+% =============================================================================
+\begin{otherlanguage}{arabic}
+\part*{{\arabicfont الجزء العربي}}
+\addcontentsline{toc}{part}{الجزء العربي}
+
+\noindent\textbf{الاستخدام.} بطاقة مناقشة: كل فقرة تُقال في 20--40 ثانية. الأرقام من المستودع (عقد Gold ونتائج التدريب)، وليست من مقرر عام.\\
+{\footnotesize المصادر: \lr{\feat{feature_contract.py}} (\lr{\feat{um6p-features-v1}})، \lr{\feat{um6p_preprocessing.py}}، \lr{\feat{serving/main.py}}، \lr{\feat{train_um6p_forecast.py}}، \lr{\feat{train_um6p_anomaly.py}}، \lr{\texttt{chapitre3.tex}}، \lr{\feat{um6p_model_comparison.csv}}.}
+
+\jurybox{\textbf{أمانة علمية (تُقال مبكرًا).} النتائج تخص \textbf{توأما رقميا}: ملامح ASHRAE GEP~III مُدوَّرة + طقس حقيقي من Open-Meteo لبن جرير. ليست عدّادات حرم جامعي معتمدة. المخطط المُقدَّم هو \lr{\feat{Um6pFeatures}} وليس \lr{\feat{AshraeFeatures}} (\lr{\feat{square_feet}}).}
+
+\section{ما الذي يراه النموذج فعلا}
+
+عقد التنبؤ \lr{\feat{um6p-features-v1}} يعرض \textbf{23} عمودا من \lr{\feat{Um6pFeatures}} نحو LightGBM في الإنتاج. كشف الشذوذ يستخدم مخططا مختلفا (\textbf{16} من \lr{\feat{AnomalyFeatures}}). تُبنى الإزاحات \emph{بعد} مرشّح الانقطاع، بـ \lr{\texttt{shift(1)}}: لا تسرّب لـ \(y_t\) داخل \(X_t\).
+
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\footnotesize
+\begin{tabular}{@{}L{2.4cm}L{4.6cm}L{8.4cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{العقد} & \color{white}\textbf{العدّ} & \color{white}\textbf{الدور} \\
+\midrule
+{\arabicfont الهدف} & \feat{campus_load_kw} & {\arabicfont الحمل الساعي المجمَّع للحرم (kW).} \\
+{\arabicfont التنبؤ} & \textbf{23} \feat{Um6pFeatures} & {\arabicfont مدخلات LightGBM للإنتاج (\lr{\texttt{POST /predict}}).} \\
+Gold Parquet & 23 + \feat{event_ts} + {\arabicfont الهدف} = \textbf{25} & \feat{GOLD_KEEP_COLUMNS} \\
+{\arabicfont الشذوذ} & \textbf{16} \feat{AnomalyFeatures} & Isolation Forest --- {\arabicfont مخطط مختلف} \\
+{\arabicfont النافذة} & \feat{operational_start = 2024-05-15} & {\arabicfont الترشيح \textbf{قبل} الإزاحات والمتوسطات المتحركة.} \\
+{\arabicfont الحجم} & 17\,544 h \(\to\) \textbf{3\,383} {\arabicfont ساعة انقطاع مستبعدة} \(\to\) \textbf{13\,993} Gold & {\arabicfont منها 168 ساعة إحماء للإزاحات.} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{otherlanguage}{arabic}
+\jurybox{طبقة Gold تضم 23 ميزة تنبؤ. أما Isolation Forest فله 16 ميزة أكثر اختصارا، مع \textbf{حصص} الأقطاب والبواقي --- مقادير \textbf{محظورة} في التنبؤ حتى لا يتسرّب الهدف.}
+
+\section{الميزات --- واحدة فواحدة}
+
+ترتيب العقد \lr{\feat{UM6P_FORECAST_FEATURES}}. البناء: \lr{\feat{add_temporal_load_features()}} \textbf{بعد} \lr{\feat{filter_sensor_outages()}}.
+
+\subsection{الهدف}
+
+\textbf{\lr{\feat{campus_load_kw}}} --- بالكيلوواط، الحمل الساعي للتوأم (أقطاب GU وScience وEngineering). هذا ما يُتنبَّأ به (\lr{\texttt{POST /predict}}) وما يقرؤه Isolation Forest كحالة جارية (\lr{\texttt{POST /anomaly}}).
+
+\textbf{الأثر.} المتوسط التشغيلي \(\approx 223\) kW؛ والقمم \(> 300\) kW. من دون مرشّح يناير--مايو (الأصفار)، يتعلم LightGBM وIsolation Forest أن « الطبيعي = 0 kW ».
+
+\subsection{التقويم الدوري (sin / cos)}
+
+لا نُرسل الساعة الخام 0--23: ستكون الساعة 23 والساعة 0 « بعيدتين » لنموذج خطي. نُسقط الدورة على دائرة: \(\sin(2\pi x / P)\)، \(\cos(2\pi x / P)\).
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{2.55cm}C{1.15cm}L{2.55cm}L{4.55cm}L{4.55cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{الميزة} & \color{white}\textbf{الوحدة} & \color{white}\textbf{البناء} & \color{white}\textbf{الفائدة} & \color{white}\textbf{الإشارة / الأثر} \\
+\midrule
+\feat{hour_sin}/\feat{hour_cos} & \([-1,1]\) & {\arabicfont الساعة / 24} & {\arabicfont الدورة اليومية (قاع ليلي، صعود صباحي، هضبة نهارية)} & {\arabicfont قوية بعد الإزاحات. دفتر XGBoost: \lr{\feat{hour_sin}} 0,024 · \lr{\feat{hour_cos}} 0,022 --- المرتبتان 3 و4.} \\
+\feat{dow_sin}/\feat{dow_cos} & \([-1,1]\) & {\arabicfont يوم الأسبوع / 7} & {\arabicfont الأسبوع الجامعي \(\neq\) عطلة نهاية الأسبوع} & {\arabicfont \lr{\feat{dow_sin}} 0,017. يميّز الإثنين--الجمعة عن السبت--الأحد دون كسر الانتقال الأحد\(\to\)الاثنين.} \\
+\feat{month_sin}/\feat{month_cos} & \([-1,1]\) & {\arabicfont الشهر / 12} & {\arabicfont الموسم (حر بن جرير \(\to\) تكييف)} & {\arabicfont أضعف من الساعة: للتوأم أصلا \lr{\feat{doy_*}} والطقس.} \\
+\feat{doy_sin}/\feat{doy_cos} & \([-1,1]\) & {\arabicfont يوم السنة / 365,25} & {\arabicfont موسم أدق (الاعتدالان، الدخول الجامعي)} & {\arabicfont خاص بـ \lr{\feat{Um6pFeatures}} (غائب عن \lr{\feat{AshraeFeatures}}). يكمّل HDD/CDD.} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{otherlanguage}{arabic}
+\jurybox{\(\sin\) و\(\cos\) يمنعان القفزة الاصطناعية عند منتصف الليل. الساعة الدورية هي أول إشارة \textbf{غير إزاحة}: للحرم ملف ساعي بالغ الوضوح.}
+
+\subsection{مؤشرات تقويمية}
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\footnotesize
+\begin{tabular}{@{}L{2.3cm}C{1.2cm}L{3.2cm}L{4.4cm}L{4.3cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{الميزة} & \color{white}\textbf{الوحدة} & \color{white}\textbf{البناء} & \color{white}\textbf{لماذا} & \color{white}\textbf{الأثر} \\
+\midrule
+\feat{is_weekend} & 0/1 & \texttt{dayofweek \(\geq 5\)} & {\arabicfont شغل أقل في عطلة نهاية الأسبوع} & {\arabicfont إشارة \textbf{سالبة} متوقعة (أقل مدرجات / مختبرات).} \\
+\feat{is_break} & 0/1 & \texttt{academic\_term == "break"} & {\arabicfont عطلة / قطيعة بيداغوجية في تقويم التوأم} & {\arabicfont إشارة \textbf{سالبة}. يحتفظ بها Isolation Forest (نظام « حرم فارغ » \(\neq\) شذوذ).} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{otherlanguage}{arabic}
+\jurybox{\lr{\feat{is_break}} ليس يوم عطلة ASHRAE: إنه التقويم الأكاديمي للتوأم. حذفه يجعل النموذج يخلط العطلة بعطل حسّاس.}
+
+\subsection{الإزاحات والمتوسطات المتحركة --- جوهر التوأم}
+
+كلها \textbf{سببية}: تُحسب على السلسلة \textbf{بعد الترشيح} (لا أصفار يناير--مايو داخل الإزاحة).
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{2.85cm}C{0.85cm}L{3.35cm}L{4.0cm}L{4.3cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{الميزة} & \color{white}\textbf{الوحدة} & \color{white}\textbf{البناء} & \color{white}\textbf{لماذا} & \color{white}\textbf{الأثر} \\
+\midrule
+\feat{load_lag_1h} & kW & {\arabicfont الحمل عند} \(t-1\) & {\arabicfont قصور ساعي (الحرم لا يقفز 80 kW في ساعة إلا عند حادث)} & {\arabicfont \textbf{المتنبئ رقم 1.} Pearson \(r \approx 0{,}93\). كسب XGBoost في الدفتر \textbf{0,71}. خط الأساس في الإنتاج \textbf{هو} هذه الإزاحة.} \\
+\feat{load_lag_24h} & kW & {\arabicfont الحمل عند} \(t-24\) & {\arabicfont نفس الساعة بالأمس (الملف اليومي)} & {\arabicfont \textbf{رقم 2.} Pearson \(r \approx 0{,}90\). كسب \textbf{0,13}. قوي، لكنه \textbf{أقل} من إزاحة الساعة (التوأم شديد الاستمرار ساعة فساعة).} \\
+\feat{load_lag_168h} & kW & {\arabicfont الحمل عند} \(t-168\) & {\arabicfont نفس الساعة في الأسبوع السابق} & {\arabicfont Pearson \(r \approx 0{,}77\). كسب \textbf{0,021}. يلتقط الإيقاع الأسبوعي (الاثنين مقابل الأحد).} \\
+\feat{rolling_mean_24h} & kW & {\arabicfont متوسط 24 ساعة \textbf{سابقة}} (\texttt{shift(1).rolling(24)}) & {\arabicfont المستوى الحديث (نظام مرتفع / منخفض)} & {\arabicfont Pearson \(r \approx 0{,}69\). كسب \textbf{0,012}. يُنعّم الضجيج دون نسخ} \(y_t\). \\
+\feat{rolling_std_24h} & kW & {\arabicfont الانحراف المعياري لـ 24 ساعة ماضية} & {\arabicfont التقلب الحديث} & {\arabicfont ضعيف في التنبؤ؛ \textbf{حاسم} لـ Isolation Forest (z-score).} \\
+\feat{rolling_mean_168h} & kW & {\arabicfont متوسط 168 ساعة ماضية} & {\arabicfont الاتجاه الأسبوعي} & {\arabicfont كسب منعزل ضعيف؛ يثبّت مستوى الموسم.} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{otherlanguage}{arabic}
+\warnbox{\textbf{فخ.} « إزاحة 24 ساعة تهيمن دائما. » \textbf{الجواب.} على نموذج ASHRAE \textbf{القديم} (\lr{\feat{square_feet}})، نعم: \lr{\feat{lag_24h}} كان الأول (كسب 0,64). على \textbf{هذا} التوأم، Pearson ودفتر XGBoost يقولان \lr{\feat{load_lag_1h}} أولا ثم 24 ساعة. الاستمرار الساعي \(>\) الدورة اليومية.\\[0.25em]
+\textbf{التسرّب.} المتوسطات المتحركة بـ \lr{\texttt{shift(1)}}: الساعة الجارية \textbf{لا} تدخل المتوسط. وإلا فـ WAPE مزوَّر.}
+
+\subsection{طقس بن جرير (Open-Meteo، دمج event\_ts)}
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{3.15cm}C{1.3cm}L{2.9cm}L{3.7cm}L{4.3cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{الميزة} & \color{white}\textbf{الوحدة} & \color{white}\textbf{البناء} & \color{white}\textbf{لماذا} & \color{white}\textbf{الأثر} \\
+\midrule
+\feat{temperature_c} & °C & {\arabicfont طقس بن جرير الحقيقي} & HVAC {\arabicfont (تكييف أساسا)} & {\arabicfont Pearson \textbf{ضعيف} \(r \approx 0{,}08\) خطيا. LightGBM يستخدمه عبر \textbf{اللاخطية} والتفاعلات.} \\
+\feat{relative_humidity_pct} & \% & {\arabicfont نفس المصدر} & {\arabicfont الراحة / الإنتالبي، التكييف} & {\arabicfont ارتباط خطي ضعيف؛ مفيد مع \lr{\feat{temp_x_humidity}}.} \\
+\feat{wind_speed} & Open-Meteo & \feat{merge_benguerir_weather} & {\arabicfont تسرب هوائي، إحساس حراري، أحيانا تبريد طبيعي} & {\arabicfont اختيارية إن نجح الدمج؛ العقد v1 يدرجها. أثر ثانوي.} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{otherlanguage}{arabic}
+\jurybox{الطقس وحده يرتبط قليلا (\(0{,}08\)). ليس لأن الحرارة لا تهم: الأثر يمر عبر \textbf{CDD وHDD والتفاعلات}، وعبر الأشجار، لا عبر مستقيم.}
+
+\subsection{التفاعلات ودرجات-اليوم (أساس 18 °C)}
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{2.7cm}C{1.55cm}L{2.85cm}L{3.7cm}L{4.55cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{الميزة} & \color{white}\textbf{الوحدة} & \color{white}\textbf{البناء} & \color{white}\textbf{لماذا} & \color{white}\textbf{الأثر} \\
+\midrule
+\feat{temp_x_hour} & °C·h & \feat{temperature_c} \(\times\) \texttt{hour} & {\arabicfont 35\,°C الساعة 15 \(\neq\) 35\,°C الساعة 3 (شغل \(\times\) تكييف)} & {\arabicfont كسب XGBoost في الدفتر \textbf{0,011} (المرتبة 8). الحر \textbf{نهارا} يدفع الحمل.} \\
+\feat{HDD} & °C & \(\max(18-T,0)\) & {\arabicfont درجة-ساعة \textbf{تدفئة}} & \(T<18\) °C \(\to\) {\arabicfont تدفئة (شتاء / ليالي بن جرير). أقل هيمنة مما في أوروبا.} \\
+\feat{CDD} & °C & \(\max(T-18,0)\) & {\arabicfont درجة-ساعة \textbf{تكييف}} & \(T>18\) °C \(\to\) {\arabicfont \textbf{ارتفاع} الحمل. أوضح إشارة طقس للجنة في بن جرير.} \\
+\feat{temp_x_humidity} & °C (\(T\times\)HR/100) & {\arabicfont تفاعل راحة} & {\arabicfont حار + رطب \(\to\) تكييف أقسى (إنتالبي)} & {\arabicfont خاص بـ Um6p. Pearson الخطي متواضع؛ الأشجار تستخدمه في \textbf{قمم الصيف}.} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{otherlanguage}{arabic}
+\jurybox{CDD يرتفع فوق 18\,°C: نتوقع \textbf{مزيدًا} من kW. HDD عكس ذلك (البرد). \lr{\feat{temp_x_humidity}} هو المزيج الخانق. لا نخلطه مع \lr{\feat{dew_temperature}} في ASHRAE.}
+
+\subsection{ميزات Isolation Forest فقط (خارج التنبؤ)}
+
+محظورة في التنبؤ: إنها \textbf{تتضمن} \(y_t\) أو تفكيكا يكاد يساوي \(y_t\).
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}L{2.85cm}C{1.4cm}L{3.15cm}L{3.7cm}L{4.25cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{الميزة} & \color{white}\textbf{الوحدة} & \color{white}\textbf{البناء} & \color{white}\textbf{لماذا Isolation Forest} & \color{white}\textbf{الأثر} \\
+\midrule
+\feat{campus_load_kw} & kW & {\arabicfont الحمل \textbf{الجاري}} & {\arabicfont Isolation Forest يحكم على الساعة الحالية ولا يتنبأ} & {\arabicfont قمة 320 kW معزولة مقابل هضبة 223 kW.} \\
+\feat{load_residual_24h} & kW & \(y_t - \) \feat{rolling_mean_24h} & {\arabicfont الانحراف عن نظام 24 ساعة} & {\arabicfont باقٍ كبير = مرشح شذوذ (قمة أو قاع).} \\
+\feat{load_zscore_24h} & --- & {\arabicfont الباقي / (\lr{\texttt{std\_24h}}+\(\varepsilon\))} & {\arabicfont باقٍ \textbf{مُعيَّر} (+20 kW ليس الحدث نفسه إن \(\sigma=5\) أو 30)} & {\arabicfont عتبة غرابة مستقلة عن المستوى.} \\
+\feat{gu_share} & {\arabicfont كسر} & \feat{gu_load_kw}/\texttt{campus} & {\arabicfont مزيج قطب الحوكمة (\(\sim 40\,\%\) تصميما)} & {\arabicfont اختلال مزيج \textbf{دون} نسخ السعة.} \\
+\feat{science_share} & {\arabicfont كسر} & {\arabicfont مثله Science (\(\sim 35\,\%\))} & {\arabicfont مختبرات مقابل خدمات} & {\arabicfont مزيج غير نمطي (مثلا Science عند 70\,\% مقابل تصميم \(\sim 35\,\%\)).} \\
+\feat{engineering_share} & {\arabicfont كسر} & {\arabicfont مثله Engineering (\(\sim 25\,\%\))} & {\arabicfont ورش / قاعات تدريس} & {\arabicfont Power BI يعرض 37/34/28\,\% للتقريب البصري --- \textbf{العقد} يبقى حصص Gold.} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{otherlanguage}{arabic}
+\jurybox{كيلوواط الأقطاب الخام يكاد ينسخ الهدف ثلاث مرات. نستبدلها \textbf{بحصص}. Isolation Forest يرى مزيجا غريبا؛ LightGBM لا يراها، وإلا لغشّ.}
+
+\subsection{ما لا يُوضع في Um6pFeatures}
+
+\begin{itemize}
+  \item \lr{\feat{square_feet}}، \lr{\feat{air_temperature}}، \lr{\feat{dew_temperature}}، \lr{\feat{cloud_coverage}}، \lr{\feat{lag_1h}} (اسم ASHRAE) \(\to\) \textbf{مخطط آخر}.
+  \item حصص الأقطاب \(\to\) تسرّب.
+  \item \lr{\feat{load_residual_24h}} / z-score \(\to\) تسرّب (يستخدمان \(y_t\)).
+  \item الساعات ذات \lr{\feat{campus_load_kw}} \(\leq 1\) وكل \lr{\feat{event_ts}} \(< 2024\textrm{-}05\textrm{-}15\).
+\end{itemize}
+
+\section{المقاييس --- الصيغ بالكلام، عتبات هذا الحرم}
+
+تُحسب كلها في \lr{\feat{eval_reg()}} على \textbf{اختبار زمني 80/20} (ذيل سبتمبر--ديسمبر 2025، \textbf{بلا} خلط). التنبؤات مقصوصة عند \(\geq 0\) kW.
+
+\subsection{WAPE --- المقياس الذي يحسم}
+
+\textbf{بالكلام.} مجموع الأخطاء المطلقة، مقسوما على مجموع الأحمال المرصودة، مضروبا في 100. ساعة بـ 250 kW أثقل من ساعة بـ 80 kW --- وهذا مقصود.
+
+\textbf{على هذا الحرم.} LightGBM \textbf{2,066\,\%}. بوابة CI: \lr{\feat{DEFAULT_WAPE_MAX = 3.0}} (\lr{\feat{gates.py}}). خط أساس إزاحة ساعة = \textbf{3,185\,\%} \(\to\) \textbf{يسقط} من البوابة. الهامش \(\approx 1{,}12\) نقطة (\(\sim 35\,\%\) خطأ أقل مقابل الساذج).
+
+\textbf{لماذا ليس MAPE.} MAPE يقسم \textbf{ساعة بساعة} على \(y_t\). ساعة بـ 5 kW بخطأ 2 kW = 40\,\% وتفجّر المتوسط. بعد الانقطاع صفّينا الأصفار، لكن القيعان باقية. \textbf{WAPE} يجمّع المقام: « 2\,\% من الحمل الكلي »، لا متوسط نسب مئوية غير مستقرة.
+
+\jurybox{البوابة عند 3\,\%. الساذج عند 3,19\,\%، إذن هندسة الميزات \textbf{تنفع}: من دون Gold لا نمر. LightGBM عند 2,07\,\% ليس WAPE عدّادات حية.}
+
+\subsection{RMSE --- 6,529\,kW}
+
+\textbf{بالكلام.} جذر متوسط مربعات الخطأ. يعاقب \textbf{الانحرافات الكبيرة} (قمة ضائعة بـ 40 kW أغلى من عشرة انحرافات بـ 4 kW).
+
+\textbf{قراءة الحرم.} \(\sim 6{,}5\) kW خطأ RMS على حمل \(\sim 223\) kW. مكمّل لـ WAPE؛ \textbf{لا يحسم} الترقية وحده.
+
+\subsection{MAE --- 4,848\,kW}
+
+\textbf{بالكلام.} متوسط القيمة المطلقة للخطأ، الوزن نفسه لكل ساعة. أكثر « وسيطة » من RMSE. فرق RMSE--MAE (6,53 مقابل 4,85) يدل على ذيول (قمم).
+
+\subsection{R² --- 0,9603}
+
+\textbf{بالكلام.} حصة تباين الحمل المفسَّرة مقابل التنبؤ بالمتوسط. \(0{,}96\) = النموذج يتتبع الملف، لا المستوى المتوسط فقط. خط أساس إزاحة ساعة عند \(0{,}89\) أصلا: السلسلة ذات ارتباط ذاتي؛ ربح LightGBM هو \textbf{الباقي} (تقويم + طقس + لاخطية).
+
+\subsection{ضبط التدريب / الاختبار (um6p\_train\_test\_fit.csv)}
+
+LightGBM: WAPE تدريب 1,443\,\% / اختبار 2,066\,\% / فجوة 0,623 \(\to\) حكم السكربت \textbf{BON FIT} (فجوة \(< 1{,}5\) واختبار \(< 5\,\%\)). ExtraTrees فجوة 1,113: أكثر التصاقا بالتدريب، WAPE الاختبار شبه متطابق --- نبقي LightGBM لتعبئة Docker (\(\sim 2\) ms).
+
+\subsection{Isolation Forest --- لا F1}
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\footnotesize
+\begin{tabular}{@{}L{3.5cm}L{4.2cm}L{7.7cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{مقياس IF} & \color{white}\textbf{القيمة} & \color{white}\textbf{الفائدة} \\
+\midrule
+\feat{contamination} & \(\sim 1\,\%\) (\feat{suggest_contamination}) & {\arabicfont ميزانية تنبيهات: استهداف \(\sim 1\,\%\) من الساعات.} \\
+\feat{n_anomalies} & \textbf{140} / 13\,993 & {\arabicfont حجم فرز، \textbf{وليس} حقيقة ميدانية.} \\
+\feat{anomaly_rate} & \(\approx 1{,}00\,\%\) & {\arabicfont متسق مع contamination --- \textbf{ليس برهان جودة}.} \\
+\feat{mean_load_normal} & \(\approx 223\) kW & {\arabicfont بعد المرشّح: « العاديون » تشغيليون.} \\
+\feat{mean_load_anomaly} & \(\approx 229{,}5\) kW & {\arabicfont قبل المرشّح: \textbf{6,2 kW} (الأصفار). المرشّح غيّر \textbf{ما} يشير إليه Isolation Forest.} \\
+F1 / {\arabicfont دقة / استدعاء} & \textbf{{\arabicfont غائبة}} & {\arabicfont لا تسميات شذوذ مهنية. يُقال « غير موجَّه، فرز ».} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{otherlanguage}{arabic}
+\warnbox{ليست لدي \textbf{مصفوفة ارتباك}. Isolation Forest بلا تسميات. النقاط الـ 140 \textbf{فرز} عند 1\,\%، وليست F1. اختراع دقة = كذب.}
+
+\subsection{PSI --- مراقب، لا درجة للنموذج}
+
+\textbf{بالكلام.} نُقسّم كل ميزة (عشيرات \textbf{التدريب})؛ نقارن الحصة الحالية \(q\) بالحصة المتوقعة \(p\): مجموع \((q-p)\ln(q/p)\).
+
+الميزات المراقبة (\lr{\feat{build_drift_baseline.py}}): \lr{\feat{temperature_c}}، \lr{\feat{relative_humidity_pct}}، \lr{\feat{load_lag_1h}}، \lr{\feat{rolling_mean_24h}}. نافذة الخدمة: 500 نقطة، حد أدنى 50.
+
+\textbf{العتبات} (\lr{\feat{drift.py}} / \lr{\texttt{GET /drift}}): \(< 0{,}10\) مستقر · \(0{,}10\)--\(0{,}25\) معتدل · \(\mathbf{> 0{,}25}\) ذو دلالة.
+
+\textbf{عرض الإعادة.} أقصى PSI \(\approx \mathbf{6{,}97}\) = \textbf{ذو دلالة}. هذا ليس « النموذج خاطئ »: إعادة IoT ليست بنفس توزيع Gold التدريب. PSI مرتفع هنا يعني أن \textbf{المراقب يعمل}. قبل عدّادات حقيقية نعيد خط الأساس.
+
+لا SHAP مُصدَّر على LightGBM للإنتاج. الأهمية المتاحة: (1)~Pearson على Gold، (2)~كسب \textbf{XGBoost} في الدفتر (مجموعة أضيق، قبل \lr{\feat{doy_*}}/HDD/CDD/\lr{\feat{wind_speed}}/\lr{\feat{temp_x_humidity}}). لا يُستشهد بـ \lr{\feat{platform/eda/feature_importance.csv}}: إنه \textbf{ASHRAE القديم} (\lr{\feat{square_feet}}).
+
+\section{النماذج --- الثمانية + Isolation Forest + CatBoost}
+
+نفس Gold، نفس التقسيم الزمني، تجربة MLflow \lr{\feat{UM6P-Campus-Energy}}. الحظيرة: \lr{\feat{train_um6p_forecast.py}} \lr{\feat{_model_zoo()}}.
+
+\subsection{جدول البطل (اختبار)}
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\scriptsize
+\begin{tabular}{@{}c L{2.55cm} L{2.55cm} r r r r L{3.35cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{الرتبة} & \color{white}\textbf{النموذج} & \color{white}\textbf{العائلة} & \color{white}\textbf{WAPE \%} & \color{white}\textbf{RMSE} & \color{white}\textbf{MAE} & \color{white}\(\boldsymbol{R^2}\) & \color{white}\textbf{حكم المستودع} \\
+\midrule
+1 & \textbf{LightGBM} & {\arabicfont تعزيز مدرّج} & \textbf{2,066} & \textbf{6,529} & \textbf{4,848} & \textbf{0,9603} & \textbf{Production} \feat{um6p-lightgbm-campus} \\
+2 & ExtraTrees & {\arabicfont غابة (انقسامات عشوائية)} & 2,077 & 6,624 & 4,875 & 0,9591 & {\arabicfont مُقيَّم، غير مُقدَّم} \\
+3 & HistGBM & {\arabicfont تعزيز sklearn} & 2,077 & 6,555 & 4,875 & 0,9600 & {\arabicfont مُقيَّم، أثر pkl} \\
+4 & XGBoost & {\arabicfont تعزيز} & 2,130 & 6,754 & 4,999 & 0,9575 & {\arabicfont مرشح طويلا؛ ليس افتراضي Docker} \\
+5 & RandomForest & Bagging & 2,206 & 7,153 & 5,178 & 0,9523 & {\arabicfont مُقيَّم} \\
+6 & Ridge & {\arabicfont خطي L2 + scaler} & 2,629 & 8,096 & 6,171 & 0,9390 & {\arabicfont خط أساس عالم} \\
+7 & ElasticNet & {\arabicfont خطي L1+L2 + scaler} & 2,668 & 8,264 & 6,262 & 0,9364 & {\arabicfont مُقيَّم} \\
+8 & Baseline (\feat{load_lag_1h}) & {\arabicfont ساذج} & 3,185 & 10,653 & 7,475 & 0,8943 & {\arabicfont أرضية؛ \textbf{فوق} بوابة 3\,\%} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{otherlanguage}{arabic}
+ربح LightGBM مقابل الساذج: \(\approx -1{,}12\) نقطة WAPE، RMSE \(-39\,\%\). استدلال LightGBM \(\approx 2\) ms (ف.~3).
+
+\subsection{كيف يتنبأ كل واحد}
+
+\begin{description}[style=nextline,leftmargin=1.1em,font=\sffamily\bfseries\color{umiblue},itemsep=0.28em]
+\item[Baseline (\lr{\feat{load_lag_1h}})] ينسخ حمل الساعة السابقة. بلا تعلّم. يُثبت أن Gold \textbf{يضيف} شيئا: 3,185\,\% \(>\) بوابة 3\,\%.
+\item[Ridge] مستقيم بعد \lr{\feat{StandardScaler}}: \(\hat y = w^\top x\)، جزاء L2 (\texttt{alpha=1}). يلتقط جوهر الإزاحات (ومن ثم 2,63\,\%، تحت 3\,\% أصلا) لكنه \textbf{يُخطئ} تكييف \(\times\) ساعة \(\times\) عطلة. المسألة ليست خطية 100\,\%.
+\item[ElasticNet] كـ Ridge مع قليل من L1 (\texttt{l1\_ratio=0.3}) قد يصفر أوزانا. هنا \textbf{أسوأ قليلا} من Ridge (2,668 مقابل 2,629): لم نحتج تفرقة قاسية، والأعمدة الـ 23 نافعة.
+\item[RandomForest] متوسط 250 شجرة (\texttt{max\_depth=14}). كل شجرة تجزّئ إزاحات / تقويما / طقسا. متين، أبطأ (\(\sim 8\) ms)، أقل دقة بقليل من التعزيز (2,21\,\%).
+\item[ExtraTrees] كغابة لكن عتبات الانقسام \textbf{تُسحب عشوائيا} (تباين أقل، انحياز أكبر غالبا). هنا \textbf{شبه بطل} (2,077\,\%). لم يُعتمد: أثر LightGBM موجود في الصورة، والكمون، ومنظومة MLflow للمشروع.
+\item[HistGBM] \lr{\feat{HistGradientBoostingRegressor}}، تعزيز sklearn بالمدرجات (قريب مفهوميا من LightGBM). \texttt{max\_iter=350}، \texttt{max\_depth=6}. WAPE 2,077\,\%، \(R^2\) 0,960. شاهد « sklearn خالص »؛ ليس pkl الافتراضي في Docker.
+\item[XGBoost] تعزيز منظَّم (\texttt{n\_estimators=400}، \texttt{max\_depth=6}، \texttt{lr=0.05}). ملاءمة مع \texttt{eval\_set} للاختبار. WAPE 2,13\,\%. جيد جدا؛ تُرك لـ LightGBM لأجل WAPE وحزمة \lr{\feat{um6p_lightgbm_campus.pkl}}. أهميات \textbf{الدفتر} منه (17 عمودا، قبل عقد 23).
+\item[LightGBM (الإنتاج)] تعزيز مدرّج بنمو ورقي (\texttt{n\_estimators=400}، \texttt{max\_depth=6}، \texttt{lr=0.05}، \texttt{subsample=0.85}). يسلسل أشجارا تصحّح خطأ سابقتها. هو من يلتقط CDD \(\times\) الشغل دون كتابة الصيغة. يُقدَّم بـ \lr{\feat{MODEL_KIND=um6p}}، السجل \lr{\feat{um6p-lightgbm-campus}}.
+\item[CatBoost] \textbf{ليس ضمن الثمانية.} قورن \textbf{مفهوميا} في الف.~2 (فئات أصلية). لم يُدرَّب: LightGBM / XGBoost / HistGBM يغطون التعزيز أصلا، والتعبئة MLOps أسهل. إن سألته اللجنة: قُيِّم في أدبيات الفن، \textbf{لا} في \lr{\feat{_model_zoo()}}.
+\item[Isolation Forest] \lr{\feat{RobustScaler}} \(\to\) 300 شجرة عزل. مشاهدة « سهلة العزل » (قليل من القطوع) = درجة شذوذ. contamination \(\sim 1\,\%\) \(\to\) \(\sim 140\) علامة. تصدير ONNX \lr{\feat{um6p_if_campus.onnx}}. \textbf{ليس} مصنِّفا موجَّها.
+\item[الأقطاب (خارج الثمانية)] XGBoost منفصل لـ \lr{\feat{gu_load_kw}} / science / engineering إن وُجدت الأعمدة (ليست في عقد Gold). خيار \texttt{--skip-poles}.
+\end{description}
+
+\subsection{لماذا LightGBM لا ExtraTrees؟}
+
+ExtraTrees عند 2,077\,\% وLightGBM عند 2,066\,\% --- الفرق صغير. نعتمد LightGBM لأنه \textbf{أفضل WAPE}، والأثر \textbf{مدمج} أصلا في Docker، و\(\sim 2\) ms. ليس فرقا علميا هائلا؛ إنه اختيار \textbf{MLOps}.
+
+\section{« المصفوفة » --- ما يوجد حقا}
+
+ليست هناك مصفوفة واحدة. ثلاثة كائنات في المذكرة / الشفرة؛ ورابع كثيرا ما تنتظره اللجنة \textbf{غير موجود}.
+
+\subsection{مصفوفة ارتباط Pearson (مصفوفة المذكرة)}
+
+\textbf{أين.} \texttt{chapitre3.tex}، الشكل \texttt{correlation\_matrix\_gold.png}، يولّدها \texttt{latex\_report/scripts/generate\_correlation\_matrix.py} على Gold (13\,993 ساعة).
+
+\textbf{القراءة.} كل خانة \(r\) بين \(-1\) و\(1\). أول صف / عمود مفيد هو \lr{\feat{campus_load_kw}}. الإزاحات \textbf{حمراء داكنة} (\(0{,}93\) / \(0{,}90\) / \(0{,}77\)): حرم الساعة السابقة يشبه الآن --- ومن ثم خط أساس قوي. الحرارة والرطوبة \textbf{باهتتان} (\(\sim 0{,}08\)): لا مستقيم طقس\(\to\)kW. \lr{\feat{is_weekend}} / \lr{\feat{is_break}} ليستا متوازيتين خطيا مع الهدف حدّ تفجير Ridge. حصص الأقطاب \textbf{ليست} في خريطة التنبؤ الحرارية: محفوظة لـ Isolation Forest. إن ارتبطت إزاحتان بقوة فيما بينهما فليس ذلك خطأ: LightGBM يتحمّله؛ Ridge يحسّه (فرق 2,63 مقابل 2,07).
+
+\subsection{جدول الأهمية (دفتر XGBoost، لا SHAP)}
+
+أفضل 8 (دفتر، 17 ميزة): \lr{\feat{load_lag_1h}} 0,71 · \lr{\feat{load_lag_24h}} 0,13 · \lr{\feat{hour_sin}} 0,024 · \lr{\feat{hour_cos}} 0,023 · \lr{\feat{load_lag_168h}} 0,021 · \lr{\feat{dow_sin}} 0,017 · \lr{\feat{rolling_mean_24h}} 0,012 · \lr{\feat{temp_x_hour}} 0,011.
+
+الكسب يقيس كم يُقلّل انقسام على هذا العمود \textbf{الخطأ}. هنا 84\,\% من الكسب في \textbf{إزاحتين}. التقويم و\lr{\feat{temp_x_hour}} يعملان \textbf{تكميلًا} (1,12 نقطة WAPE فوق الساذج). هذه \textbf{ليست} أهمية LightGBM للإنتاج بـ 23 عمودا؛ إنها تشخيص الدفتر. لا SHAP في مستودع UM6P.
+
+\subsection{جدول مقارنة النماذج الثمانية}
+
+\lr{\feat{um6p_model_comparison.csv}} + \texttt{tab:huit-modeles} (ف.~4). هذه \textbf{مصفوفة ترتيب} لا ارتباط. تُقرأ \textbf{بالأعمدة}: WAPE للبوابة، RMSE للقمم، \(R^2\) لتتبع الشكل. الصف 8 فوق 3\,\% يبرّر ذهب Gold كله.
+
+\subsection{مصفوفة الارتباك --- غير موجودة}
+
+لا \emph{confusion matrix} في الشفرة ولا المذكرة ولا دفاتر UM6P. Isolation Forest \textbf{غير موجَّه}: لا \(y\) « شذوذ مهني ». اختراع TP/FP خطأ. نعرض الـ \textbf{140} درجة، وقبل/بعد الانقطاع (6,2 kW \(\to\) 229,5 kW)، ونتوقف.
+
+\section{تسلسل شفهي 90 ثانية}
+
+\begin{enumerate}
+  \item 23 ميزة Um6p لا Ashrae. Gold بعد 15 مايو 2024، 13\,993 ساعة.
+  \item الإزاحات تهيمن: إزاحة ساعة عند \(r=0{,}93\) (قصور). إزاحة 24 ساعة = الملف اليومي. بدونها WAPE 3,19\,\%، سقوط من البوابة.
+  \item تقويم \(\sin/\cos\) + \lr{\feat{is_break}} للعطلات. طقس بن جرير عبر CDD / تفاعل، لا عبر ارتباط خطي (\(r=0{,}08\)).
+  \item LightGBM 2,07\,\% WAPE، RMSE 6,53 kW، \(R^2=0{,}96\). ExtraTrees ملاصق؛ نخدم LightGBM. CatBoost ليس ضمن الثمانية.
+  \item Isolation Forest 140 نقطة، 1\,\%، بلا F1. مصفوفة المذكرة = Pearson على Gold. لا مصفوفة ارتباك.
+  \item PSI 6,97 في الإعادة = مراقب، لا فشل WAPE. توأم، لا عدّادات.
+\end{enumerate}
+
+\section{أضداد الأفخاخ}
+\end{otherlanguage}
+
+{\rowcolors{2}{rowalt}{white}
+\begin{center}\footnotesize
+\begin{tabular}{@{}L{4.6cm}L{10.8cm}@{}}
+\toprule
+\rowcolor{umiblue}\color{white}\textbf{الفخ} & \color{white}\textbf{الجواب} \\
+\midrule
+{\arabicfont عدّادات UM6P حية} & {\arabicfont سرية \(\to\) توأم ASHRAE + طقس بن جرير.} \\
+MAPE 2\,\% & {\arabicfont نبلّغ \textbf{WAPE}؛ MAPE ينفجر على القيعان.} \\
+{\arabicfont F1 لـ Isolation Forest} & {\arabicfont لا تسميات \(\to\) لا F1.} \\
+{\arabicfont CatBoost أفضل} & {\arabicfont لم يُدرَّب؛ التعزيز مغطى أصلا.} \\
+{\arabicfont خلط} \texttt{/predict} ASHRAE & \feat{square_feet} vs \feat{doy_*}/\feat{temp_x_humidity} \(\to\) {\arabicfont عقد مكسور.} \\
+{\arabicfont PSI مرتفع = نموذج ميت} & {\arabicfont الإعادة \(\neq\) خط أساس التدريب؛ عتبات 0,10 / 0,25.} \\
+{\arabicfont أهمية} \feat{square_feet} & {\arabicfont ملف EDA \textbf{قديم}، ليس الحرم.} \\
+{\arabicfont إزاحة 24 ساعة دائما رقم 1} & {\arabicfont صحيح لـ ASHRAE التاريخي؛ \textbf{هنا} إزاحة الساعة رقم 1.} \\
+{\arabicfont الحصص في التنبؤ} & {\arabicfont تسرّب (مجموع الأقطاب \(\approx\) الحرم).} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\end{document}

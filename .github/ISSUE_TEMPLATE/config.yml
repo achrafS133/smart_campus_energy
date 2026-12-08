@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Project documentation
+    url: https://github.com/achrafS133/smart_campus_energy/blob/main/docs/architecture/README.md
+    about: Architecture, pipeline, and jury guides

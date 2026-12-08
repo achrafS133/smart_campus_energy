@@ -1,0 +1,6 @@
+{
+  "mae_kwh": 0.3964,
+  "wape": 0.0447,
+  "coverage_90ci": 0.88,
+  "passes_gate": true
+}

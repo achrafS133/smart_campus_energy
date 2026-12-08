@@ -1,0 +1,42 @@
+% Mapping hybride Local ↔ GCP — CAMPUS Ω
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+  loc/.style={
+    rectangle, rounded corners=4pt, draw=umiblue, line width=0.8pt,
+    fill=umilight, minimum width=4.3cm, minimum height=0.85cm,
+    align=center, font=\scriptsize\bfseries, text=umiblue!70!black
+  },
+  cld/.style={
+    rectangle, rounded corners=4pt, draw=umigreen, line width=0.8pt,
+    fill=umigreen!12, minimum width=4.3cm, minimum height=0.85cm,
+    align=center, font=\scriptsize\bfseries, text=umigreen!55!black
+  },
+  hdr/.style={
+    rectangle, rounded corners=4pt, minimum width=4.3cm, minimum height=0.8cm,
+    align=center, font=\small\bfseries, text=white
+  },
+  map/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, black!45, dashed, line width=0.7pt},
+  rowlbl/.style={font=\scriptsize, text=black!60, align=right, anchor=east, inner sep=2pt}
+]
+
+  \node[hdr, fill=umiblue] at (0, 5.4) {Local (Docker)};
+  \node[hdr, fill=umigreen] at (7.6, 5.4) {Cloud (GCP)};
+
+  \foreach \i/\role/\l/\c in {
+    0/{Messaging}/{Kafka · EMQX}/{Pub/Sub · IoT Core},
+    1/{Stockage}/{MinIO (S3)}/{Cloud Storage},
+    2/{Tables}/{Parquet / Delta}/{BigQuery},
+    3/{Registre ML}/{MLflow local}/{Vertex AI Registry},
+    4/{Serving}/{FastAPI Docker}/{Cloud Run},
+    5/{Observabilité}/{Prometheus · Grafana}/{Cloud Monitoring}
+  } {
+    \node[rowlbl] at (-2.45, 4.4 - \i*0.95) {\role};
+    \node[loc] (l\i) at (0, 4.4 - \i*0.95) {\l};
+    \node[cld] (c\i) at (7.6, 4.4 - \i*0.95) {\c};
+    \draw[map] (l\i) -- (c\i);
+  }
+
+  \node[font=\tiny, text=black!55, align=center] at (3.8, -1.5)
+    {Même image applicative FastAPI · variables d'environnement distinctes · parité de contrat de features};
+
+\end{tikzpicture}}

@@ -1,0 +1,33 @@
+{
+  "exported_at": "2026-08-04T17:17:33.680298+00:00",
+  "source_file": "um6p_gold_features.parquet",
+  "total_rows_in_gold": 13993,
+  "exported_rows": 500,
+  "columns": [
+    "event_ts",
+    "campus_load_kw",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "month_sin",
+    "month_cos",
+    "doy_sin",
+    "doy_cos",
+    "is_weekend",
+    "is_break",
+    "load_lag_1h",
+    "load_lag_24h",
+    "load_lag_168h",
+    "rolling_mean_24h",
+    "rolling_std_24h",
+    "rolling_mean_168h",
+    "temperature_c",
+    "relative_humidity_pct",
+    "temp_x_hour",
+    "HDD",
+    "CDD",
+    "temp_x_humidity",
+    "wind_speed"
+  ]
+}

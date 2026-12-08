@@ -1,0 +1,24 @@
+extract:
+  start_date: "2025-01-01"
+  end_date: "2026-05-31"
+  target_rooms:
+    - "BLD-MAIN/R205"
+    - "BLD-MAIN/R210"
+    - "BLD-SCI/R301"
+    - "BLD-SCI/R302"
+    - "BLD-ENG/R101"
+    - "BLD-ENG/R102"
+
+train:
+  anomaly:
+    n_estimators: 200
+    contamination: 0.02
+  forecast:
+    hidden_size: 128
+    num_heads: 4
+    learning_rate: 0.001
+    epochs: 50
+  occupancy:
+    hidden_size: 64
+    num_layers: 2
+    learning_rate: 0.0005

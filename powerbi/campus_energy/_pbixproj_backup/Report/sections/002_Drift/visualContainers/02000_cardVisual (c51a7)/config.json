@@ -1,0 +1,67 @@
+{
+  "name": "c51a78b8ae91ffd187d0",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 330,
+        "y": 60,
+        "z": 2000,
+        "width": 300,
+        "height": 150,
+        "tabOrder": 2000
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "cardVisual",
+    "projections": {
+      "Data": [
+        {
+          "queryRef": "KPIs.Drift Statut Global"
+        }
+      ]
+    },
+    "prototypeQuery": {
+      "Version": 2,
+      "From": [
+        {
+          "Name": "k",
+          "Entity": "KPIs",
+          "Type": 0
+        }
+      ],
+      "Select": [
+        {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Source": "k"
+              }
+            },
+            "Property": "Drift Statut Global"
+          },
+          "Name": "KPIs.Drift Statut Global",
+          "NativeReferenceName": "Drift Statut Global"
+        }
+      ],
+      "OrderBy": [
+        {
+          "Direction": 2,
+          "Expression": {
+            "Measure": {
+              "Expression": {
+                "SourceRef": {
+                  "Source": "k"
+                }
+              },
+              "Property": "Drift Statut Global"
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "hasDefaultSort": true
+  }
+}

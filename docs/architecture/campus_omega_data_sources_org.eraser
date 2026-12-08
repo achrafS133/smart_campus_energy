@@ -1,0 +1,93 @@
+// CAMPUS Ω — Organisation sources data/ · 3 pôles campus
+// Vertical espacé · tree data/ · icônes · pas de cram
+// UM6P #005293 #006E46 · jumeau numérique honnête
+direction down
+colorMode light
+styleMode plain
+typeface clean
+
+Monorepo [color: "#005293", icon: folder, label: "PFE_IDEA/ · Monorepo"] {
+  DataRoot [icon: folder, label: "data/ · source partagée · Op"]
+}
+
+Poles [color: "#005293", icon: building, label: "3 pôles campus · campus_load_kw"] {
+  PoleGU [icon: building, label: "GU · BLD-MAIN · Op"]
+  PoleSCI [icon: building, label: "Science · BLD-SCI · Op"]
+  PoleENG [icon: building, label: "Engineering · BLD-ENG · Op"]
+  Rooms22 [icon: cpu, label: "22 salles · 4 capteurs · Op"]
+}
+
+Twin [color: "#005293", icon: database, label: "Jumeau UM6P · Benguerir"] {
+  TwinJSON [icon: file, label: "digital_twin.json · Op"]
+  Timeline [icon: file, label: "timeline 17 544 h · Op"]
+  Weather [icon: cloud, label: "Open-Meteo · Op"]
+  TwinDoc [icon: file, label: "DATA_LOGIC.md · Op"]
+}
+
+Ashrae [color: "#005293", icon: folder, label: "Sources ASHRAE · profils"] {
+  LeakFeather [icon: file, label: "leak.feather · Op"]
+  AshraeZip [icon: file, label: "ashrae.zip · Op"]
+  TrainCSV [icon: folder, label: "train.csv · Op"]
+  Site15 [icon: folder, label: "site15-cornell/ · Op"]
+}
+
+Aux [color: "#006E46", icon: folder, label: "Datasets auxiliaires · EDA"] {
+  ASU [icon: folder, label: "asu-buildings/ · Op"]
+  SitePKL [icon: file, label: "site0.pkl · Op"]
+  Metadata [icon: file, label: "building_metadata · Op"]
+}
+
+Exports [color: "#006E46", icon: power-bi, label: "powerbi_exports/ · API"] {
+  GoldSample [icon: file, label: "gold_sample.csv · Op"]
+  MLflowCSV [icon: file, label: "mlflow_runs.csv · Op"]
+  DriftCSV [icon: file, label: "drift_features.csv · Op"]
+  PromCSV [icon: file, label: "prometheus.csv · Op"]
+}
+
+Target [color: "#F59E0B", icon: database, label: "Cible Gold · artifacts/"] {
+  GoldParquet [icon: file, label: "gold_features.parquet · Op"]
+  GoldManifest [icon: file, label: "manifest 13 993 · Op"]
+  Contract [icon: python, label: "um6p-features-v1 · Op"]
+}
+
+Scripts [color: "#005293", icon: python, label: "Scripts générateurs"] {
+  ExportTwin [icon: python, label: "export_um6p_dataset · Op"]
+  BuildGold [icon: python, label: "build_um6p_gold · Op"]
+  ExportPBI [icon: python, label: "export_powerbi_data · Op"]
+}
+
+// ─── Intra-bloc ───────────────────────────────────────────
+Monorepo > DataRoot
+PoleGU > TwinJSON
+PoleSCI > TwinJSON
+PoleENG > TwinJSON
+Rooms22 > TwinJSON
+LeakFeather > ExportTwin
+Weather > ExportTwin
+ExportTwin > TwinJSON
+ExportTwin > Timeline
+Timeline > BuildGold
+Weather > BuildGold
+BuildGold > GoldParquet
+BuildGold > GoldManifest
+GoldParquet > Contract
+
+// ─── Hiérarchie data/ (vertical, linéaire) ────────────────
+DataRoot > Poles: métadonnées
+DataRoot > Twin: jumeau
+DataRoot > Ashrae: profils charge
+DataRoot > Aux: EDA
+DataRoot > Exports: snapshots BI
+Twin > Scripts: génération
+Ashrae > Scripts: profils ASHRAE
+Scripts > Target: matérialisation
+Target --> Exports: échantillon
+
+legend [position: bottom-right] {
+  [color: "#006E46", label: "● Opérationnel — fichiers repo"]
+  [icon: building, label: "GU · Science · Engineering"]
+  [icon: file, label: "ASHRAE cyclé + météo Benguerir"]
+  [icon: filter, label: "operational_start 2024-05-15"]
+  [connection: >, label: "Génération"]
+  [connection: -->, label: "Export BI"]
+}

@@ -1,0 +1,64 @@
+// Architecture Medallion · Bronze → Silver → Gold
+// Source autoritative Eraser · UM6P #005293 #006E46 · mode clair
+// Eraser file: KWd9PEletebTEMMqUfzy · diagram: DR62Nq65E8A52TASTLwU
+// Export LaTeX: latex_report/figures/medallion_architecture.png
+direction down
+colorMode light
+styleMode plain
+typeface clean
+
+Sources [color: "#005293", icon: radio-tower, label: "Sources hétérogènes"] {
+  IoT [icon: mqtt, label: "IoT / MQTT · Op"]
+  Batch [icon: file, label: "Fichiers batch · Op"]
+  External [icon: cloud, label: "Systèmes externes · Op"]
+}
+
+Bronze [color: "#B87333", icon: database, label: "Bronze · Landing zone"] {
+  RawLanding [icon: minio, label: "Données brutes · traçabilité · Op"]
+  KafkaBronze [icon: kafka, label: "Kafka append · Op"]
+  BronzeStore [icon: file, label: "CSV / JSON / Feather · Op"]
+}
+
+Silver [color: "#64748B", icon: spark, label: "Silver · Nettoyage & DQ"] {
+  Preprocess [icon: python, label: "Typage · jointures · Op"]
+  OutageFilter [icon: filter, label: "Filtre outage 2024-05-15 · Op"]
+  DQChecks [icon: python, label: "Contrôles qualité · Op"]
+}
+
+Gold [color: "#006E46", icon: database, label: "Gold · Features & KPIs"] {
+  Features [icon: python, label: "23 features ML · Op"]
+  GoldParquet [icon: file, label: "gold.parquet · 13 993 lignes · Op"]
+  Manifest [icon: file, label: "um6p-features-v1 · Op"]
+}
+
+Consumers [color: "#005293", icon: monitor, label: "Consommateurs aval"] {
+  Train [icon: scikit-learn, label: "Entraînement ML · Op"]
+  PowerBI [icon: power-bi, label: "Power BI · Op"]
+  FastAPI [icon: fastapi, label: "API serving · Op"]
+}
+
+IoT > RawLanding
+Batch > RawLanding
+External > RawLanding
+RawLanding > Preprocess
+Preprocess > OutageFilter
+OutageFilter > Features
+Features > GoldParquet
+GoldParquet > Manifest
+
+Sources > Bronze: ingestion
+Bronze > Silver: promote
+Silver > Gold: agrégats
+Gold > Consumers: BI · ML · API
+
+KafkaBronze --> BronzeStore: stream
+GoldParquet --> Train: features
+GoldParquet --> PowerBI: export CSV
+GoldParquet --> FastAPI: contrat
+
+legend [position: bottom-right] {
+  [color: "#006E46", label: "● Opérationnel — Parquet pragmatique"]
+  [icon: minio, label: "MinIO · Kafka · Python"]
+  [icon: filter, label: "operational_start 2024-05-15"]
+  [connection: >, label: "Promotion B→S→G"]
+}

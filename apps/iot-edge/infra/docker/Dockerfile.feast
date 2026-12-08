@@ -1,0 +1,12 @@
+FROM python:3.11-slim
+
+WORKDIR /opt/feast/feature_repo
+
+RUN pip install --no-cache-dir "feast[redis]==0.40.1"
+
+COPY config/feast/feature_repo/ /opt/feast/feature_repo/
+
+EXPOSE 6566
+
+# Feast 0.40+: serve from the repo CWD (no --feature_repo_dir flag).
+CMD ["feast", "serve", "-h", "0.0.0.0", "-p", "6566"]

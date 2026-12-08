@@ -1,0 +1,90 @@
+% FIGURE 2.10 style — Architecture cloud native Phase 2 (GCP, pas Azure)
+
+\def\phlogo#1#2{%
+  \IfFileExists{figures/logos/#1}%
+    {\includegraphics[height=0.55cm, keepaspectratio]{figures/logos/#1}}%
+    {\fcolorbox{umigreen!35}{umigreen!10}{\scriptsize\strut #2}}%
+}
+
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+  vbox/.style={
+    rectangle, draw=black!55, line width=0.9pt, inner sep=6pt,
+    minimum width=2.5cm, align=center
+  },
+  vtitle/.style={font=\small\bfseries, anchor=north},
+  etl/.style={
+    rectangle, draw=black!55, line width=1.2pt, double, double distance=2pt,
+    inner sep=8pt, minimum width=8.8cm, minimum height=5.4cm
+  },
+  stage/.style={
+    rectangle, draw=umigreen!55, fill=umigreen!8, rounded corners=2pt,
+    minimum width=2.3cm, minimum height=2.5cm, align=center
+  },
+  stagelbl/.style={
+    rectangle, draw=umigreen!70, fill=umigreen!25, font=\scriptsize\bfseries,
+    inner sep=2pt, minimum width=0.55cm
+  },
+  arr/.style={-{Stealth[length=3.5mm]}, umiblue!85, line width=1.4pt},
+  hollowarr/.style={
+    -{Stealth[length=3mm]}, draw=umiblue!60, line width=1.1pt, fill=white
+  },
+  cyl/.style={
+    cylinder, cylinder uses custom fill, cylinder body fill=umilight,
+    cylinder end fill=umiblue!20, draw=umiblue!60, aspect=0.28,
+    minimum height=0.9cm, minimum width=1.6cm, font=\tiny, align=center
+  }
+]
+
+  % --- Data Ingestion ---------------------------------------------------------
+  \node[vbox, minimum height=4.8cm] (ingbox) at (0, 0) {};
+  \node[vtitle] at (ingbox.north) {Data Ingestion};
+  \node at (0, 0.6) {\phlogo{pubsub.png}{Pub/Sub}};
+  \node[font=\scriptsize, align=center, text width=2.2cm] at (0, -0.3)
+    {\kw{upload\_to\_gcs.py}};
+  \node at (0, -1.2) {\phlogo{gcs.png}{GCS raw}};
+
+  % --- ETL Pipeline (GCP) -----------------------------------------------------
+  \node[etl] (etlbox) at (6.2, 0) {};
+  \node[vtitle, umigreen!70!black] at ([yshift=6pt]etlbox.north) {ETL Pipeline};
+  \node at ([xshift=-3.6cm,yshift=6pt]etlbox.north) {\phlogo{gcp.png}{GCP}};
+  \node[font=\tiny, anchor=north east, text=black!55]
+    at ([xshift=-6pt,yshift=6pt]etlbox.north east) {\kw{europe-west1}};
+
+  % E — Extract
+  \node[stagelbl] (elbl) at (3.6, 1.5) {E};
+  \node[stage] (extract) at (4.4, 0) {};
+  \node[font=\scriptsize\bfseries] at (4.4, 0.85) {Extract};
+  \node[cyl] at (4.4, 0.05) {GCS\\Bronze};
+  \node[font=\tiny, text=black!60] at (4.4, -0.85) {\kw{smart-eng-raw-*}};
+
+  % T — Transform
+  \node[stagelbl] (tlbl) at (6.0, 1.5) {T};
+  \node[stage] (transform) at (6.8, 0) {};
+  \node[font=\scriptsize\bfseries] at (6.8, 0.85) {Data Transformation};
+  \node at (6.8, 0.15) {\phlogo{spark.png}{Spark}};
+  \node[font=\tiny, align=center, text width=2.1cm] at (6.8, -0.55)
+    {\kw{batch\_medallion\_gcs.py}};
+
+  % L — Load
+  \node[stagelbl] (llbl) at (8.4, 1.5) {L};
+  \node[stage] (loadst) at (9.2, 0) {};
+  \node[font=\scriptsize\bfseries] at (9.2, 0.85) {Data Storage};
+  \node[cyl] at (9.2, 0.05) {GCS\\Gold};
+  \node[font=\tiny, text=black!60] at (9.2, -0.85) {\kw{smart-eng-delta-*}};
+
+  \draw[hollowarr] (extract.east) -- (transform.west);
+  \draw[hollowarr] (transform.east) -- (loadst.west);
+
+  % --- Data Visualisation -----------------------------------------------------
+  \node[vbox, minimum height=4.8cm] (vizbox) at (12.4, 0) {};
+  \node[vtitle] at (vizbox.north) {Data Visualisation};
+  \node at (12.4, 0.7) {\phlogo{powerbi.png}{Power BI}};
+  \node at (12.4, -0.4) {\phlogo{cloudrun.png}{Cloud Run}};
+  \node[font=\tiny, align=center] at (12.4, -1.3) {API HTTPS\\même \kw{MODEL\_KIND=um6p}};
+
+  % --- Flux -------------------------------------------------------------------
+  \draw[arr] (ingbox.east) -- (etlbox.west);
+  \draw[arr] (etlbox.east) -- (vizbox.west);
+
+\end{tikzpicture}}

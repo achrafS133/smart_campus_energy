@@ -1,0 +1,55 @@
+# Optional Pipeline V2 override — durable MLflow (Postgres + local artifact volume).
+# Usage (does not replace the default demo stack):
+#   docker compose -f docker-compose.yml -f docker-compose.pipeline-v2.yml up -d
+#
+# Default `docker compose up` / `make stack-up` remains SQLite (jury-friendly).
+
+services:
+  mlflow-db:
+    image: postgres:16-alpine
+    container_name: mlflow-db
+    environment:
+      POSTGRES_USER: mlflow
+      POSTGRES_PASSWORD: mlflow
+      POSTGRES_DB: mlflow
+    ports:
+      - "5433:5432"
+    volumes:
+      - mlflow_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlflow -d mlflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mlflow:
+    depends_on:
+      mlflow-db:
+        condition: service_healthy
+    environment:
+      MLFLOW_BACKEND_STORE_URI: postgresql+psycopg2://mlflow:mlflow@mlflow-db:5432/mlflow
+    command: >
+      bash -c "pip install --quiet psycopg2-binary &&
+      mlflow server
+      --backend-store-uri postgresql+psycopg2://mlflow:mlflow@mlflow-db:5432/mlflow
+      --default-artifact-root /mlflow/artifacts
+      --host 0.0.0.0
+      --port 5000"
+
+  # Optional Redis for the online feature store (set ONLINE_FEATURES_REDIS_URL on api).
+  redis:
+    image: redis:7-alpine
+    container_name: um6p-redis
+    ports:
+      - "6379:6379"
+
+  api:
+    depends_on:
+      - mlflow
+      - kafka
+      - redis
+    environment:
+      ONLINE_FEATURES_REDIS_URL: redis://redis:6379/0
+
+volumes:
+  mlflow_pg_data:

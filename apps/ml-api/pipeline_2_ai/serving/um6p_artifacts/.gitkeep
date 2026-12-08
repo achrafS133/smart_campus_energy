@@ -1,0 +1,3 @@
+# Placeholder — le job CI `build-image` copie ici um6p_xgb_campus.pkl
+# (produit par `train-um6p`) pour le baker dans l'image Cloud Run.
+# En local, ce dossier est ignoré : le modèle est monté en volume via docker-compose.

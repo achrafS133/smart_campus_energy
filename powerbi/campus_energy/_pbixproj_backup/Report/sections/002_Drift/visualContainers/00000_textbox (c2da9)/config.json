@@ -1,0 +1,41 @@
+{
+  "name": "c2da98bb50d7d3b0b224",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 11,
+        "y": 0,
+        "z": 0,
+        "width": 1258,
+        "height": 52,
+        "tabOrder": 0
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Drift & Qualit\u00e9 \u2014 PSI Population Stability Index",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "20pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

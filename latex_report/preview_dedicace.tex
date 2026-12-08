@@ -1,0 +1,43 @@
+% Compilation rapide : page de garde + dédicace (pages i–ii).
+%   cd latex_report
+%   pdflatex -interaction=nonstopmode preview_dedicace.tex
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage{geometry}
+\geometry{a4paper, left=25mm, right=25mm, top=25mm, bottom=25mm, headheight=15pt}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\setlength{\parskip}{1em}
+\setlength{\parindent}{0pt}
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{xcolor}
+\definecolor{um6pblue}{RGB}{0,82,147}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{enumitem}
+\graphicspath{%
+  {figures/pipelines/cover/}%
+  {figures/}%
+  {figures/logos/}%
+}
+\begin{document}
+\input{chapters/00_cover}
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+% Report \chapter always calls \clearpage first — skip for 2-page preview
+\makeatletter
+\renewcommand{\chapter}{%
+  \thispagestyle{plain}%
+  \global\@topnum\z@
+  \@afterindentfalse
+  \secdef\@chapter\@schapter}
+\let\savedcleardoublepage\cleardoublepage
+\renewcommand{\cleardoublepage}{\relax}
+\makeatother
+\input{chapters/01_dedicace}
+\end{document}

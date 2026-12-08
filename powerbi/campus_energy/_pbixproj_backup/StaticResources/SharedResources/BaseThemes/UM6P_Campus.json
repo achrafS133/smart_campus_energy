@@ -1,0 +1,89 @@
+{
+  "name": "UM6P_Campus",
+  "dataColors": [
+    "#003366",
+    "#1a1a2e",
+    "#0066CC",
+    "#E66C37",
+    "#15C6F4",
+    "#1AAB40",
+    "#D64550",
+    "#744EC2",
+    "#D9B300",
+    "#4092FF",
+    "#FFA058",
+    "#197278"
+  ],
+  "foreground": "#1a1a2e",
+  "foregroundNeutralSecondary": "#003366",
+  "foregroundNeutralTertiary": "#605E5C",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F3F6FA",
+  "backgroundNeutral": "#C8C6C4",
+  "tableAccent": "#003366",
+  "good": "#1AAB40",
+  "neutral": "#D9B300",
+  "bad": "#D64554",
+  "maximum": "#003366",
+  "center": "#0066CC",
+  "minimum": "#DEEFFF",
+  "null": "#FF7F48",
+  "hyperlink": "#0066CC",
+  "visitedHyperlink": "#003366",
+  "textClasses": {
+    "callout": {
+      "fontSize": 24,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#003366"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1a1a2e"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#003366"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#1a1a2e"
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F3F6FA"
+              }
+            }
+          }
+        ],
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "textbox": {
+      "*": {
+        "general": [
+          {
+            "keepLayerOrder": true
+          }
+        ]
+      }
+    }
+  }
+}
