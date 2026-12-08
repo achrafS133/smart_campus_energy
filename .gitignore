@@ -143,3 +143,14 @@ latex_report/figures/_word_cover_extract/
 /logos
 /methodology
 /screenshots
+
+# GitHub portfolio (code + un seul rapport PDF — docs/jury/latex restent en local ou GitLab)
+/docs/
+/latex_report/
+/rapport-achraf/
+/notebooks/
+/deliverables/**
+!/deliverables/reports/
+!/deliverables/reports/RAPPORT_PFE_CAMPUS_OMEGA.pdf
+deliverables/reports/**
+!deliverables/reports/RAPPORT_PFE_CAMPUS_OMEGA.pdf

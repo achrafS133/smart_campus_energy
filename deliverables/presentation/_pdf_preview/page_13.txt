@@ -1,7 +1,0 @@
-pﻴﺰ
-ﺍﻹﺯﺍﺣﺎﺕﺗﻬﻴﻤﻦ:.2
-+ sin / cosﺗﻘﻮﻳﻢ.3
-2,07 LightGBM .4
-Forest Isolation .5
-ﻓﻲﺍﻹ6,97 PSI .6
-ﺃﺿﺪﺍﺩﺍﻷ.14

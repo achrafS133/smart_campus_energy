@@ -1,2 +1,0 @@
-# Optional — PNG fallback for PDF preview when MCP browser unavailable
-pymupdf>=1.24.0
