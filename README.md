@@ -98,29 +98,17 @@ Publish MQTT (EMQX) → Topics Kafka → Bronze / Silver / Gold → Gold Parquet
 |:---:|:---:|
 | ![Train/test causal](assets/report/fig-3-13-split-temporel.png) | ![Scores d'anomalie](assets/report/fig-3-14-isolation-forest.png) |
 
-### MLflow — traçabilité & registre *(comme au mémoire, ch. 4)*
+### MLflow — registre *(Fig. 3.15 — même visuel que le [PDF rapport](deliverables/reports/RAPPORT_PFE_CAMPUS_OMEGA.pdf), p. 58)*
 
-**MLflow** ferme la boucle MLOps : chaque entraînement UM6P est journalisé, comparé, puis promu en **Production** avant bundling dans l’image Docker API.
+**MLflow** centralise expériences, métriques des **huit candidats** et promotion **Production** (`um6p-lightgbm-campus`, `um6p-anomaly-if`) avant serving FastAPI.
 
 ```text
-make train-um6p  →  expérience « UM6P-Campus-Energy » (8 runs, WAPE/RMSE/R², params)
+make train-um6p  →  expérience « UM6P-Campus-Energy »
 make test-um6p   →  gate WAPE < 3 %
-make register-um6p  →  um6p-lightgbm-campus · um6p-anomaly-if (stage Production)
+make register-um6p  →  registre Models (stage Production)
 ```
 
-| Registre MLflow | Rôle |
-|---|---|
-| `um6p-lightgbm-campus` | Prévision charge campus (champion LightGBM) |
-| `um6p-anomaly-if` | Détection d’anomalies (Isolation Forest, ONNX export) |
-| *(runs historiques)* | Baseline, Ridge, ElasticNet, RF, ExtraTrees, HistGBM, XGBoost — benchmark reproductible |
-
-**Fig. 3.15 — Suivi d’expériences** *(22 runs UM6P, métriques & sources de scripts)*
-
-![Expérience MLflow UM6P-Campus-Energy](assets/report/fig-3-15-mlflow.png)
-
-**Registre — modèles Production servis par FastAPI** (`MODEL_KIND=um6p`)
-
-![Registre MLflow — um6p-lightgbm-campus et um6p-anomaly-if](assets/report/fig-3-15-mlflow-registry.png)
+![Fig. 3.15 — Registre MLflow : expériences UM6P, métriques des huit candidats et promotion Production](assets/report/fig-3-15-mlflow.png)
 
 ### Huit modèles & champion LightGBM
 
@@ -176,9 +164,13 @@ flowchart TB
 - **Souveraineté** : preset Ollama local possible (démo hors cloud) ; embeddings `all-MiniLM-L6-v2` ou Nemotron selon clés.
 - **Smart tools** : pas d’hallucination de capacités — seuls les endpoints et scripts réellement câblés sont invoqués.
 
-| Fig. 3.17 — Dashboard AIDA | Fig. 3.18 — Sélecteur LLM |
-|:---:|:---:|
-| ![Tableau de bord agents LangGraph](assets/report/fig-3-17-brain-dashboard.png) | ![Nemotron / Ollama / OpenRouter](assets/report/fig-3-18-llm-selector.png) |
+**Fig. 3.17 — Tableau de bord Brain** *(PDF rapport, p. 62 — pipeline multi-agent + diagramme architecture)*
+
+![Fig. 3.17 — Tableau de bord Brain : graphe multi-agents LangGraph](assets/report/fig-3-17-brain-dashboard.png)
+
+| Fig. 3.18 — Sélecteur LLM |
+|:---:|
+| ![Nemotron / Ollama / OpenRouter](assets/report/fig-3-18-llm-selector.png) |
 
 ![Fig. 3.19 — Requête Graph-RAG avec citations](assets/report/fig-3-19-brain-chat.png)
 
