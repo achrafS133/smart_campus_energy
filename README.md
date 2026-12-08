@@ -114,17 +114,23 @@ API `:8091` — `/query`, `/query/stream`, `/graph` · config : [`apps/brain/.en
 
 ## Power BI & supervision *(Fig. 3.21–3.24)*
 
-Fichier canonique **`campus_energy_CLEAN.pbix`** · sémantique [`powerbi/`](powerbi/).
+Fichier canonique **`campus_energy_CLEAN.pbix`** · exports [`scripts/export_powerbi_data.py`](scripts/export_powerbi_data.py) · modèle [`powerbi/`](powerbi/).
 
-| Fig. 3.21 — Vue exécutive / modèle | Fig. 3.22 — Page MLOps |
+**Fig. 3.21 — Modèle sémantique** *(tables Import + vues BigQuery, aligné chapitre 3)*
+
+![Modèle sémantique Power BI — campus_energy_CLEAN](assets/report/fig-3-21-powerbi-semantic.png)
+
+**Fig. 3.22 — Quatre pages du rapport** *(mêmes visuels que `powerbi_dashboards.pdf` dans le mémoire)*
+
+| Executive | Tendances charge / pôles |
 |:---:|:---:|
-| ![Power BI Executive](assets/report/fig-3-21-powerbi-model.png) | ![Power BI MLOps](assets/report/fig-3-22-powerbi-pages.png) |
+| ![Power BI — Executive KPI WAPE & charge horaire](assets/report/fig-3-22-powerbi-executive.png) | ![Power BI — tendances campus](assets/report/fig-3-22-powerbi-trends.png) |
+| Météo & corrélations | MLOps & dérive |
+| ![Power BI — météo Benguerir](assets/report/fig-3-22-powerbi-weather.png) | ![Power BI — MLflow, PSI, stack](assets/report/fig-3-22-powerbi-mlops.png) |
 
 | Fig. 3.23 — Grafana campus | Fig. 3.24 — Command Center |
 |:---:|:---:|
 | ![Latence API & PSI](assets/report/fig-3-23-grafana.png) | ![Portail unifié](assets/report/fig-3-24-command-center.png) |
-
-Pages rapport : **Executive**, **MLOps**, **Drift**, **IoT** — KPI WAPE, charge kW, anomalies 24 h, PSI (voir PDF).
 
 ---
 
