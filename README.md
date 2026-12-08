@@ -120,7 +120,7 @@ Fichier canonique **`campus_energy_CLEAN.pbix`** · exports [`scripts/export_pow
 
 ![Modèle sémantique Power BI — campus_energy_CLEAN](assets/report/fig-3-21-powerbi-semantic.png)
 
-**Fig. 3.22 — Quatre pages du rapport** *(mêmes visuels que `powerbi_dashboards.pdf` dans le mémoire)*
+**Fig. 3.22 — Quatre pages du rapport** *(source mémoire : [`assets/report/dashboards.pdf`](assets/report/dashboards.pdf) — 4 pages Power BI)*
 
 | Executive | Tendances charge / pôles |
 |:---:|:---:|

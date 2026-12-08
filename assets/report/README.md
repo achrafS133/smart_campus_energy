@@ -15,11 +15,11 @@ Captures et schémas alignés sur **Rapport_PFE_ACHRAF_ERRAHOUTI.pdf** (UM6P —
 | `fig-3-18-llm-selector.png` | Fig. 3.18 | Sélecteur LLM |
 | `fig-3-19-brain-chat.png` | Fig. 3.19 | Chat créatif / RAG |
 | `fig-3-21-powerbi-semantic.png` | Fig. 3.21 | Modèle sémantique (`powerbi_all_tables.png`) |
-| `fig-3-22-powerbi-executive.png` | Fig. 3.22 (p.1) | Page Executive (`powerbi_dashboards.pdf`) |
+| `fig-3-22-powerbi-executive.png` | Fig. 3.22 (p.1) | Page Executive (`latex_report/dashboards.pdf`) |
 | `fig-3-22-powerbi-trends.png` | Fig. 3.22 (p.2) | Tendances charge / pôles |
 | `fig-3-22-powerbi-weather.png` | Fig. 3.22 (p.3) | Météo & corrélations |
 | `fig-3-22-powerbi-mlops.png` | Fig. 3.22 (p.4) | MLOps, PSI, observabilité |
 | `fig-3-23-grafana.png` | Fig. 3.23 | Grafana campus |
 | `fig-3-24-command-center.png` | Fig. 3.24 | Command Center |
 
-Source : `latex_report/figures/ch2_ch3/` (PDF rapport + captures stack locale).
+Source pages PBI : `latex_report/dashboards.pdf` · sémantique : `latex_report/figures/ch2_ch3/powerbi_all_tables.png` · stack : `latex_report/figures/`.
