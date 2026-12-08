@@ -7,7 +7,8 @@ Captures et schémas alignés sur **Rapport_PFE_ACHRAF_ERRAHOUTI.pdf** (UM6P —
 | `fig-3-01-pipeline-global.png` | Fig. 3.1 | Pipeline global Smart Campus Energy |
 | `fig-3-07-emqx.png` | Fig. 3.7 | Broker EMQX |
 | `fig-3-08-kafka.png` | Fig. 3.8 | Kafka UI |
-| `fig-3-15-mlflow.png` | Fig. 3.15 | Registre MLflow (8 modèles) |
+| `fig-3-15-mlflow.png` | Fig. 3.15 | Expérience `UM6P-Campus-Energy` (runs) |
+| `fig-3-15-mlflow-registry.png` | — | Registre Models — `um6p-lightgbm-campus` · `um6p-anomaly-if` |
 | `fig-3-11-model-comparison.png` | — | Comparaison modèles (notebook) |
 | `fig-3-16-fastapi.png` | Fig. 3.16 | OpenAPI FastAPI |
 | `fig-3-14-isolation-forest.png` | Fig. 3.14 | Isolation Forest |

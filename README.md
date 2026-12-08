@@ -44,7 +44,7 @@ Le PFE livre une **chaîne complète données → ML → décision** pour superv
 4. **Servir** prévisions et anomalies via **FastAPI** (~2 ms d'inférence en démo).
 5. **Surveiller** drift (PSI), latence et flux (**Prometheus / Grafana**).
 6. **Piloter** avec **Power BI** (direction) et **Command Center** (exploitation).
-7. **Expliquer** la plateforme avec **PFE Brain** (RAG multi-agent LangGraph).
+7. **Interroger** la plateforme via **AIDA** (Graph-RAG agentique — pas un chatbot générique).
 
 ---
 
@@ -98,17 +98,40 @@ Publish MQTT (EMQX) → Topics Kafka → Bronze / Silver / Gold → Gold Parquet
 |:---:|:---:|
 | ![Train/test causal](assets/report/fig-3-13-split-temporel.png) | ![Scores d'anomalie](assets/report/fig-3-14-isolation-forest.png) |
 
-### MLOps *(Fig. 3.15)* & comparaison des 8 modèles
+### MLflow — traçabilité & registre *(comme au mémoire, ch. 4)*
 
-![Fig. 3.15 — Expériences MLflow](assets/report/fig-3-15-mlflow.png)
+**MLflow** ferme la boucle MLOps : chaque entraînement UM6P est journalisé, comparé, puis promu en **Production** avant bundling dans l’image Docker API.
 
-![Comparaison WAPE / RMSE — candidats](assets/report/fig-3-11-model-comparison.png)
+```text
+make train-um6p  →  expérience « UM6P-Campus-Energy » (8 runs, WAPE/RMSE/R², params)
+make test-um6p   →  gate WAPE < 3 %
+make register-um6p  →  um6p-lightgbm-campus · um6p-anomaly-if (stage Production)
+```
+
+| Registre MLflow | Rôle |
+|---|---|
+| `um6p-lightgbm-campus` | Prévision charge campus (champion LightGBM) |
+| `um6p-anomaly-if` | Détection d’anomalies (Isolation Forest, ONNX export) |
+| *(runs historiques)* | Baseline, Ridge, ElasticNet, RF, ExtraTrees, HistGBM, XGBoost — benchmark reproductible |
+
+**Fig. 3.15 — Suivi d’expériences** *(22 runs UM6P, métriques & sources de scripts)*
+
+![Expérience MLflow UM6P-Campus-Energy](assets/report/fig-3-15-mlflow.png)
+
+**Registre — modèles Production servis par FastAPI** (`MODEL_KIND=um6p`)
+
+![Registre MLflow — um6p-lightgbm-campus et um6p-anomaly-if](assets/report/fig-3-15-mlflow-registry.png)
+
+### Huit modèles & champion LightGBM
+
+![Comparaison WAPE / RMSE — huit estimateurs](assets/report/fig-3-11-model-comparison.png)
 
 | Indicateur | LightGBM Production |
 |---|---|
-| **WAPE** | **2,066 %** |
+| **WAPE** | **2,066 %** *(gate CI &lt; 3 %)* |
 | **R²** | **0,9603** |
 | **RMSE** | **6,529 kW** |
+| Gain vs baseline `lag_1h` | ~**1,12 pt** WAPE (~35 % rel.) |
 | Anomalies IF | ~**140** (~1 % contamination) |
 
 ### Serving API *(Fig. 3.16)*
@@ -117,17 +140,49 @@ Publish MQTT (EMQX) → Topics Kafka → Bronze / Silver / Gold → Gold Parquet
 
 ---
 
-## Assistant IA — PFE Brain *(Fig. 3.17–3.19)*
+## AIDA — assistant agentique *(≠ chatbot classique)* · Fig. 3.17–3.19
 
-Copilote **Graph-RAG** : orchestration LangGraph, retrieval documentaire + graphe projet (~28 entités), synthèse LLM (NVIDIA NIM / Ollama / OpenRouter).
+**AIDA** (*AI Data Advisor*, service [`apps/brain/`](apps/brain/), port **8091**, relié au Command Center) n’est **pas** un assistant IA « généraliste » à une seule fenêtre de chat. C’est une couche **Graph-RAG multi-agent** : réponses **ancrées** dans le monorepo, le graphe projet (~28 entités) et l’état **réel** de l’API ML (`:8000`), avec **citations** vérifiables et boucle de **critique** avant réponse finale.
 
-| Fig. 3.17 — Dashboard agents | Fig. 3.18 — Sélecteur LLM |
+| | Chatbot classique | **AIDA (CAMPUS Ω)** |
+|---|---|---|
+| Source de vérité | Modèle pré-entraîné | RAG + graphe code/docs + outils HTTP MLOps |
+| Citations | Souvent absentes | Extraits `[1], [2]…` avec sources |
+| Drift / modèle / audit | Inaccessible | `/drift`, `/model-info`, `/retrain`, `/audit/generate` |
+| Contrôle qualité | Aucun | Agent **Critic** — jusqu’à 2 révisions (`MAX_ITERATIONS=2`) |
+| LLM | Fournisseur unique | NVIDIA NIM · Ollama `llama3.2` · OpenAI-compatible *(sans fine-tuning campus)* |
+
+### Pipeline LangGraph *(six agents — rapport ch. 4)*
+
+```mermaid
+flowchart TB
+  O[Orchestrator<br/>intent + routage]
+  T[Tool Executor<br/>API ML · audit]
+  M[Memory Manager<br/>embed + FlashRank]
+  G[Graph Navigator<br/>entités projet]
+  P[Planner<br/>synthèse LLM]
+  C[Critic<br/>revise ≤ 2×]
+  O -->|action| T
+  O -->|rag| M
+  T --> M
+  M --> G --> P --> C
+  C -.->|révision| P
+```
+
+**Avantages pour la démo / l’exploitation**
+
+- **Traçabilité jury** : on peut contrôler que la réponse vient du dépôt ou de l’API, pas d’une invention du LLM.
+- **Complément des dashboards** : Power BI et Grafana restent la vérité chiffrée ; AIDA accélère l’exploration orale et l’onboarding technique.
+- **Souveraineté** : preset Ollama local possible (démo hors cloud) ; embeddings `all-MiniLM-L6-v2` ou Nemotron selon clés.
+- **Smart tools** : pas d’hallucination de capacités — seuls les endpoints et scripts réellement câblés sont invoqués.
+
+| Fig. 3.17 — Dashboard AIDA | Fig. 3.18 — Sélecteur LLM |
 |:---:|:---:|
-| ![Brain LangGraph](assets/report/fig-3-17-brain-dashboard.png) | ![Choix Nemotron / Ollama](assets/report/fig-3-18-llm-selector.png) |
+| ![Tableau de bord agents LangGraph](assets/report/fig-3-17-brain-dashboard.png) | ![Nemotron / Ollama / OpenRouter](assets/report/fig-3-18-llm-selector.png) |
 
-![Fig. 3.19 — Requête créative / chat RAG](assets/report/fig-3-19-brain-chat.png)
+![Fig. 3.19 — Requête Graph-RAG avec citations](assets/report/fig-3-19-brain-chat.png)
 
-API `:8091` — `/query`, `/query/stream`, `/graph` · config : [`apps/brain/.env.example`](apps/brain/.env.example)
+`POST /query` · `POST /query/stream` · `GET /graph` — configuration : [`apps/brain/.env.example`](apps/brain/.env.example)
 
 ---
 
@@ -175,7 +230,7 @@ cd apps/ml-api && make dev-check
 
 ## Résumé
 
-**CAMPUS Ω** matérialise le rapport *Plateforme d'analyse énergétique dynamique* : streaming **EMQX/Kafka**, lakehouse **Medallion**, **LightGBM** (WAPE 2,07 %), **Isolation Forest**, **PSI**, **CI/CD**, **Grafana**, **Power BI** et **PFE Brain**. Figures README = mêmes visuels que le [rapport PDF](deliverables/reports/RAPPORT_PFE_CAMPUS_OMEGA.pdf).
+**CAMPUS Ω** matérialise le rapport *Plateforme d'analyse énergétique dynamique* : streaming **EMQX/Kafka**, lakehouse **Medallion**, **MLflow** (8 modèles → Production), **LightGBM** (WAPE 2,07 %), **Isolation Forest**, **PSI**, **CI/CD**, **Grafana**, **Power BI** et **AIDA** (Graph-RAG agentique). Figures README = mêmes visuels que le [rapport PDF](deliverables/reports/RAPPORT_PFE_CAMPUS_OMEGA.pdf).
 
 ---
 
