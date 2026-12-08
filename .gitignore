@@ -158,6 +158,8 @@ latex_report/figures/_word_cover_extract/
 /assets/figures/
 /assets/screenshots/
 /assets/logos/
+/assets/report/14-powerbi-*.png
+/assets/report/15-powerbi-*.png
 /powerbi/campus_energy/
 /powerbi/build_native_pbip.js
 /powerbi/um6p_theme_source.json
