@@ -27,8 +27,9 @@
 | | |
 |---|---|
 | **Auteur** | [Achraf ER-RAHOUTI](https://github.com/achrafS133) |
-| **Rapport PFE (PDF)** | [`RAPPORT_PFE_CAMPUS_OMEGA.pdf`](deliverables/reports/RAPPORT_PFE_CAMPUS_OMEGA.pdf) *(aligné sur Rapport_PFE_ACHRAF_ERRAHOUTI)* |
-| **Modèles prod.** | `um6p-lightgbm-campus` · `um6p-anomaly-if` |
+| **Rapport PFE (PDF)** | [`Rapport_PFE_ACHRAF_ERRAHOUTI.pdf`](deliverables/reports/Rapport_PFE_ACHRAF_ERRAHOUTI.pdf) |
+| **Prévision (prod.)** | **LightGBM** — registre `um6p-lightgbm-campus` |
+| **Anomalies (prod.)** | **Isolation Forest** — registre `um6p-anomaly-if` |
 
 > Les métriques portent sur un **jumeau numérique** (profils horaires re-datés + météo réelle Benguerir), **pas** des compteurs campus certifiés — comme dans le rapport UM6P/UMI.
 
@@ -40,8 +41,8 @@ Le PFE livre une **chaîne complète données → ML → décision** pour superv
 
 1. **Capter** la télémétrie (MQTT / Kafka) et la timeline horaire du jumeau.
 2. **Raffiner** en Medallion (Bronze → Silver → Gold) et contrat `um6p-features-v1`.
-3. **Entraîner** huit modèles sous MLflow et promouvoir **LightGBM** en Production.
-4. **Servir** prévisions et anomalies via **FastAPI** (~2 ms d'inférence en démo).
+3. **Entraîner** huit modèles sous MLflow et promouvoir **LightGBM** (prévision) + **Isolation Forest** (anomalies) en Production.
+4. **Servir** `/predict` (LightGBM) et `/anomaly` (IF) via **FastAPI** (~2–3 ms en démo).
 5. **Surveiller** drift (PSI), latence et flux (**Prometheus / Grafana**).
 6. **Piloter** avec **Power BI** (direction) et **Command Center** (exploitation).
 7. **Interroger** la plateforme via **AIDA** (Graph-RAG agentique — pas un chatbot générique).
@@ -67,11 +68,13 @@ smart_campus_energy/
 
 ---
 
-## Pipeline global *(Fig. 3.1 — rapport)*
+## Pipeline global *(figures = découpes du [rapport PDF](deliverables/reports/Rapport_PFE_ACHRAF_ERRAHOUTI.pdf))*
 
 ![Fig. 3.1 — Pipeline global Smart Campus Energy](assets/report/fig-3-01-pipeline-global.png)
 
-*IoT & edge → Kafka → Medallion → entraînement LightGBM → MLflow → FastAPI → Grafana, Power BI, portail React (prototype Docker ; Cloud Run en option).*
+![Fig. 3.12 — Pipeline Medallion Bronze → Silver → Gold](assets/report/fig-3-12-medallion.png)
+
+*IoT & edge → Kafka → Medallion → entraînement (benchmark 8 modèles) → champion **LightGBM** + **Isolation Forest** → MLflow → FastAPI → Grafana, Power BI, AIDA, Command Center.*
 
 ---
 
@@ -94,13 +97,13 @@ Publish MQTT (EMQX) → Topics Kafka → Bronze / Silver / Gold → Gold Parquet
 |:---:|:---:|
 | ![Impact filtrage sur IF](assets/report/fig-3-05-outage-filter.png) | ![Matrice Pearson](assets/report/fig-3-06-correlation-matrix.png) |
 
-| Fig. 3.13 — Split temporel | Fig. 3.14 — Isolation Forest |
+| Fig. 3.13 — Split temporel (prévision LightGBM) | Fig. 3.14 — Isolation Forest (anomalies) |
 |:---:|:---:|
-| ![Train/test causal](assets/report/fig-3-13-split-temporel.png) | ![Scores d'anomalie](assets/report/fig-3-14-isolation-forest.png) |
+| ![Train/test causal](assets/report/fig-3-13-split-temporel.png) | ![Scores d'anomalie IF](assets/report/fig-3-14-isolation-forest.png) |
 
-### MLflow — registre *(Fig. 3.15 — même visuel que le [PDF rapport](deliverables/reports/RAPPORT_PFE_CAMPUS_OMEGA.pdf), p. 58)*
+### MLflow — registre *(Fig. 3.15 — rapport p. 58)*
 
-**MLflow** centralise expériences, métriques des **huit candidats** et promotion **Production** (`um6p-lightgbm-campus`, `um6p-anomaly-if`) avant serving FastAPI.
+**MLflow** centralise expériences, métriques des **huit candidats** et promotion **Production** — **LightGBM** (`um6p-lightgbm-campus`) + **Isolation Forest** (`um6p-anomaly-if`).
 
 ```text
 make train-um6p  →  expérience « UM6P-Campus-Energy »
@@ -110,17 +113,19 @@ make register-um6p  →  registre Models (stage Production)
 
 ![Fig. 3.15 — Registre MLflow : expériences UM6P, métriques des huit candidats et promotion Production](assets/report/fig-3-15-mlflow.png)
 
-### Huit modèles & champion LightGBM
+### Modèles servis
 
-![Comparaison WAPE / RMSE — huit estimateurs](assets/report/fig-3-11-model-comparison.png)
+| Rôle | Algorithme | Registre MLflow | Endpoint |
+|---|---|---|---|
+| **Prévision** charge campus | **LightGBM** | `um6p-lightgbm-campus` | `POST /predict` |
+| **Anomalies** (triage ~1 %) | **Isolation Forest** | `um6p-anomaly-if` | `POST /anomaly` |
 
-| Indicateur | LightGBM Production |
+| Indicateur prévision (LightGBM) | Valeur |
 |---|---|
 | **WAPE** | **2,066 %** *(gate CI &lt; 3 %)* |
 | **R²** | **0,9603** |
 | **RMSE** | **6,529 kW** |
-| Gain vs baseline `lag_1h` | ~**1,12 pt** WAPE (~35 % rel.) |
-| Anomalies IF | ~**140** (~1 % contamination) |
+| Événements IF signalés | ~**140** (~1 % contamination) |
 
 ### Serving API *(Fig. 3.16)*
 
@@ -128,7 +133,7 @@ make register-um6p  →  registre Models (stage Production)
 
 ---
 
-## AIDA — assistant agentique *(≠ chatbot classique)* · Fig. 3.17–3.19
+## AIDA — assistant agentique *(≠ chatbot classique)* · Fig. 3.17–3.20
 
 **AIDA** (*AI Data Advisor*, service [`apps/brain/`](apps/brain/), port **8091**, relié au Command Center) n’est **pas** un assistant IA « généraliste » à une seule fenêtre de chat. C’est une couche **Graph-RAG multi-agent** : réponses **ancrées** dans le monorepo, le graphe projet (~28 entités) et l’état **réel** de l’API ML (`:8000`), avec **citations** vérifiables et boucle de **critique** avant réponse finale.
 
@@ -172,7 +177,9 @@ flowchart TB
 |:---:|
 | ![Nemotron / Ollama / OpenRouter](assets/report/fig-3-18-llm-selector.png) |
 
-![Fig. 3.19 — Requête Graph-RAG avec citations](assets/report/fig-3-19-brain-chat.png)
+| Fig. 3.19 — Requête créative (Nemotron + jumeau) | Fig. 3.20 — Affiche énergétique (KPI, export PDF) |
+|:---:|:---:|
+| ![Requête créative campus](assets/report/fig-3-19-brain-chat.png) | ![Affiche énergétique démo](assets/report/fig-3-20-brain-poster.png) |
 
 `POST /query` · `POST /query/stream` · `GET /graph` — configuration : [`apps/brain/.env.example`](apps/brain/.env.example)
 
@@ -186,13 +193,11 @@ Livrable Desktop **`campus_energy_CLEAN.pbix`** *(local)* · export GitHub [`ass
 
 ![Modèle sémantique Power BI — campus_energy_CLEAN](assets/report/fig-3-21-powerbi-semantic.png)
 
-**Fig. 3.22 — Quatre pages du rapport** *(source mémoire : [`assets/report/dashboards.pdf`](assets/report/dashboards.pdf) — 4 pages Power BI)*
+**Fig. 3.22 — Quatre pages Power BI** *(rapport p. 67 — `campus_energy_CLEAN.pbix`)*
 
-| Executive | Tendances charge / pôles |
-|:---:|:---:|
-| ![Power BI — Executive KPI WAPE & charge horaire](assets/report/fig-3-22-powerbi-executive.png) | ![Power BI — tendances campus](assets/report/fig-3-22-powerbi-trends.png) |
-| Météo & corrélations | MLOps & dérive |
-| ![Power BI — météo Benguerir](assets/report/fig-3-22-powerbi-weather.png) | ![Power BI — MLflow, PSI, stack](assets/report/fig-3-22-powerbi-mlops.png) |
+![Fig. 3.22 — Pages Executive, tendances, météo, MLOps](assets/report/fig-3-22-powerbi-pages.png)
+
+Détail HD : [`assets/report/dashboards.pdf`](assets/report/dashboards.pdf) (4 pages).
 
 | Fig. 3.23 — Grafana campus | Fig. 3.24 — Command Center |
 |:---:|:---:|
@@ -222,7 +227,7 @@ cd apps/ml-api && make dev-check
 
 ## Résumé
 
-**CAMPUS Ω** matérialise le rapport *Plateforme d'analyse énergétique dynamique* : streaming **EMQX/Kafka**, lakehouse **Medallion**, **MLflow** (8 modèles → Production), **LightGBM** (WAPE 2,07 %), **Isolation Forest**, **PSI**, **CI/CD**, **Grafana**, **Power BI** et **AIDA** (Graph-RAG agentique). Figures README = mêmes visuels que le [rapport PDF](deliverables/reports/RAPPORT_PFE_CAMPUS_OMEGA.pdf).
+**CAMPUS Ω** matérialise le mémoire *Plateforme d'analyse énergétique dynamique* ([`Rapport_PFE_ACHRAF_ERRAHOUTI.pdf`](deliverables/reports/Rapport_PFE_ACHRAF_ERRAHOUTI.pdf)) : **EMQX/Kafka**, **Medallion**, **MLflow**, prévision **LightGBM** (WAPE 2,07 %), anomalies **Isolation Forest**, **PSI**, **CI/CD**, **Grafana**, **Power BI**, **AIDA**. Toutes les figures README sont des découpes de ce PDF.
 
 ---
 
