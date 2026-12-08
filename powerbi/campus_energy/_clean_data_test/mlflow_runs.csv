@@ -1,5 +1,0 @@
-exported_at,experiment_id,experiment_name,run_id,run_name,status,start_time_ms,end_time_ms,artifact_uri
-2026-08-04T18:25:05,1,UM6P-Campus-Energy,346a0a0f1b384521bc65a637ab0b79ef,um6p-anomaly-if-register,FINISHED,1785692826741,1785692852310,artifacts
-2026-08-04T18:25:05,1,UM6P-Campus-Energy,0115dc532d9e4eea848f41553e0628fa,um6p-xgboost-campus-register,FINISHED,1785692780412,1785692805834,artifacts
-2026-08-04T18:25:05,1,UM6P-Campus-Energy,faa5169e696d4dc193dcac21572f6a63,UM6P-Baseline-lag1h,FINISHED,1785692234591,1785692246616,artifacts
-2026-08-04T18:25:05,1,UM6P-Campus-Energy,4c41ee23ab3542f39c571f7b4ace5421,um6p-lightgbm-campus-register,FINISHED,1785692199566,1785692220050,artifacts

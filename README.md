@@ -14,7 +14,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://github.com/achrafS133/smart_campus_energy/blob/main/apps/ml-api/docker-compose.yml)
 [![Prometheus](https://img.shields.io/badge/Prometheus-metrics-E6522C?logo=prometheus&logoColor=white)](https://github.com/achrafS133/smart_campus_energy/tree/main/apps/ml-api/pipeline_3_analytics)
 [![Grafana](https://img.shields.io/badge/Grafana-monitoring-F46800?logo=grafana&logoColor=white)](https://grafana.com/)
-[![Power BI](https://img.shields.io/badge/Power%20BI-executive-F2C811?logo=powerbi&logoColor=black)](https://github.com/achrafS133/smart_campus_energy/tree/main/powerbi)
+[![Power BI](https://img.shields.io/badge/Power%20BI-executive-F2C811?logo=powerbi&logoColor=black)](https://github.com/achrafS133/smart_campus_energy/blob/main/assets/report/dashboards.pdf)
 [![React](https://img.shields.io/badge/React-Command%20Center-61DAFB?logo=react&logoColor=black)](https://github.com/achrafS133/smart_campus_energy/tree/main/apps/command-center)
 [![LangGraph](https://img.shields.io/badge/LangGraph-PFE%20Brain-1C3C3C)](https://github.com/achrafS133/smart_campus_energy/tree/main/apps/brain)
 [![GitLab CI](https://img.shields.io/badge/GitLab%20CI-MLOps-FC6D26?logo=gitlab&logoColor=white)](https://github.com/achrafS133/smart_campus_energy/blob/main/.gitlab-ci.yml)
@@ -45,6 +45,25 @@ Le PFE livre une **chaîne complète données → ML → décision** pour superv
 5. **Surveiller** drift (PSI), latence et flux (**Prometheus / Grafana**).
 6. **Piloter** avec **Power BI** (direction) et **Command Center** (exploitation).
 7. **Expliquer** la plateforme avec **PFE Brain** (RAG multi-agent LangGraph).
+
+---
+
+## Structure du dépôt
+
+```text
+smart_campus_energy/
+├── apps/
+│   ├── ml-api/           # Kafka, Medallion, entraînement, MLflow, FastAPI, Grafana
+│   ├── brain/            # PFE Brain (LangGraph / RAG)
+│   ├── command-center/   # Portail React
+│   └── iot-edge/         # MQTT / EMQX, inférence edge
+├── assets/report/        # Figures & dashboards PDF (alignés mémoire — ce README)
+├── data/powerbi_exports/ # CSV MLOps / drift pour Power BI
+├── deliverables/reports/ # Rapport PFE (PDF)
+├── infra/gcp/            # BigQuery, Terraform, Cloud Run
+├── powerbi/              # Doc sémantique + mesures DAX (pas de .pbix sur GitHub)
+└── scripts/              # start_demo.ps1 · export_powerbi_data.py
+```
 
 ---
 
@@ -114,7 +133,7 @@ API `:8091` — `/query`, `/query/stream`, `/graph` · config : [`apps/brain/.en
 
 ## Power BI & supervision *(Fig. 3.21–3.24)*
 
-Fichier canonique **`campus_energy_CLEAN.pbix`** · exports [`scripts/export_powerbi_data.py`](scripts/export_powerbi_data.py) · modèle [`powerbi/`](powerbi/).
+Livrable Desktop **`campus_energy_CLEAN.pbix`** *(local)* · export GitHub [`assets/report/dashboards.pdf`](assets/report/dashboards.pdf) · données [`scripts/export_powerbi_data.py`](scripts/export_powerbi_data.py) · doc [`powerbi/README.md`](powerbi/README.md).
 
 **Fig. 3.21 — Modèle sémantique** *(tables Import + vues BigQuery, aligné chapitre 3)*
 

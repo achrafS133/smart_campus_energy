@@ -106,7 +106,8 @@ apps/ml-api/data/*.csv
 
 # Binaires Power BI et extractions locales (source sémantique : powerbi/)
 *.pbix
-!/campus_energy_CLEAN.pbix
+# campus_energy_CLEAN.pbix : local only (voir assets/report/dashboards.pdf sur GitHub)
+/campus_energy_CLEAN.pbix
 temp_pbix_extract/
 
 # Outils tiers téléchargés (pbi-tools)
@@ -143,6 +144,33 @@ latex_report/figures/_word_cover_extract/
 /logos
 /methodology
 /screenshots
+
+# GitHub portfolio — racine lisible (reste en local / GitLab)
+/diagrams
+/eda
+/pfe_paths.py
+/pfe-frontend.md
+/AGENTS.md
+/.cursor/
+/.cursorignore
+/.env.exemple
+/_archive/
+/assets/figures/
+/assets/screenshots/
+/assets/logos/
+/powerbi/campus_energy/
+/powerbi/build_native_pbip.js
+/powerbi/um6p_theme_source.json
+!/powerbi/README.md
+!/powerbi/dax_measures.dax
+/scripts/*
+!/scripts/start_demo.ps1
+!/scripts/export_powerbi_data.py
+!/scripts/sync_powerbi_exports.ps1
+!/scripts/demo_live_stack.ps1
+/data/site1_scrapped_50_buildings.csv
+/data/um6p_hourly_timeline.csv
+/data/weather_benguerir.csv
 
 # GitHub portfolio (code + un seul rapport PDF — docs/jury/latex restent en local ou GitLab)
 /docs/
